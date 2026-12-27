@@ -10,8 +10,8 @@
 用手机给墨水屏换一张照片，或让它显示天气、日历和待办事项。MiaooAim 使用 ESP32-S3，设备自带中文网页，连接热点就能传图、裁剪和画画。
 
 <p align="center">
-  <img width="49%" src="docs/images/device-42-cat.jpg" alt="Photo mode · 墨水屏插画实拍">
-  <img width="49%" src="docs/images/device-42-weather.jpg" alt="Weather and forecast · 天气页实拍">
+  <a href="docs/images/photo-cat-color.jpg"><img width="49%" src="docs/images/photo-cat-color.jpg" alt="墨水屏上的彩色猫咪插画"></a>
+  <a href="docs/images/photo-calendar-accent.jpg"><img width="49%" src="docs/images/photo-calendar-accent.jpg" alt="红色标注周末的月历"></a>
 </p>
 
 ## 先选固件
@@ -38,8 +38,8 @@
 4. 需要校时或天气时，再连接家庭 2.4 GHz Wi-Fi。让手机接入同一个网络，使用设备的新 IP 地址打开网页。
 
 <p align="center">
-  <img width="49%" src="docs/images/web-upload.png" alt="Photo editor · 图片工作区">
-  <img width="49%" src="docs/images/web-board.png" alt="Drawing board · 画板">
+  <a href="docs/images/photo-portrait-contrast.jpg"><img width="49%" src="docs/images/photo-portrait-contrast.jpg" alt="墨水屏上的黑白人物插画"></a>
+  <a href="docs/images/photo-clock.jpg"><img width="49%" src="docs/images/photo-clock.jpg" alt="数字时钟与三日天气预报"></a>
 </p>
 
 [更多实拍与网页截图](docs/web-preview.md) · [使用说明书](docs/使用说明书.md) · [常见问题](docs/SUPPORT.md)

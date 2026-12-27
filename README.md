@@ -10,8 +10,8 @@
 MiaooAim turns an ESP32-S3 and an e-paper display into a desktop photo frame, clock and planner. Open the device page on your phone to crop a photo, draw a note or set up a calendar. The web interface runs on the device and uses Chinese labels.
 
 <p align="center">
-  <img width="49%" src="docs/images/device-42-cat.jpg" alt="Photo mode · 墨水屏插画实拍">
-  <img width="49%" src="docs/images/device-42-weather.jpg" alt="Weather and forecast · 天气页实拍">
+  <a href="docs/images/photo-cat-color.jpg"><img width="49%" src="docs/images/photo-cat-color.jpg" alt="MiaooAim displaying a cat illustration in red and black"></a>
+  <a href="docs/images/photo-calendar-accent.jpg"><img width="49%" src="docs/images/photo-calendar-accent.jpg" alt="MiaooAim monthly calendar with weekends highlighted in red"></a>
 </p>
 
 ## Choose your firmware
@@ -38,8 +38,8 @@ The community firmware offers 58 panel choices. Of these, 26 have a recorded dis
 4. For weather and time sync, join a 2.4 GHz Wi-Fi network. Use the device's new local IP address from a phone on the same network.
 
 <p align="center">
-  <img width="49%" src="docs/images/web-upload.png" alt="Photo editor · 图片工作区">
-  <img width="49%" src="docs/images/web-board.png" alt="Drawing board · 画板">
+  <a href="docs/images/photo-portrait-contrast.jpg"><img width="49%" src="docs/images/photo-portrait-contrast.jpg" alt="A monochrome portrait on the e-paper display"></a>
+  <a href="docs/images/photo-clock.jpg"><img width="49%" src="docs/images/photo-clock.jpg" alt="The e-paper clock with a three-day weather forecast"></a>
 </p>
 
 [Device gallery](docs/web-preview.md) · [User manual](docs/使用说明书.md) · [Troubleshooting](docs/SUPPORT.md)
