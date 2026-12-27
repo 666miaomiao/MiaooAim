@@ -1,6 +1,6 @@
 # MiaooAim 2.4.4 硬件兼容核对表
 
-本页用于选型和验收。实际采购明细、立创编号、价格和供应商批次未随仓库发布。配套主板与外壳见[嘉立创硬件工程](https://oshwhub.com/team_voosogmo/project_fxbcjhaa)。
+本页用于选型和验收。实际采购明细、立创编号、价格和供应商批次未随仓库发布。配套主板见[嘉立创硬件工程](https://oshwhub.com/team_voosogmo/project_fxbcjhaa#1)。外壳文件请到喵哎官方 QQ 交流群 **1102708081** 的「群文件」中下载。
 
 | 核对项 | 选择与验收 |
 | --- | --- |

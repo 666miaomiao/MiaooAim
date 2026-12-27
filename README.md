@@ -1,6 +1,6 @@
 # MiaooAim · 喵哎
 
-**[简体中文](README.zh-CN.md)** · [Firmware](https://github.com/666miaomiao/MiaooAim/releases/tag/v2.4.4) · [Project website](https://miaooaim.me/) · [Hardware files](https://oshwhub.com/team_voosogmo/project_fxbcjhaa)
+**[简体中文](README.zh-CN.md)** · [Firmware](https://github.com/666miaomiao/MiaooAim/releases/tag/v2.4.4) · [Project website](https://miaooaim.me/) · **[PCB designs on OSHWHub](https://oshwhub.com/team_voosogmo/project_fxbcjhaa#1)**
 
 [![Release](https://img.shields.io/badge/firmware-v2.4.4-207d57)](https://github.com/666miaomiao/MiaooAim/releases/tag/v2.4.4)
 [![Firmware](https://github.com/666miaomiao/MiaooAim/actions/workflows/firmware.yml/badge.svg?branch=main)](https://github.com/666miaomiao/MiaooAim/actions/workflows/firmware.yml)
@@ -43,6 +43,21 @@ The community firmware offers 58 panel choices. Of these, 26 have a recorded dis
 </p>
 
 [Device gallery](docs/web-preview.md) · [User manual](docs/使用说明书.md) · [Troubleshooting](docs/SUPPORT.md)
+
+## PCB designs
+
+The [MiaooAim 4.2″ hardware project](https://oshwhub.com/team_voosogmo/project_fxbcjhaa) has two board layouts. Click either image to open the design section, then select the matching tab.
+
+| External driver<br>外置驱动 | Onboard driver<br>板载集成 |
+| :---: | :---: |
+| [![PCB with a header for a separate display driver](docs/images/hardware/external-pcb.webp)](https://oshwhub.com/team_voosogmo/project_fxbcjhaa#1) | [![PCB with integrated display driver circuitry and a 24-pin FPC connector](docs/images/hardware/onboard-pcb.webp)](https://oshwhub.com/team_voosogmo/project_fxbcjhaa#1) |
+| [Full PCB](docs/images/hardware/external-pcb.webp) · [Schematic](docs/images/hardware/external-schematic.webp) | [Full PCB](docs/images/hardware/onboard-pcb.webp) · [Schematic](docs/images/hardware/onboard-schematic.webp) |
+
+**Enclosure files** are available in the official MiaooAim QQ group **1102708081**. Join the group and open **群文件** (Group Files) to download them.
+
+[PCB designs](https://oshwhub.com/team_voosogmo/project_fxbcjhaa#1) · [Bill of materials](https://oshwhub.com/team_voosogmo/project_fxbcjhaa#2) · [Wiring and pinout](docs/hardware/BOM.md)
+
+PCB and schematic previews © 喵哎 E-ink / 喵哎/MiaooAim. Reproduced unchanged under [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/).
 
 ## Build from source
 

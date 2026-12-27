@@ -44,7 +44,9 @@
 | :---: | :---: |
 | [![机身侧面 · 接口与按键](images/photo-side.jpg)](images/photo-side.jpg) | [![机身背面 · 外壳细节](images/photo-back.jpg)](images/photo-back.jpg) |
 
-[按键操作](使用说明书.md#5-机身按键说明) · [主板和外壳资料](https://oshwhub.com/team_voosogmo/project_fxbcjhaa)
+[按键操作](使用说明书.md#5-机身按键说明) · [嘉立创 PCB 工程](https://oshwhub.com/team_voosogmo/project_fxbcjhaa#1)
+
+外壳文件请到喵哎官方 QQ 交流群 **1102708081** 的「群文件」中下载。
 
 ## 网页操作示例
 

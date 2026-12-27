@@ -1,6 +1,19 @@
 # MiaooAim 2.4.4 硬件准备
 
-配套外壳与主板面向 4.2 寸设备。准备复刻时，可查看[嘉立创 4.2 寸 SSD1619 工程及外壳](https://oshwhub.com/team_voosogmo/project_fxbcjhaa)。本仓库提供硬件兼容要求和接线说明，不含供应商、单价或采购订单。
+配套外壳与主板面向 4.2 寸设备。主板设计见[嘉立创 4.2 寸硬件工程](https://oshwhub.com/team_voosogmo/project_fxbcjhaa#1)。本仓库提供硬件兼容要求和接线说明，不含供应商、单价或采购订单。
+
+**外壳文件**可在喵哎官方 QQ 交流群 **1102708081** 的「群文件」中下载。
+
+## 选择主板与原理图
+
+在[嘉立创设计图](https://oshwhub.com/team_voosogmo/project_fxbcjhaa#1)中切换「E-ink 外置驱动」和「E-ink 板载集成」。两种方案的屏幕接口不同，复刻前请对照所选工程的原理图和[物料清单](https://oshwhub.com/team_voosogmo/project_fxbcjhaa#2)。点击图片可查看大图。
+
+| 外置驱动 | 板载集成 |
+| :---: | :---: |
+| [![外置驱动版 PCB](../images/hardware/external-pcb.webp)](../images/hardware/external-pcb.webp) | [![板载集成版 PCB](../images/hardware/onboard-pcb.webp)](../images/hardware/onboard-pcb.webp) |
+| [![外置驱动版原理图](../images/hardware/external-schematic.webp)](../images/hardware/external-schematic.webp) | [![板载集成版原理图](../images/hardware/onboard-schematic.webp)](../images/hardware/onboard-schematic.webp) |
+
+四张预览图来自[喵哎 E-ink / 喵哎/MiaooAim 的嘉立创工程](https://oshwhub.com/team_voosogmo/project_fxbcjhaa)，原图未修改，采用 [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/) 许可。制板请使用工程内的设计文件。
 
 ## 先核对三项
 

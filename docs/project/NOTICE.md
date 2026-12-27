@@ -57,7 +57,8 @@
 | 路径 | 用途 | 说明 |
 |------|------|------|
 | `docs/images/` | README 展示图、硬件示意图、Web 截图 | 随公开仓库用于文档展示。实拍画面按内容标注，不能凭画面判断面板型号或算法 |
-| `docs/hardware/` | 硬件兼容提要和接线示意 | 用于复刻说明，具体 PCB/外壳以嘉立创开源硬件工程为准 |
+| [`docs/images/hardware/`](../images/hardware/) | 外置驱动与板载集成两套 PCB 和原理图预览 | 喵哎 E-ink / 喵哎/MiaooAim 提供的[嘉立创工程原图](https://oshwhub.com/team_voosogmo/project_fxbcjhaa#1)，未修改，采用 [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/) 许可 |
+| `docs/hardware/` | 硬件兼容提要和接线示意 | PCB 设计见[嘉立创工程](https://oshwhub.com/team_voosogmo/project_fxbcjhaa#1)，外壳文件的获取方式见[硬件准备](../hardware/BOM.md) |
 | 本地编译 | 本分支保留融合版源码和构建脚本 | 见[USB 安装说明](../RELEASE.md)与[字库说明](../fonts.md) |
 
 本仓库 `.gitignore` 排除了本地原始素材目录、外部参考工程、构建产物和字体缓存。公开文档使用的素材应优先放入 `docs/images/` 并保持文件名稳定。

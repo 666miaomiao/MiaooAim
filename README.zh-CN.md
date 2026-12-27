@@ -1,6 +1,6 @@
 # 喵哎 MiaooAim · 桌面墨水屏
 
-**[English](README.md)** · [下载固件](https://github.com/666miaomiao/MiaooAim/releases/tag/v2.4.4) · [项目官网](https://miaooaim.me/) · [嘉立创硬件工程](https://oshwhub.com/team_voosogmo/project_fxbcjhaa)
+**[English](README.md)** · [下载固件](https://github.com/666miaomiao/MiaooAim/releases/tag/v2.4.4) · [项目官网](https://miaooaim.me/) · **[嘉立创 PCB 工程](https://oshwhub.com/team_voosogmo/project_fxbcjhaa#1)**
 
 [![Release](https://img.shields.io/badge/firmware-v2.4.4-207d57)](https://github.com/666miaomiao/MiaooAim/releases/tag/v2.4.4)
 [![Firmware](https://github.com/666miaomiao/MiaooAim/actions/workflows/firmware.yml/badge.svg?branch=main)](https://github.com/666miaomiao/MiaooAim/actions/workflows/firmware.yml)
@@ -43,6 +43,21 @@
 </p>
 
 [更多实拍与网页截图](docs/web-preview.md) · [使用说明书](docs/使用说明书.md) · [常见问题](docs/SUPPORT.md)
+
+## 嘉立创 PCB 工程
+
+[喵哎 4.2 寸硬件工程](https://oshwhub.com/team_voosogmo/project_fxbcjhaa)提供两种主板。外置驱动版连接独立驱动板，板载集成版使用 24P 排线座。点击下图进入嘉立创「设计图」，再选择对应的工程标签。
+
+| 外置驱动 | 板载集成 |
+| :---: | :---: |
+| [![外置驱动版 PCB 布局](docs/images/hardware/external-pcb.webp)](https://oshwhub.com/team_voosogmo/project_fxbcjhaa#1) | [![板载集成版 PCB 布局](docs/images/hardware/onboard-pcb.webp)](https://oshwhub.com/team_voosogmo/project_fxbcjhaa#1) |
+| [放大 PCB](docs/images/hardware/external-pcb.webp) · [查看原理图](docs/images/hardware/external-schematic.webp) | [放大 PCB](docs/images/hardware/onboard-pcb.webp) · [查看原理图](docs/images/hardware/onboard-schematic.webp) |
+
+**外壳文件**可在喵哎官方 QQ 交流群 **1102708081** 的「群文件」中下载。
+
+[嘉立创设计图](https://oshwhub.com/team_voosogmo/project_fxbcjhaa#1) · [物料清单](https://oshwhub.com/team_voosogmo/project_fxbcjhaa#2) · [接线与引脚表](docs/hardware/BOM.md)
+
+PCB 与原理图预览由喵哎 E-ink / 喵哎/MiaooAim 提供，按 [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/) 原样转载。
 
 ## 编译融合版
 
