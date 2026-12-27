@@ -1,0 +1,1502 @@
+/**
+ * @file timetable.c
+ *
+ * Period-based weekly timetable with semester week tracking.
+ * Grid model: grid[day_mon0][period] -> {name, room, weeks_bitmask}.
+ * EPD rendering: today's course card list with RED highlight for current period.
+ */
+
+#include "timetable.h"
+#include "utf8_text.h"
+#include <stdatomic.h>
+
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <time.h>
+
+#include "cJSON.h"
+#include "display_policy.h"
+#include "epd.h"
+#include "http_internal.h"
+#include "esp_log.h"
+#include "fb_render.h"
+#include "nvs.h"
+#include "nvs_flash.h"
+#include "nvs_utils.h"
+#include "time_sync.h"
+#include "button.h"
+#include "display_mode.h"
+#include "power_mgr.h"
+#include "ui_theme.h"
+#include "ui426_daily.h"
+
+#include "freertos/semphr.h"
+
+static const char *TAG    = "timetable";
+static const char *NVS_NS = "timetable";
+static const char *NVS_KEY = "tt_cfg";
+
+static timetable_config_t s_cfg;
+static atomic_bool s_inited;
+static SemaphoreHandle_t s_cfg_mutex;
+
+
+/* ── NVS ─────────────────────────────────────────────────────────── */
+
+static esp_err_t tt_nvs_load(void)
+{
+    nvs_handle_t h;
+    esp_err_t err = nvs_open(NVS_NS, NVS_READONLY, &h);
+    if (err != ESP_OK)
+        return err;
+
+    size_t len = sizeof(s_cfg);
+    err = nvs_get_blob(h, NVS_KEY, &s_cfg, &len);
+    nvs_close(h);
+
+    if (err != ESP_OK || len != sizeof(s_cfg)) {
+        memset(&s_cfg, 0, sizeof(s_cfg));
+        return ESP_ERR_NOT_FOUND;
+    }
+    /* Older Web clients counted characters and the original writer truncated
+     * UTF-8 by byte. Repair only the in-memory copy before any text is read. */
+    if (s_cfg.period_count > TT_MAX_PERIODS) s_cfg.period_count = TT_MAX_PERIODS;
+    for (int d = 0; d < TT_DAYS; ++d) {
+        for (int p = 0; p < s_cfg.period_count; ++p) {
+            tt_cell_t *cell = &s_cfg.grid[d][p];
+            utf8_text_repair(cell->name, sizeof(cell->name));
+            utf8_text_repair(cell->room, sizeof(cell->room));
+        }
+    }
+    return ESP_OK;
+}
+
+static esp_err_t tt_nvs_save_snapshot(const timetable_config_t *cfg)
+{
+    nvs_handle_t h;
+    esp_err_t err = nvs_open(NVS_NS, NVS_READWRITE, &h);
+    if (err != ESP_OK)
+        return err;
+
+    err = nvs_set_blob(h, NVS_KEY, cfg, sizeof(*cfg));
+    if (err == ESP_OK)
+        err = nvs_commit(h);
+    nvs_close(h);
+    return err;
+}
+
+/* ── Time helpers ────────────────────────────────────────────────── */
+
+static int tt_minutes(uint8_t h, uint8_t m)
+{
+    return (int)h * 60 + (int)m;
+}
+
+/** 0=Mon ... 6=Sun, -1 if time not synced */
+static int tt_weekday_mon0(const struct tm *tm)
+{
+    int w = tm->tm_wday;
+    return (w == 0) ? 6 : (w - 1);
+}
+
+static int tt_now_minutes(const struct tm *tm)
+{
+    return tm->tm_hour * 60 + tm->tm_min;
+}
+
+/* ── Week calculation ────────────────────────────────────────────── */
+
+/** Same as timetable_current_week(), but uses the passed snapshot without locking. */
+static int tt_current_week_in(const timetable_config_t *cfg)
+{
+    if (cfg->semester_start == 0)
+        return 0;
+
+    struct tm tm;
+    if (!time_sync_get_local_relaxed(&tm))
+        return 0;
+
+    time_t now = mktime(&tm);
+    if (now == (time_t)-1)
+        return 0;
+
+    int diff_sec = (int)(now - (time_t)cfg->semester_start);
+    if (diff_sec < 0)
+        return 0;
+
+    int week = diff_sec / (7 * 24 * 3600) + 1;
+    return (week >= 1 && week <= TT_MAX_WEEKS) ? week : 0;
+}
+
+int timetable_current_week(void)
+{
+    if (!atomic_load(&s_inited)) return 0;
+    /* Only semester_start is needed here; avoid copying the large table onto small stacks. */
+    int32_t semester_start;
+    xSemaphoreTake(s_cfg_mutex, portMAX_DELAY);
+    semester_start = s_cfg.semester_start;
+    xSemaphoreGive(s_cfg_mutex);
+
+    if (semester_start == 0)
+        return 0;
+
+    struct tm tm;
+    if (!time_sync_get_local_relaxed(&tm))
+        return 0;
+
+    time_t now = mktime(&tm);
+    if (now == (time_t)-1)
+        return 0;
+
+    int diff_sec = (int)(now - (time_t)semester_start);
+    if (diff_sec < 0)
+        return 0;
+
+    int week = diff_sec / (7 * 24 * 3600) + 1;
+    return (week >= 1 && week <= TT_MAX_WEEKS) ? week : 0;
+}
+
+static bool tt_cell_active(const tt_cell_t *c, int week)
+{
+    if (c->name[0] == '\0')
+        return false;
+    if (week <= 0)
+        return true;
+    return (c->weeks & (1u << (week - 1))) != 0;
+}
+
+/* -- Grid query (current / next course), all based on the passed snapshot -- */
+
+static const tt_cell_t *tt_find_current_in(const timetable_config_t *cfg,
+                                           int wd, int now_min, int week)
+{
+    if (wd < 0 || wd >= TT_DAYS)
+        return NULL;
+
+    for (int p = 0; p < cfg->period_count; p++) {
+        const tt_period_def_t *pd = &cfg->periods[p];
+        int a = tt_minutes(pd->start_hour, pd->start_minute);
+        int b = tt_minutes(pd->end_hour, pd->end_minute);
+        if (now_min >= a && now_min < b) {
+            const tt_cell_t *c = &cfg->grid[wd][p];
+            if (tt_cell_active(c, week))
+                return c;
+        }
+    }
+    return NULL;
+}
+
+/** Find current period index in snapshot, -1 if none */
+static int tt_current_period_idx_in(const timetable_config_t *cfg,
+                                    int wd, int now_min)
+{
+    (void)wd;
+    for (int p = 0; p < cfg->period_count; p++) {
+        const tt_period_def_t *pd = &cfg->periods[p];
+        int a = tt_minutes(pd->start_hour, pd->start_minute);
+        int b = tt_minutes(pd->end_hour, pd->end_minute);
+        if (now_min >= a && now_min < b)
+            return p;
+    }
+    return -1;
+}
+
+static const tt_cell_t *tt_find_next_in(const timetable_config_t *cfg,
+                                        int wd, int now_min, int week,
+                                        int *out_wait)
+{
+    if (wd < 0 || wd >= TT_DAYS)
+        return NULL;
+
+    for (int p = 0; p < cfg->period_count; p++) {
+        const tt_period_def_t *pd = &cfg->periods[p];
+        int a = tt_minutes(pd->start_hour, pd->start_minute);
+        if (a <= now_min)
+            continue;
+        const tt_cell_t *c = &cfg->grid[wd][p];
+        if (tt_cell_active(c, week)) {
+            if (out_wait)
+                *out_wait = a - now_min;
+            return c;
+        }
+    }
+    return NULL;
+}
+
+/* ── Public: config / query ──────────────────────────────────────── */
+
+esp_err_t timetable_init(void)
+{
+    if (atomic_load(&s_inited))
+        return ESP_OK;
+    s_cfg_mutex = xSemaphoreCreateMutex();
+    if (!s_cfg_mutex)
+        return ESP_ERR_NO_MEM;
+    tt_nvs_load();
+    atomic_store(&s_inited, true);
+    ESP_LOGI(TAG, "init ok (enabled=%d, periods=%d)", s_cfg.enabled, s_cfg.period_count);
+    return ESP_OK;
+}
+
+esp_err_t timetable_get_config(timetable_config_t *out)
+{
+    if (!out)
+        return ESP_ERR_INVALID_ARG;
+    if (!atomic_load(&s_inited)) return ESP_ERR_INVALID_STATE;
+    xSemaphoreTake(s_cfg_mutex, portMAX_DELAY);
+    *out = s_cfg;
+    xSemaphoreGive(s_cfg_mutex);
+    return ESP_OK;
+}
+
+esp_err_t timetable_set_config(const timetable_config_t *cfg)
+{
+    if (!cfg)
+        return ESP_ERR_INVALID_ARG;
+    if (!atomic_load(&s_inited)) return ESP_ERR_INVALID_STATE;
+    timetable_config_t snap = *cfg;
+    if (snap.period_count > TT_MAX_PERIODS) return ESP_ERR_INVALID_ARG;
+    if (snap.show_days != 7) snap.show_days = 5;
+    esp_err_t err = nvs_config_lock();
+    if (err != ESP_OK) return err;
+    err = tt_nvs_save_snapshot(&snap);
+    if (err != ESP_OK) { nvs_config_unlock(); return err; }
+    xSemaphoreTake(s_cfg_mutex, portMAX_DELAY);
+    s_cfg = snap;
+    xSemaphoreGive(s_cfg_mutex);
+    nvs_config_unlock();
+    return ESP_OK;
+}
+
+bool timetable_get_current_course(char *name_buf, size_t name_len,
+                                  char *room_buf, size_t room_len,
+                                  int *minutes_remaining)
+{
+    /* Allocate timetable_config_t on heap to avoid stack pressure. */
+    timetable_config_t *snap = malloc(sizeof(*snap));
+    if (!snap) return false;
+    bool ok = false;
+
+    do {
+        if (timetable_get_config(snap) != ESP_OK) break;
+        if (!snap->enabled) break;
+
+        struct tm tm;
+        if (!time_sync_get_local_relaxed(&tm)) break;
+
+        int wd = tt_weekday_mon0(&tm);
+        int now = tt_now_minutes(&tm);
+        int week = tt_current_week_in(snap);
+
+        const tt_cell_t *c = tt_find_current_in(snap, wd, now, week);
+        if (!c) break;
+
+        int cur_p = tt_current_period_idx_in(snap, wd, now);
+        if (cur_p < 0) break;
+
+        if (name_buf && name_len > 0) {
+            strncpy(name_buf, c->name, name_len - 1);
+            name_buf[name_len - 1] = '\0';
+        }
+        if (room_buf && room_len > 0) {
+            strncpy(room_buf, c->room, room_len - 1);
+            room_buf[room_len - 1] = '\0';
+        }
+        if (minutes_remaining) {
+            int end = tt_minutes(snap->periods[cur_p].end_hour,
+                                 snap->periods[cur_p].end_minute);
+            *minutes_remaining = end - now;
+        }
+        ok = true;
+    } while (0);
+
+    free(snap);
+    return ok;
+}
+
+bool timetable_get_next_course(char *name_buf, size_t name_len,
+                               char *room_buf, size_t room_len,
+                               int *minutes_until_start)
+{
+    timetable_config_t *snap = malloc(sizeof(*snap));
+    if (!snap) return false;
+    bool ok = false;
+
+    do {
+        if (timetable_get_config(snap) != ESP_OK) break;
+        if (!snap->enabled) break;
+
+        struct tm tm;
+        if (!time_sync_get_local_relaxed(&tm)) break;
+
+        int wd = tt_weekday_mon0(&tm);
+        int now = tt_now_minutes(&tm);
+        int week = tt_current_week_in(snap);
+
+        int wait = 0;
+        const tt_cell_t *c = tt_find_next_in(snap, wd, now, week, &wait);
+
+        if (!c) {
+            int nd = (wd + 1) % TT_DAYS;
+            c = tt_find_next_in(snap, nd, -1, week, &wait);
+            if (c) {
+                int mins_left_today = 24 * 60 - now;
+                wait += mins_left_today;
+            }
+        }
+
+        if (!c) break;
+
+        if (name_buf && name_len > 0) {
+            strncpy(name_buf, c->name, name_len - 1);
+            name_buf[name_len - 1] = '\0';
+        }
+        if (room_buf && room_len > 0) {
+            strncpy(room_buf, c->room, room_len - 1);
+            room_buf[room_len - 1] = '\0';
+        }
+        if (minutes_until_start)
+            *minutes_until_start = wait;
+        ok = true;
+    } while (0);
+
+    free(snap);
+    return ok;
+}
+
+/* ── EPD: today's course card view ──────────────────────────────── */
+
+static const char *const TT_DAY_FULL_ZH[] = {
+    "\xe5\x91\xa8\xe4\xb8\x80", "\xe5\x91\xa8\xe4\xba\x8c",
+    "\xe5\x91\xa8\xe4\xb8\x89", "\xe5\x91\xa8\xe5\x9b\x9b",
+    "\xe5\x91\xa8\xe4\xba\x94", "\xe5\x91\xa8\xe5\x85\xad",
+    "\xe5\x91\xa8\xe6\x97\xa5",
+};
+
+static const char *const TT_DAY_SHORT_ZH[] = {
+    "一", "二", "三", "四", "五", "六", "日",
+};
+
+static const char *tt_day_full(int monday_zero)
+{
+    if (monday_zero < 0 || monday_zero >= TT_DAYS)
+        monday_zero = 0;
+    return TT_DAY_FULL_ZH[monday_zero];
+}
+
+static const char *tt_day_short(int monday_zero)
+{
+    if (monday_zero < 0 || monday_zero >= TT_DAYS)
+        monday_zero = 0;
+    return TT_DAY_SHORT_ZH[monday_zero];
+}
+
+static int tt_collect_today_in(const timetable_config_t *cfg,
+                               int wd, int week, int *out, int max)
+{
+    int n = 0;
+    for (int p = 0; p < cfg->period_count && n < max; p++) {
+        if (tt_cell_active(&cfg->grid[wd][p], week))
+            out[n++] = p;
+    }
+    return n;
+}
+
+static bool tt_has_any_course_in(const timetable_config_t *cfg)
+{
+    for (int d = 0; d < TT_DAYS; d++) {
+        for (int p = 0; p < cfg->period_count; p++) {
+            if (cfg->grid[d][p].name[0])
+                return true;
+        }
+    }
+    return false;
+}
+
+static int tt_text_px(const fb_t *fb, const char *s, int scale)
+{
+    if (scale < 1)
+        scale = 1;
+    return ui_fixed_text_width(fb, s, scale);
+}
+
+static int tt_draw_text(fb_t *fb, int x, int y, const char *s,
+                        fb_color_t color, int scale)
+{
+    if (scale < 1)
+        scale = 1;
+    return ui_draw_fixed_text(fb, x, y, s, color, scale);
+}
+
+static int tt_draw_text_maxw(fb_t *fb, int x, int y, const char *s,
+                             fb_color_t color, int scale, int max_w)
+{
+    if (scale < 1)
+        scale = 1;
+    return ui_draw_fixed_text_maxw(fb, x, y, s, color, scale, max_w);
+}
+
+static int tt_course_text_px(const char *s, int scale)
+{
+    if (scale < 1)
+        scale = 1;
+    return ui_text_width_px(NULL, s, 16 * scale);
+}
+
+static int tt_draw_course_text(fb_t *fb, int x, int y, const char *s,
+                               fb_color_t color, int scale)
+{
+    if (scale < 1)
+        scale = 1;
+    return ui_draw_text_px(fb, x, y, s, color, 16 * scale);
+}
+
+static int tt_draw_course_text_maxw(fb_t *fb, int x, int y, const char *s,
+                                    fb_color_t color, int scale, int max_w)
+{
+    if (scale < 1)
+        scale = 1;
+    return ui_draw_text_px_maxw(fb, x, y, s, color, 16 * scale, max_w);
+}
+
+static int tt_layout_scale(const fb_t *fb)
+{
+    return ui_scale_for(fb);
+}
+
+static void tt_draw_header(fb_t *fb, const char *title, const char *right,
+                           bool red_accent)
+{
+    if (!fb)
+        return;
+
+    const int W = fb->width;
+    const int s = tt_layout_scale(fb);
+    const bool is_42 = ui_layout_is_42(fb);
+    const int x = 14 * s;
+    const int y = 8 * s;
+    const int header_h = 18 * s;
+    const int line_y = is_42 ? 29 : header_h + 6 * s;
+
+    if (red_accent)
+        fb_fill_rect(fb, x - 6 * s, y + 1 * s, 2 * s, 12 * s,
+                     ui_color_resolve(UI_COLOR_PAGE_TIMETABLE,
+                                      UI_COLOR_ROLE_ACCENT, COLOR_RED));
+
+    int title_w = 0;
+    if (title && title[0]) {
+        int title_max_w = W / 2 - 28 * s;
+        if (title_max_w < 0)
+            title_max_w = 0;
+        title_w = tt_text_px(fb, title, 1);
+        if (title_w > title_max_w)
+            title_w = title_max_w;
+        tt_draw_text_maxw(fb, x, y, title, COLOR_BLACK, 1, title_max_w);
+    }
+
+    int battery_right = W - 14 * s;
+    int battery_w = ui_draw_battery_badge_for(fb, UI_COLOR_PAGE_TIMETABLE,
+                                               battery_right, y);
+    int right_limit = battery_right - battery_w - 8 * s;
+
+    if (right && right[0]) {
+        int min_right_x = x + title_w + 12 * s;
+        if (min_right_x < x)
+            min_right_x = x;
+        if (min_right_x > right_limit)
+            min_right_x = right_limit;
+
+        int rw = tt_text_px(fb, right, 1);
+        int rx = right_limit - rw;
+        if (rx < min_right_x)
+            rx = min_right_x;
+        if (right_limit > rx)
+            tt_draw_text_maxw(fb, rx, y, right, COLOR_BLACK, 1,
+                              right_limit - rx);
+    }
+
+    ui_draw_dotted_hline(fb, 12 * s, line_y, W - 24 * s,
+                         COLOR_BLACK, 6);
+}
+
+static void tt_draw_footer(fb_t *fb, const char *left, const char *right)
+{
+    if (!fb)
+        return;
+
+    const int W = fb->width;
+    const int H = fb->height;
+    const int s = tt_layout_scale(fb);
+    const bool is_42 = ui_layout_is_42(fb);
+    const int y = is_42 ? H - 26 : H - 20 * s;
+    const int line_y = is_42 ? y - 8 : y - 4 * s;
+
+    ui_draw_dotted_hline(fb, 12 * s, line_y, W - 24 * s,
+                         COLOR_BLACK, 6);
+
+    int left_max_w = W - 28 * s;
+    if (right && right[0]) {
+        int rw = tt_text_px(fb, right, 1);
+        left_max_w = W - 34 * s - rw;
+    }
+    if (left && left[0] && left_max_w > 0)
+        tt_draw_text_maxw(fb, 14 * s, y, left, COLOR_BLACK, 1, left_max_w);
+
+    if (right && right[0]) {
+        int rw = tt_text_px(fb, right, 1);
+        tt_draw_text(fb, W - 14 * s - rw, y, right, COLOR_BLACK, 1);
+    }
+}
+
+static void tt_draw_empty_state(fb_t *fb, const char *title, const char *hint)
+{
+    ui_draw_empty_state_for(fb, UI_COLOR_PAGE_TIMETABLE, title, hint,
+                            UI_COLOR_ROLE_NOTICE);
+}
+
+static esp_err_t tt_display_fb_if_current(fb_t *fb, unsigned epoch)
+{
+    if (!display_policy_epoch_is_current(epoch)) {
+        fb_destroy(fb);
+        return ESP_ERR_INVALID_STATE;
+    }
+    esp_err_t err = epd_display_fb_free_mode_epoch(fb, EPD_REFRESH_FULL, epoch);
+    if (err == ESP_OK && !display_policy_epoch_is_current(epoch))
+        return ESP_ERR_INVALID_STATE;
+    return err;
+}
+
+/* ── EPD: full-week grid view (for 5.83" 648x480) ────────────────── */
+
+static esp_err_t tt_show_hint_page(const char *title, const char *hint,
+                                   const char *footer_right, unsigned epoch)
+{
+    fb_t *fb = fb_create_ui();
+    if (!fb)
+        return ESP_ERR_NO_MEM;
+
+    fb_clear(fb);
+    if (ui426_is_target(fb)) {
+        d426_header(fb, "课程表", footer_right);
+        d426_empty(fb, title, hint);
+        return tt_display_fb_if_current(fb, epoch);
+    }
+    ui_draw_page_frame_for(fb, UI_COLOR_PAGE_TIMETABLE,
+                           UI_FRAME_RED_ACCENT | UI_FRAME_THIN);
+    tt_draw_header(fb, "课程表", footer_right, true);
+    tt_draw_empty_state(fb, title, hint);
+    tt_draw_footer(fb, "课程表", footer_right ? footer_right : "设置");
+
+    if (!display_policy_epoch_is_current(epoch)) {
+        fb_destroy(fb);
+        return ESP_ERR_INVALID_STATE;
+    }
+
+    return tt_display_fb_if_current(fb, epoch);
+}
+
+static esp_err_t timetable_show_week_grid(const timetable_config_t *cfg,
+                                          int today, int now_min, int week,
+                                          const struct tm *tm,
+                                          unsigned epoch)
+{
+    fb_t *fb = fb_create_ui();
+    if (!fb)
+        return ESP_ERR_NO_MEM;
+    fb_clear(fb);
+
+    int W = fb->width;
+    int H = fb->height;
+    int cols = cfg->show_days;
+    int s = tt_layout_scale(fb);
+    bool xl = ui_layout_is_xl(fb);
+
+    /* ── title ── */
+    {
+        char title[64];
+        if (week > 0)
+            snprintf(title, sizeof(title), "课程表 · 第%d周", week);
+        else
+            snprintf(title, sizeof(title), "%s", "课程表");
+
+        char ts[64];
+        snprintf(ts, sizeof(ts), "%d/%02d/%02d %02d:%02d",
+                 tm->tm_year + 1900, tm->tm_mon + 1, tm->tm_mday,
+                 tm->tm_hour, tm->tm_min);
+        ui_draw_page_frame_for(fb, UI_COLOR_PAGE_TIMETABLE,
+                               UI_FRAME_RED_ACCENT | UI_FRAME_THIN);
+        tt_draw_header(fb, title, ts, true);
+    }
+
+    int pc = cfg->period_count;
+    if (pc == 0) {
+        tt_draw_empty_state(fb, "课程表未配置", "网页课程表设置");
+        if (!display_policy_epoch_is_current(epoch)) {
+            fb_destroy(fb);
+            return ESP_ERR_INVALID_STATE;
+        }
+        esp_err_t err = tt_display_fb_if_current(fb, epoch);
+        return err;
+    }
+
+    /* ── layout dimensions ── */
+    int margin = xl ? 36 : 14 * s;
+    int hdr_h = xl ? 44 : 20 * s;
+    int pcol_w = xl ? 72 : 56;
+    int footer_h = xl ? 54 : 26 * s;
+    int y_start = xl ? 86 : 34 * s;
+    int grid_w = W - 2 * margin;
+    if (grid_w < pcol_w + cols)
+        grid_w = pcol_w + cols;
+    int cell_w = (grid_w - pcol_w) / cols;
+    int body_y = y_start + hdr_h;
+    int grid_h = H - body_y - footer_h;
+    int cell_h = grid_h / pc;
+    if (cell_h < 20) cell_h = 20;
+    int grid_right = margin + pcol_w + cols * cell_w;
+
+    /* ── day header row ── */
+    {
+        const char *jie = "节次";
+        int jw = tt_text_px(fb, jie, 1);
+        tt_draw_text(fb, margin + (pcol_w - jw) / 2,
+                     y_start + (hdr_h - 16) / 2, jie, COLOR_BLACK, 1);
+    }
+
+    for (int d = 0; d < cols; d++) {
+        int cx = margin + pcol_w + d * cell_w;
+
+        char label[16];
+        snprintf(label, sizeof(label), "周%s", tt_day_short(d));
+        int lw = tt_text_px(fb, label, 1);
+        if(fb->photo_gray16 && d==today)
+            fb_fill_rect(fb,cx+1,y_start+1,cell_w-2,hdr_h-2,fb_ui_gray(fb,12,COLOR_WHITE));
+        fb_color_t lc = (d == today)
+                        ? ui_color_resolve(UI_COLOR_PAGE_TIMETABLE,
+                                           UI_COLOR_ROLE_ACCENT, COLOR_RED)
+                        : COLOR_BLACK;
+        tt_draw_text(fb, cx + (cell_w - lw) / 2,
+                     y_start + (hdr_h - 16) / 2, label, lc, 1);
+        if (d == today)
+            fb_fill_rect(fb, cx + 12, y_start + hdr_h - 4, cell_w - 24, 2,
+                         ui_color_resolve(UI_COLOR_PAGE_TIMETABLE,
+                                          UI_COLOR_ROLE_ACCENT, COLOR_RED));
+    }
+    ui_draw_dotted_hline(fb, margin, body_y - 1, grid_right - margin,
+                         COLOR_BLACK, 6);
+
+    /* ── grid body ── */
+    for (int p = 0; p < pc; p++) {
+        int ry = body_y + p * cell_h;
+        if (ry + cell_h > H - footer_h) break;
+
+        if (p > 0)
+            ui_draw_dotted_hline(fb, margin, ry, grid_right - margin,
+                                 COLOR_BLACK, 6);
+
+        /* period column: number + time range */
+        const tt_period_def_t *pd = &cfg->periods[p];
+        char pnum[4];
+        snprintf(pnum, sizeof(pnum), "%d", p + 1);
+
+        char t_start[8], t_end[8];
+        snprintf(t_start, sizeof(t_start), "%02d:%02d",
+                 pd->start_hour, pd->start_minute);
+        snprintf(t_end, sizeof(t_end), "%02d:%02d",
+                 pd->end_hour, pd->end_minute);
+
+        if (cell_h >= 64) {
+            int pnw = tt_text_px(fb, pnum, 2);
+            int t1w = tt_text_px(fb, t_start, 1);
+            int t2w = tt_text_px(fb, t_end, 1);
+            int vy = ry + (cell_h - 64) / 2;
+            tt_draw_text(fb, margin + (pcol_w - pnw) / 2, vy, pnum, COLOR_BLACK, 2);
+            tt_draw_text(fb, margin + (pcol_w - t1w) / 2, vy + 32, t_start, COLOR_BLACK, 1);
+            tt_draw_text(fb, margin + (pcol_w - t2w) / 2, vy + 48, t_end, COLOR_BLACK, 1);
+        } else if (cell_h >= 48) {
+            int pnw1 = tt_text_px(fb, pnum, 1);
+            int t1w = tt_text_px(fb, t_start, 1);
+            int t2w = tt_text_px(fb, t_end, 1);
+            int vy = ry + (cell_h - 48) / 2;
+            tt_draw_text(fb, margin + (pcol_w - pnw1) / 2, vy, pnum, COLOR_BLACK, 1);
+            tt_draw_text(fb, margin + (pcol_w - t1w) / 2, vy + 16, t_start, COLOR_BLACK, 1);
+            tt_draw_text(fb, margin + (pcol_w - t2w) / 2, vy + 32, t_end, COLOR_BLACK, 1);
+        } else {
+            int pnw1 = tt_text_px(fb, pnum, 1);
+            int t1w = tt_text_px(fb, t_start, 1);
+            int vy = ry + (cell_h - 32) / 2;
+            tt_draw_text(fb, margin + (pcol_w - pnw1) / 2, vy, pnum, COLOR_BLACK, 1);
+            tt_draw_text(fb, margin + (pcol_w - t1w) / 2, vy + 16, t_start, COLOR_BLACK, 1);
+        }
+
+        /* each day's cell */
+        for (int d = 0; d < cols; d++) {
+            int cx = margin + pcol_w + d * cell_w;
+            const tt_cell_t *cell = &cfg->grid[d][p];
+
+            if (!tt_cell_active(cell, week))
+                continue;
+
+            bool is_cur = (d == today &&
+                           p == tt_current_period_idx_in(cfg, today, now_min));
+            int start_min = tt_minutes(cfg->periods[p].start_hour,
+                                       cfg->periods[p].start_minute);
+            bool is_next = d == today && start_min > now_min &&
+                           start_min - now_min <= 60;
+            fb_color_t state_color = is_cur
+                ? ui_color_resolve(UI_COLOR_PAGE_TIMETABLE,
+                                   UI_COLOR_ROLE_WARNING, COLOR_RED)
+                : (is_next
+                    ? ui_color_resolve(UI_COLOR_PAGE_TIMETABLE,
+                                       UI_COLOR_ROLE_NOTICE, COLOR_BLACK)
+                    : COLOR_BLACK);
+
+            if (fb->photo_gray16 && (is_cur || is_next))
+                fb_fill_rect(fb,cx+1,ry+1,cell_w-2,cell_h-2,fb_ui_gray(fb,is_cur?12:14,COLOR_WHITE));
+            if (is_cur)
+                fb_fill_rect(fb, cx + 2, ry + 5, 3, cell_h - 10, state_color);
+            else if (is_next)
+                fb_fill_rect(fb, cx + 2, ry + 5, 2, cell_h - 10, state_color);
+
+            fb_color_t nc = (is_cur || is_next) ? state_color : COLOR_BLACK;
+            fb_color_t rc = COLOR_BLACK;
+
+            int pad = 8;
+            int content_w = cell_w - pad * 2;
+
+            int nw2 = tt_course_text_px(cell->name, 2);
+            int name_sc = (cell_h >= 58 && nw2 <= content_w) ? 2 : 1;
+            int name_h = 16 * name_sc;
+            int room_h = (cell->room[0] && cell_h >= 34) ? 16 : 0;
+            int gap = room_h ? 2 : 0;
+            int total_h = name_h + gap + room_h;
+            int ny = ry + (cell_h - total_h) / 2;
+            if (ny < ry + 1) ny = ry + 1;
+
+            tt_draw_course_text_maxw(fb, cx + pad, ny,
+                                     cell->name, nc, name_sc, content_w);
+            if (room_h)
+                tt_draw_course_text_maxw(fb, cx + pad, ny + name_h + gap,
+                                         cell->room, rc, 1, content_w);
+        }
+    }
+
+    int last_y = body_y + pc * cell_h;
+    if (last_y < H - footer_h)
+        ui_draw_dotted_hline(fb, margin, last_y, grid_right - margin,
+                             COLOR_BLACK, 6);
+
+    /* column separators */
+    ui_draw_dotted_vline(fb, margin + pcol_w, y_start, hdr_h + pc * cell_h,
+                         COLOR_BLACK, 6);
+    for (int d = 1; d < cols; d++)
+        ui_draw_dotted_vline(fb, margin + pcol_w + d * cell_w,
+                             y_start, hdr_h + pc * cell_h,
+                             COLOR_BLACK, 6);
+
+    /* ── footer ── */
+    {
+        int today_courses = 0;
+        if (today >= 0 && today < TT_DAYS)
+            for (int p = 0; p < pc; p++)
+                if (tt_cell_active(&cfg->grid[today][p], week))
+                    today_courses++;
+
+        int week_courses = 0;
+        for (int d = 0; d < cols; d++)
+            for (int p = 0; p < pc; p++)
+                if (tt_cell_active(&cfg->grid[d][p], week))
+                    week_courses++;
+
+        char foot[96];
+        snprintf(foot, sizeof(foot), "%s %d节 / 本周%d节",
+                 tt_day_full(today), today_courses, week_courses);
+        tt_draw_footer(fb, "课程表", foot);
+    }
+
+    if (!display_policy_epoch_is_current(epoch)) {
+        fb_destroy(fb);
+        return ESP_ERR_INVALID_STATE;
+    }
+
+    esp_err_t err = tt_display_fb_if_current(fb, epoch);
+
+    if (err == ESP_OK)
+        ESP_LOGI(TAG, "show week grid: %d periods, %d days (week=%d)", pc, cols, week);
+    return err;
+}
+
+/* ── EPD: single-day agenda view ─────────────────────────────────── */
+
+static esp_err_t tt_show_day_at(int day, unsigned epoch)
+{
+    if (!epd_is_ready())
+        return ESP_ERR_INVALID_STATE;
+    if (day < 0 || day >= TT_DAYS)
+        return ESP_ERR_INVALID_ARG;
+
+    if (!display_policy_epoch_is_current(epoch)) return ESP_ERR_INVALID_STATE;
+
+    /* Take one heap snapshot first; all rendering below uses this stable copy. */
+    timetable_config_t *snap = malloc(sizeof(*snap));
+    if (!snap)
+        return ESP_ERR_NO_MEM;
+    esp_err_t config_err = timetable_get_config(snap);
+    if (config_err != ESP_OK) {
+        free(snap);
+        return config_err;
+    }
+    if (!snap->enabled) {
+        free(snap);
+        return tt_show_hint_page("课程表未启用", "网页课程表设置",
+                                 "设置", epoch);
+    }
+
+    struct tm tm;
+    bool have_time = time_sync_get_local_relaxed(&tm);
+    if (!have_time) {
+        ESP_LOGW(TAG, "time not synced");
+        free(snap);
+        return tt_show_hint_page("等待时间同步", "联网后显示课程表",
+                                 "时间", epoch);
+    }
+
+    int W = epd_width();
+    int H = epd_height();
+
+    if (epd_get_panel() == EPD_PANEL_MIAOYUE_GDEY0426T82_BW && W == 800 && H == 480) {
+        fb_t *native_fb = fb_create_ui();
+        if (!native_fb) {
+            free(snap);
+            return ESP_ERR_NO_MEM;
+        }
+        ui426_draw_timetable(native_fb, snap, day, &tm, tt_current_week_in(snap));
+        esp_err_t err = tt_display_fb_if_current(native_fb, epoch);
+        free(snap);
+        return err;
+    }
+
+    /* 5.83" and wider panels: use full-week grid view. */
+    if (W >= 600) {
+        int today   = tt_weekday_mon0(&tm);
+        int now_min = tt_now_minutes(&tm);
+        int week    = tt_current_week_in(snap);
+        esp_err_t err = timetable_show_week_grid(snap, today, now_min, week, &tm, epoch);
+        free(snap);
+        return err;
+    }
+
+    /* 4.2" (400x300): keep single-day agenda view */
+    fb_t *fb = fb_create_ui();
+    if (!fb) {
+        free(snap);
+        return ESP_ERR_NO_MEM;
+    }
+    fb_clear(fb);
+
+    W = fb->width;
+    H = fb->height;
+    int s = 1;
+
+    int today   = tt_weekday_mon0(&tm);
+    int now_min = tt_now_minutes(&tm);
+    int week    = tt_current_week_in(snap);
+    bool is_today = (day == today);
+    int cur_p   = is_today ? tt_current_period_idx_in(snap, day, now_min) : -1;
+
+    char title[64];
+    if (week > 0)
+        snprintf(title, sizeof(title), "%s · 第%d周", tt_day_full(day), week);
+    else
+        snprintf(title, sizeof(title), "%s", tt_day_full(day));
+
+    char right[16] = "";
+    if (is_today) {
+        snprintf(right, sizeof(right), "%02d:%02d", tm.tm_hour, tm.tm_min);
+    }
+
+    ui_draw_page_frame_for(fb, UI_COLOR_PAGE_TIMETABLE,
+                           UI_FRAME_RED_ACCENT | UI_FRAME_THIN);
+    tt_draw_header(fb, title, right, true);
+
+    /* ── collect courses for the requested day ── */
+    int order[TT_MAX_PERIODS];
+    int count = tt_collect_today_in(snap, day, week, order, TT_MAX_PERIODS);
+
+    if (snap->period_count == 0) {
+        tt_draw_empty_state(fb, "课程表未配置", "网页课程表设置");
+        tt_draw_footer(fb, "课程表", "设置");
+        if (!display_policy_epoch_is_current(epoch)) {
+            fb_destroy(fb);
+            free(snap);
+            return ESP_ERR_INVALID_STATE;
+        }
+        esp_err_t err = tt_display_fb_if_current(fb, epoch);
+        free(snap);
+        return err;
+    }
+
+    if (!tt_has_any_course_in(snap)) {
+        tt_draw_empty_state(fb, "暂无课程", "网页课程表添加");
+        tt_draw_footer(fb, "课程表", "无课程");
+        if (!display_policy_epoch_is_current(epoch)) {
+            fb_destroy(fb);
+            free(snap);
+            return ESP_ERR_INVALID_STATE;
+        }
+        esp_err_t err = tt_display_fb_if_current(fb, epoch);
+        free(snap);
+        return err;
+    }
+
+    if (count == 0) {
+        /* "X无课" */
+        char msg[32];
+        snprintf(msg, sizeof(msg), "%s无课", tt_day_full(day));
+        int mw = tt_text_px(fb, msg, s + 1);
+        int mx = (W - mw) / 2;
+        (void)mw;
+        (void)mx;
+        tt_draw_empty_state(fb, msg, "今天没有课程");
+        tt_draw_footer(fb, "课程表", "无课程");
+        if (!display_policy_epoch_is_current(epoch)) {
+            fb_destroy(fb);
+            free(snap);
+            return ESP_ERR_INVALID_STATE;
+        }
+        esp_err_t err = tt_display_fb_if_current(fb, epoch);
+        free(snap);
+        return err;
+    }
+
+    /* ── agenda layout ── */
+    int lm       = 14 * s;
+    int rm       = 10 * s;
+    int bar_w    = 4 * s;
+    int bar_gap  = 3 * s;
+    int footer_h = 22 * s;
+    int y_top    = 34 * s;
+    int avail    = H - y_top - footer_h - 2;
+    int block_h  = avail / count;
+
+    bool two_line;
+    int name_sc;
+    if (block_h >= 56 * s) {
+        block_h = 56 * s;
+        name_sc = s + 1;
+        two_line = true;
+    } else if (block_h >= 36 * s) {
+        name_sc = s;
+        two_line = true;
+    } else {
+        name_sc = s;
+        two_line = false;
+    }
+
+    for (int i = 0; i < count; i++) {
+        int p = order[i];
+        const tt_cell_t *cell = &snap->grid[day][p];
+        const tt_period_def_t *pd = &snap->periods[p];
+        bool is_now = (p == cur_p);
+        int start_min = tt_minutes(pd->start_hour, pd->start_minute);
+        bool is_next = is_today && start_min > now_min &&
+                       start_min - now_min <= 60;
+        fb_color_t state_color = is_now
+            ? ui_color_resolve(UI_COLOR_PAGE_TIMETABLE,
+                               UI_COLOR_ROLE_WARNING, COLOR_RED)
+            : (is_next
+                ? ui_color_resolve(UI_COLOR_PAGE_TIMETABLE,
+                                   UI_COLOR_ROLE_NOTICE, COLOR_BLACK)
+                : COLOR_BLACK);
+
+        int by = y_top + i * block_h;
+        if (by + 16 * s > H - footer_h)
+            break;
+        if(fb->photo_gray16 && (is_now || is_next)) {
+            int bh=block_h-2;
+            if(by+bh>H-footer_h)bh=H-footer_h-by;
+            fb_fill_rect(fb,lm-2,by,W-lm-rm+4,bh,fb_ui_gray(fb,is_now?12:14,COLOR_WHITE));
+        }
+
+        if (two_line) {
+            int text_h = 16 * s + 2 * s + 16 * name_sc;
+            int ty = by + (block_h - text_h) / 2;
+
+            if (is_now || is_next)
+                fb_fill_rect(fb, lm - bar_w - bar_gap, ty,
+                             bar_w, text_h, state_color);
+
+            char info[48];
+            snprintf(info, sizeof(info),
+                     "第%d节  %02d:%02d-%02d:%02d",
+                     p + 1,
+                     pd->start_hour, pd->start_minute,
+                     pd->end_hour, pd->end_minute);
+            tt_draw_text(fb, lm, ty, info, COLOR_BLACK, s);
+
+            if (is_now) {
+                const char *tag = "进行中";
+                int tw = tt_text_px(fb, tag, s);
+                tt_draw_text(fb, W - rm - tw, ty, tag, state_color, s);
+            }
+
+            int ny = ty + 16 * s + 2 * s;
+            int content_w = W - lm - rm;
+
+            int room_w = 0;
+            if (cell->room[0])
+                room_w = tt_course_text_px(cell->room, s);
+
+            int name_max = content_w;
+            if (room_w > 0) {
+                name_max = content_w - room_w - 8 * s;
+                int room_y = ny + (16 * name_sc - 16 * s) / 2;
+                tt_draw_course_text(fb, W - rm - room_w, room_y,
+                                    cell->room, COLOR_BLACK, s);
+            }
+            tt_draw_course_text_maxw(fb, lm, ny, cell->name,
+                                     COLOR_BLACK, name_sc, name_max);
+
+            if (i < count - 1) {
+                int sep_y = by + block_h - 1;
+                ui_draw_dotted_hline(fb, lm, sep_y, W - lm - rm,
+                                     COLOR_BLACK, 6);
+            }
+        } else {
+            int ly = by + (block_h - 16 * s) / 2;
+
+            if (is_now || is_next)
+                fb_fill_rect(fb, lm - bar_w - bar_gap, ly,
+                             bar_w, 16 * s, state_color);
+
+            char prefix[24];
+            snprintf(prefix, sizeof(prefix), "%d %02d:%02d",
+                     p + 1, pd->start_hour, pd->start_minute);
+            int pw = tt_draw_text(fb, lm, ly, prefix, COLOR_BLACK, s);
+
+            int nx = lm + pw + 8 * s;
+            int nmax = W - nx - rm;
+
+            if (cell->room[0]) {
+                int rw = tt_course_text_px(cell->room, s);
+                nmax -= rw + 8 * s;
+                tt_draw_course_text(fb, W - rm - rw, ly,
+                                    cell->room, COLOR_BLACK, s);
+            }
+            if (nmax < 16 * s) nmax = 16 * s;
+            tt_draw_course_text_maxw(fb, nx, ly, cell->name,
+                                     COLOR_BLACK, s, nmax);
+
+            if (i < count - 1) {
+                int sep_y = by + block_h - 1;
+                ui_draw_dotted_hline(fb, lm, sep_y, W - lm - rm,
+                                     COLOR_BLACK, 6);
+            }
+        }
+    }
+
+    /* ── footer ── */
+    {
+        char foot[48];
+        snprintf(foot, sizeof(foot), "%s %d 节课", tt_day_full(day), count);
+        tt_draw_footer(fb, "课程表", foot);
+    }
+
+    if (!display_policy_epoch_is_current(epoch)) {
+        fb_destroy(fb);
+        free(snap);
+        return ESP_ERR_INVALID_STATE;
+    }
+
+    esp_err_t err = tt_display_fb_if_current(fb, epoch);
+    free(snap);
+
+    if (err != ESP_OK) {
+        ESP_LOGE(TAG, "epd: %s", esp_err_to_name(err));
+        return err;
+    }
+    ESP_LOGI(TAG, "show day=%d: %d courses (week=%d)", day, count, week);
+    return ESP_OK;
+}
+
+/* The boot task only needs the enable flag before choosing a render path. */
+static esp_err_t tt_get_enabled(bool *enabled)
+{
+    if (!atomic_load(&s_inited)) return ESP_ERR_INVALID_STATE;
+    xSemaphoreTake(s_cfg_mutex, portMAX_DELAY);
+    *enabled = s_cfg.enabled;
+    xSemaphoreGive(s_cfg_mutex);
+    return ESP_OK;
+}
+
+esp_err_t timetable_show_day(int day)
+{
+    return tt_show_day_at(day, display_mode_render_epoch());
+}
+
+static esp_err_t tt_show_at(unsigned epoch)
+{
+    bool enabled;
+    esp_err_t config_err = tt_get_enabled(&enabled);
+    if (config_err != ESP_OK) return config_err;
+    if (!enabled) {
+        return tt_show_hint_page("课程表未启用", "网页课程表设置",
+                                 "设置", epoch);
+    }
+
+    struct tm tm;
+    if (!time_sync_get_local_relaxed(&tm)) {
+        ESP_LOGW(TAG, "time not synced");
+        return tt_show_hint_page("等待时间同步", "联网后显示课程表",
+                                 "时间", epoch);
+    }
+    return tt_show_day_at(tt_weekday_mon0(&tm), epoch);
+}
+
+esp_err_t timetable_show(void)
+{
+    return tt_show_at(display_mode_render_epoch());
+}
+
+esp_err_t timetable_show_current(void)
+{
+    return timetable_show();
+}
+
+/* ── Weeks bitmask <-> string ────────────────────────────────────── */
+
+static uint32_t tt_parse_weeks(const char *s)
+{
+    if (!s || !*s) return (1u << TT_MAX_WEEKS) - 1u;
+    uint32_t mask = 0;
+    const char *p = s;
+    for (;;) {
+        char *end;
+        while (*p == ' ') ++p;
+        if (*p < '0' || *p > '9') return 0;
+        long first = strtol(p, &end, 10);
+        if (first < 1 || first > TT_MAX_WEEKS) return 0;
+        p = end;
+        while (*p == ' ') ++p;
+        long last = first;
+        if (*p == '-') {
+            ++p;
+            while (*p == ' ') ++p;
+            if (*p < '0' || *p > '9') return 0;
+            last = strtol(p, &end, 10);
+            if (last < first || last > TT_MAX_WEEKS) return 0;
+            p = end;
+            while (*p == ' ') ++p;
+        }
+        for (long i = first; i <= last; ++i) mask |= 1u << (i - 1);
+        if (!*p) return mask;
+        if (*p++ != ',') return 0;
+    }
+}
+
+static void tt_weeks_to_str(uint32_t mask, char *buf, int buflen)
+{
+    if (mask == 0 || mask == 0x01FFFFFFu) {
+        snprintf(buf, buflen, "1-%d", TT_MAX_WEEKS);
+        return;
+    }
+
+    buf[0] = '\0';
+    int pos = 0;
+    int i = 1;
+    while (i <= TT_MAX_WEEKS) {
+        if (!(mask & (1u << (i - 1)))) { i++; continue; }
+        int start = i;
+        while (i <= TT_MAX_WEEKS && (mask & (1u << (i - 1)))) i++;
+        int end = i - 1;
+
+        if (pos > 0 && pos < buflen - 1)
+            pos += snprintf(buf + pos, buflen - pos, ",");
+
+        if (start == end)
+            pos += snprintf(buf + pos, buflen - pos, "%d", start);
+        else
+            pos += snprintf(buf + pos, buflen - pos, "%d-%d", start, end);
+    }
+}
+
+/* ── HTTP: GET /timetable.json ───────────────────────────────────── */
+
+static esp_err_t tt_http_get_ready(httpd_req_t *req)
+{
+    timetable_config_t snap;
+    if (timetable_get_config(&snap) != ESP_OK) {
+        httpd_resp_send_err(req, HTTPD_500_INTERNAL_SERVER_ERROR, "config unavailable");
+        return ESP_OK;
+    }
+
+    cJSON *root = cJSON_CreateObject();
+    if (!root) {
+        httpd_resp_send_err(req, HTTPD_500_INTERNAL_SERVER_ERROR, "json oom");
+        return ESP_OK;
+    }
+
+    cJSON_AddBoolToObject(root, "enabled", snap.enabled);
+    cJSON_AddNumberToObject(root, "period_count", snap.period_count);
+    cJSON_AddNumberToObject(root, "show_days", snap.show_days);
+    cJSON_AddNumberToObject(root, "semester_start", snap.semester_start);
+    cJSON_AddNumberToObject(root, "current_week", tt_current_week_in(&snap));
+
+    /* periods */
+    cJSON *periods = cJSON_AddArrayToObject(root, "periods");
+    for (int p = 0; p < snap.period_count; p++) {
+        cJSON *po = cJSON_CreateObject();
+        if (!po) continue;
+        cJSON_AddNumberToObject(po, "start_hour", snap.periods[p].start_hour);
+        cJSON_AddNumberToObject(po, "start_minute", snap.periods[p].start_minute);
+        cJSON_AddNumberToObject(po, "end_hour", snap.periods[p].end_hour);
+        cJSON_AddNumberToObject(po, "end_minute", snap.periods[p].end_minute);
+        cJSON_AddItemToArray(periods, po);
+    }
+
+    /* grid[7][period_count] */
+    cJSON *grid = cJSON_AddArrayToObject(root, "grid");
+    for (int d = 0; d < TT_DAYS; d++) {
+        cJSON *day_arr = cJSON_CreateArray();
+        for (int p = 0; p < snap.period_count; p++) {
+            const tt_cell_t *c = &snap.grid[d][p];
+            if (c->name[0] == '\0') {
+                cJSON_AddItemToArray(day_arr, cJSON_CreateNull());
+                continue;
+            }
+            cJSON *co = cJSON_CreateObject();
+            if (!co) { cJSON_AddItemToArray(day_arr, cJSON_CreateNull()); continue; }
+            cJSON_AddStringToObject(co, "name", c->name);
+            cJSON_AddStringToObject(co, "room", c->room);
+            char wbuf[64];
+            tt_weeks_to_str(c->weeks, wbuf, sizeof(wbuf));
+            cJSON_AddStringToObject(co, "weeks", wbuf);
+            cJSON_AddItemToArray(day_arr, co);
+        }
+        cJSON_AddItemToArray(grid, day_arr);
+    }
+
+    char *str = cJSON_PrintUnformatted(root);
+    cJSON_Delete(root);
+    if (!str) {
+        httpd_resp_send_err(req, HTTPD_500_INTERNAL_SERVER_ERROR, "json oom");
+        return ESP_OK;
+    }
+
+    httpd_resp_set_type(req, "application/json");
+    httpd_resp_send(req, str, HTTPD_RESP_USE_STRLEN);
+    free(str);
+    return ESP_OK;
+}
+
+/* ── HTTP: POST /timetable ───────────────────────────────────────── */
+
+static bool tt_integer(const cJSON *value, int max)
+{
+    return cJSON_IsNumber(value) && value->valuedouble == value->valueint &&
+           value->valueint >= 0 && value->valueint <= max;
+}
+
+static bool tt_parse_period(const cJSON *obj, tt_period_def_t *period)
+{
+    const cJSON *sh = cJSON_GetObjectItemCaseSensitive(obj, "start_hour");
+    const cJSON *sm = cJSON_GetObjectItemCaseSensitive(obj, "start_minute");
+    const cJSON *eh = cJSON_GetObjectItemCaseSensitive(obj, "end_hour");
+    const cJSON *em = cJSON_GetObjectItemCaseSensitive(obj, "end_minute");
+    if (!tt_integer(sh, 23) || !tt_integer(sm, 59) ||
+        !tt_integer(eh, 23) || !tt_integer(em, 59)) return false;
+    if (tt_minutes(sh->valueint, sm->valueint) >= tt_minutes(eh->valueint, em->valueint))
+        return false;
+    *period = (tt_period_def_t){sh->valueint, sm->valueint, eh->valueint, em->valueint};
+    return true;
+}
+
+static const char *tt_parse_config(const cJSON *root, timetable_config_t *cfg)
+{
+    const cJSON *enabled = cJSON_GetObjectItemCaseSensitive(root, "enabled");
+    const cJSON *days = cJSON_GetObjectItemCaseSensitive(root, "show_days");
+    const cJSON *start = cJSON_GetObjectItemCaseSensitive(root, "semester_start");
+    const cJSON *count = cJSON_GetObjectItemCaseSensitive(root, "period_count");
+    const cJSON *periods = cJSON_GetObjectItemCaseSensitive(root, "periods");
+    const cJSON *grid = cJSON_GetObjectItemCaseSensitive(root, "grid");
+    if (!cJSON_IsObject(root) || !cJSON_IsBool(enabled) || !cJSON_IsArray(periods) ||
+        !cJSON_IsArray(grid) || cJSON_GetArraySize(grid) != TT_DAYS)
+        return "课程表缺少开关、节次或七天的课程数据";
+    int n = cJSON_GetArraySize(periods);
+    /* Device backups omit period_count and older empty tables used show_days=0. */
+    if (n > TT_MAX_PERIODS || (count && (!tt_integer(count, TT_MAX_PERIODS) || count->valueint != n)))
+        return "节次数须与时间表一致，最多 12 节";
+    if (days && (!tt_integer(days, 7) || (days->valueint && days->valueint != 5 && days->valueint != 7)))
+        return "请选择五天或七天";
+    if (start && !tt_integer(start, INT32_MAX)) return "学期日期无效";
+
+    cfg->enabled = cJSON_IsTrue(enabled);
+    cfg->show_days = days && days->valueint == 7 ? 7 : 5;
+    cfg->semester_start = start ? start->valueint : 0;
+    cfg->period_count = n;
+    for (int p = 0; p < n; ++p) {
+        if (!tt_parse_period(cJSON_GetArrayItem(periods, p), &cfg->periods[p]))
+            return "节次时间无效，结束时间须晚于开始时间";
+    }
+    for (int d = 0; d < TT_DAYS; ++d) {
+        const cJSON *row = cJSON_GetArrayItem(grid, d);
+        if (!cJSON_IsArray(row) || cJSON_GetArraySize(row) > n)
+            return "课程格数超过已设节次数";
+        for (int p = 0; p < cJSON_GetArraySize(row); ++p) {
+            const cJSON *obj = cJSON_GetArrayItem(row, p);
+            if (cJSON_IsNull(obj)) continue;
+            tt_cell_t *cell = &cfg->grid[d][p];
+            const char *name = cJSON_GetStringValue(cJSON_GetObjectItemCaseSensitive(obj, "name"));
+            const cJSON *room = cJSON_GetObjectItemCaseSensitive(obj, "room");
+            const cJSON *weeks = cJSON_GetObjectItemCaseSensitive(obj, "weeks");
+            if (!name || !*name || !utf8_text_fits(name, sizeof(cell->name)))
+                return "课程名称不能为空且最多 39 字节";
+            if (room && !utf8_text_fits(cJSON_GetStringValue(room), sizeof(cell->room)))
+                return "教室名称最多 19 字节";
+            if (weeks && !cJSON_IsString(weeks)) return "周次格式无效";
+            cell->weeks = tt_parse_weeks(cJSON_GetStringValue(weeks));
+            if (!cell->weeks) return "周次须在 1 到 25 之间，例如 1-16 或 1,3,5";
+            memcpy(cell->name, name, strlen(name) + 1);
+            if (room) memcpy(cell->room, room->valuestring, strlen(room->valuestring) + 1);
+        }
+    }
+    return NULL;
+}
+
+static esp_err_t tt_http_post_ready(httpd_req_t *req)
+{
+    int total = req->content_len;
+    if (total <= 0 || total > 16384) {
+        httpd_resp_send_err(req, HTTPD_400_BAD_REQUEST, "bad content length");
+        return ESP_OK;
+    }
+
+    char *buf = malloc(total + 1);
+    if (!buf) {
+        httpd_resp_send_err(req, HTTPD_500_INTERNAL_SERVER_ERROR, "oom");
+        return ESP_OK;
+    }
+
+    http_receive_t receive;
+    http_receive_init(&receive, HTTP_RECEIVE_CONFIG_MS);
+    int received = 0;
+    while (received < total) {
+        int r = http_receive_chunk(req, &receive, buf + received, total - received);
+        if (r <= 0) { free(buf); return ESP_FAIL; }
+        received += r;
+    }
+    buf[received] = '\0';
+
+    /* cJSON represents strings as NUL-terminated bytes. Reject embedded NULs
+     * before parsing so a truncated course never replaces the saved table. */
+    bool invalid = strlen(buf) != (size_t)total || utf8_json_has_nul(buf);
+    cJSON *root = invalid ? NULL : cJSON_ParseWithOpts(buf, NULL, true);
+    free(buf);
+    if (!root) {
+        httpd_resp_send_err(req, HTTPD_400_BAD_REQUEST, "课程表 JSON 无效");
+        return ESP_OK;
+    }
+    /* The setter takes its own snapshot. Avoid holding two 5 KiB stack frames. */
+    timetable_config_t *cfg = calloc(1, sizeof(*cfg));
+    if (!cfg) {
+        cJSON_Delete(root);
+        httpd_resp_send_err(req, HTTPD_500_INTERNAL_SERVER_ERROR, "oom");
+        return ESP_OK;
+    }
+    const char *problem = tt_parse_config(root, cfg);
+    cJSON_Delete(root);
+    if (problem) {
+        free(cfg);
+        httpd_resp_send_err(req, HTTPD_400_BAD_REQUEST, problem);
+        return ESP_OK;
+    }
+    esp_err_t err = timetable_set_config(cfg);
+    free(cfg);
+    if (err != ESP_OK) {
+        httpd_resp_send_err(req, HTTPD_500_INTERNAL_SERVER_ERROR, "save failed");
+        return ESP_OK;
+    }
+
+    httpd_resp_set_type(req, "application/json");
+    httpd_resp_sendstr(req, "{\"ok\":true}");
+    return ESP_OK;
+}
+
+/* ── HTTP: POST /timetable_show ──────────────────────────────────── */
+
+static esp_err_t tt_http_show_ready(httpd_req_t *req)
+{
+    if (!epd_is_ready()) {
+        httpd_resp_set_status(req, "503 Service Unavailable");
+        httpd_resp_set_type(req, "application/json");
+        httpd_resp_sendstr(req, "{\"ok\":false,\"msg\":\"EPD not ready\"}");
+        return ESP_OK;
+    }
+    if (!http_require_mode_available(req, DISPLAY_MODE_TIMETABLE))
+        return ESP_OK;
+
+    int show_day = -1;
+    if (req->content_len) {
+        char buf[128];
+        if (req->content_len >= sizeof(buf)) {
+            if (!http_receive_drain(req)) return ESP_FAIL;
+            return httpd_resp_send_err(req, HTTPD_400_BAD_REQUEST, "请求体过大");
+        }
+        if (!http_read_request_body(req, buf, sizeof(buf), "invalid day body"))
+            return ESP_FAIL;
+        bool invalid = strlen(buf) != req->content_len || utf8_json_has_nul(buf);
+        cJSON *root = invalid ? NULL : cJSON_ParseWithOpts(buf, NULL, true);
+        const cJSON *day = cJSON_GetObjectItemCaseSensitive(root, "day");
+        if (!cJSON_IsObject(root) || (day && !tt_integer(day, TT_DAYS - 1))) {
+            cJSON_Delete(root);
+            return httpd_resp_send_err(req, HTTPD_400_BAD_REQUEST, "星期须为 0 到 6");
+        }
+        if (day) show_day = day->valueint;
+        cJSON_Delete(root);
+    }
+
+    display_request_token_t token = display_policy_begin_request(
+        DISPLAY_MODE_TIMETABLE, EPD_REFRESH_FULL);
+    esp_err_t err = ESP_ERR_INVALID_STATE;
+    if (token.epoch && display_policy_epoch_is_current(token.epoch)) {
+        err = show_day < 0 ? tt_show_at(token.epoch) : tt_show_day_at(show_day, token.epoch);
+    }
+    if (!display_policy_finish_request(&token, err, true))
+        err = ESP_ERR_INVALID_STATE;
+    if (err == ESP_OK) {
+        if (display_policy_publish_mode_if_current(DISPLAY_MODE_TIMETABLE, token.epoch, button_set_current_mode))
+            (void)power_mgr_try_save_mode(DISPLAY_MODE_TIMETABLE, token.epoch);
+        else
+            err = ESP_ERR_INVALID_STATE;
+    }
+
+    char json[96];
+    snprintf(json, sizeof(json), "{\"ok\":%s}", err == ESP_OK ? "true" : "false");
+    httpd_resp_set_type(req, "application/json");
+    httpd_resp_send(req, json, HTTPD_RESP_USE_STRLEN);
+    return ESP_OK;
+}
+
+/* The HTTP server is reachable before the app publishes timetable availability. */
+static esp_err_t tt_dispatch(httpd_req_t *req, esp_err_t (*handler)(httpd_req_t *))
+{
+    if (!http_check_basic_auth(req)) return ESP_OK;
+    if (!http_require_service_available(req, APP_SERVICE_TIMETABLE)) return ESP_OK;
+    return handler(req);
+}
+
+esp_err_t timetable_http_get_handler(httpd_req_t *req)
+{
+    return tt_dispatch(req, tt_http_get_ready);
+}
+
+esp_err_t timetable_http_post_handler(httpd_req_t *req)
+{
+    return tt_dispatch(req, tt_http_post_ready);
+}
+
+esp_err_t timetable_show_http_handler(httpd_req_t *req)
+{
+    return tt_dispatch(req, tt_http_show_ready);
+}

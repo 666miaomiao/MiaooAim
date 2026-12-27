@@ -1,0 +1,3 @@
+fonttools==4.60.1
+# Golden 84px date bitmaps are byte-sensitive to Pillow's resize implementation.
+Pillow==12.1.1

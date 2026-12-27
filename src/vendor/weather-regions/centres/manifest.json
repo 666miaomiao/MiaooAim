@@ -1,0 +1,9 @@
+{
+  "repository": "https://github.com/DQinYuan/chinese_province_city_area_mapper",
+  "commit": "9bdfd6e8694b44ca3de0730bd9122c6df5916133",
+  "license": "MIT",
+  "files": {
+    "adcodes.csv": "66948fa1519ba053f22b8c2d05c897c9b19c44cdc3044e464b52f0143ff418fe",
+    "LICENSE": "938f14bdf6dee432b8ba62711cf98f201703e8eae061b6097d821f148fc881c5"
+  }
+}

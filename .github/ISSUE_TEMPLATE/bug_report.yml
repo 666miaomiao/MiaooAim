@@ -1,0 +1,51 @@
+name: "问题报告 / Bug report"
+description: "报告固件、网页、编译或文档问题。Report a firmware, web UI, build or documentation problem."
+title: "[Bug] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **此页面公开。** 请先搜索已有问题。漏洞、隐私泄露或凭据暴露请按[安全政策](https://github.com/666miaomiao/MiaooAim/blob/main/SECURITY.md)私下报告。
+
+        **This report is public.** Search existing issues first. Report vulnerabilities, privacy incidents or exposed credentials privately using the [security policy](https://github.com/666miaomiao/MiaooAim/blob/main/SECURITY.md).
+  - type: input
+    id: version
+    attributes:
+      label: "版本或提交 / Version or commit"
+      description: "填写固件系列、版本和构建号，或源码的标签、提交号。Include the edition, version and build number, or a source tag or commit."
+    validations:
+      required: true
+  - type: textarea
+    id: environment
+    attributes:
+      label: "复现环境 / Environment"
+      description: |
+        涉及硬件时，注明 ESP32-S3 板型、Flash 和 PSRAM 容量、屏幕 ID 与排线型号、墨色和供电方式。网页或编译问题请注明浏览器或 ESP-IDF 版本及操作系统。
+        For hardware, include the ESP32-S3 board, flash and PSRAM sizes, panel ID and flex cable marking, ink colors and power source. For web or build issues, include the browser or ESP-IDF version and OS.
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: "复现步骤 / Steps to reproduce"
+      description: "从开机状态、起始页面或编译命令写起。Start with the boot state, starting page or build command."
+      placeholder: |
+        1.
+        2.
+    validations:
+      required: true
+  - type: textarea
+    id: behavior
+    attributes:
+      label: "预期与实际结果 / Expected and actual behavior"
+      description: "说明出现频率和可见的错误。Include the frequency and any visible error."
+      placeholder: |
+        预期 / Expected
+        实际 / Actual
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: "脱敏证据（可选） / Redacted evidence (optional)"
+      description: |
+        仅提供相关日志片段或裁剪后的照片。遮盖密钥、密码、MAC 地址、设备标识、网络信息和私人内容。不要附加备份或整片闪存镜像。
+        Share only relevant log excerpts or cropped images. Remove secrets, passwords, MAC addresses, device IDs, network details and personal content. Omit backups and flash dumps.

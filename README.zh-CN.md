@@ -1,0 +1,76 @@
+# 喵哎 MiaooAim · 桌面墨水屏
+
+**[English](README.md)** · [下载固件](https://github.com/666miaomiao/MiaooAim/releases/tag/v2.4.4) · [项目官网](https://miaooaim.me/) · [嘉立创硬件工程](https://oshwhub.com/team_voosogmo/project_fxbcjhaa)
+
+[![Release](https://img.shields.io/badge/firmware-v2.4.4-207d57)](https://github.com/666miaomiao/MiaooAim/releases/tag/v2.4.4)
+[![ESP-IDF](https://img.shields.io/badge/ESP--IDF-v5.5.4-d34836)](docs/RELEASE.md)
+[![PolyForm Noncommercial](https://img.shields.io/badge/license-PolyForm%20Noncommercial-545a77)](LICENSE)
+
+用手机给墨水屏换一张照片，或让它显示天气、日历和待办事项。MiaooAim 使用 ESP32-S3，设备自带中文网页，连接热点就能传图、裁剪和画画。
+
+<p align="center">
+  <img width="49%" src="docs/images/device-42-cat.jpg" alt="Photo mode · 墨水屏插画实拍">
+  <img width="49%" src="docs/images/device-42-weather.jpg" alt="Weather and forecast · 天气页实拍">
+</p>
+
+## 先选固件
+
+这里是 **v2.4.4 融合版**源码，对应构建号 `202040401`。
+
+| 设备 | 下载 2.4.4 全量 BIN | 构建号 | 后续更新 |
+| --- | --- | --- | --- |
+| 配套主板和 9 款受支持的 4.2 寸屏幕 | [官方固件](https://github.com/666miaomiao/MiaooAim/releases/download/v2.4.4/MiaooAim-4.2-v2.4.4-full-16MiB.bin) | `102040400` | 满足面板、分区和启动条件后支持官方 OTA |
+| 其他型号、4.26 寸屏幕或自行开发 | [融合版](https://github.com/666miaomiao/MiaooAim/releases/download/v2.4.4/MiaooAim-All-v2.4.4-full-16MiB.bin) | `202040401` | 仅 USB 更新 |
+
+[固件合集 ZIP](https://github.com/666miaomiao/MiaooAim/releases/download/v2.4.4/MiaooAim-v2.4.4-USB-full.zip) · [SHA-256 校验清单](https://github.com/666miaomiao/MiaooAim/releases/download/v2.4.4/SHA256SUMS) · [正式版源码 ZIP](https://github.com/666miaomiao/MiaooAim/archive/refs/tags/v2.4.4.zip)
+
+融合版有 58 款可选屏幕，其中 26 款有样屏点亮记录、11 款为参考、21 款为实验。请先核对排线、控制器和墨色。相同分辨率的屏幕也可能使用不同驱动。[选屏指南](docs/panel-guide.md) · [面板实测记录](docs/supported-panels.md)
+
+> [!WARNING]
+> 每份完整 BIN 为 16 MiB。从 `0x0` 写入会清空网络配置、图库和画布，已有设备请先备份。配套官方设备可优先在「设备配置 → 备份与版本」检查更新。不要把全量 BIN 当作 OTA 升级包。
+
+## 显示第一张照片
+
+1. 推荐使用 ESP32-S3 N16R8，配备 16 MiB 闪存和 8 MiB PSRAM。空白板先按[硬件接线](docs/hardware/BOM.md)和[图文安装说明](docs/download.md)完成初装。
+2. 连接设备热点 `MiaooAim_XXXXXX`，初始密码为 `12345678`。提示无互联网时保持连接，打开 [192.168.4.1](http://192.168.4.1/)。
+3. 在「设备配置 → 屏幕型号」选择对应型号，保存并重启。重新连接热点，选择图片，裁剪预览后点「上传并显示」。
+4. 需要校时或天气时，再连接家庭 2.4 GHz Wi-Fi。让手机接入同一个网络，使用设备的新 IP 地址打开网页。
+
+<p align="center">
+  <img width="49%" src="docs/images/web-upload.png" alt="Photo editor · 图片工作区">
+  <img width="49%" src="docs/images/web-board.png" alt="Drawing board · 画板">
+</p>
+
+[更多实拍与网页截图](docs/web-preview.md) · [使用说明书](docs/使用说明书.md) · [常见问题](docs/SUPPORT.md)
+
+## 编译融合版
+
+打开 ESP-IDF 5.5.4 终端，按下面的命令编译正式版。首次构建会联网下载组件和字体。
+
+```sh
+git clone --branch v2.4.4 --depth 1 https://github.com/666miaomiao/MiaooAim.git
+cd MiaooAim
+python -m pip install -r src/tools/requirements-fonts.txt
+idf.py build
+```
+
+参与开发时，请克隆默认分支并在仓库根目录编译。生成的 `build/epaper_uploader.bin` 只是应用分段，不能从 `0x0` 写入。仓库公开融合版源码，官方 OTA 客户端和私有服务端不在公开范围内。
+
+| 方向 | 入口 |
+| --- | --- |
+| 主程序 | [启动逻辑](src/main/app_main.c) · [设备接口](src/main/http_app.c) |
+| 屏幕 | [面板目录](src/config/panels.json) · [驱动代码](src/main/epd/drivers) |
+| 设备网页 | [图片上传](src/web/index.html) · [设备配置](src/web/config.html) · [图片处理](src/web/image_processor.js) |
+| 工程维护 | [编译教程](docs/RELEASE.md) · [测试入口](src/test/README.md) · [更新记录](docs/CHANGELOG.md) |
+
+## 统计与隐私
+
+两款固件均固定开启设备统计。联网并完成校时后，设备会通过 HTTPS 发送由 Wi-Fi MAC 在本机生成的固定摘要。服务端按天去重，并按出口 IP 估算省级地区。统计请求不含 MAC 原文、照片、文字或 Wi-Fi 名称。[详细说明](docs/project/SECURITY.md)
+
+## 参与和授权
+
+欢迎提交问题和改进。反馈显示问题时，请提供屏幕排线标记、构建号和已遮盖个人信息的照片。[提交问题](https://github.com/666miaomiao/MiaooAim/issues/new/choose) · [贡献指南](CONTRIBUTING.md) · [行为准则](CODE_OF_CONDUCT.md) · [私密安全反馈](SECURITY.md)
+
+本项目采用 [PolyForm Noncommercial 1.0.0](LICENSE)，源码公开，允许非商业使用。商业使用需另行取得著作权人书面授权。再分发请保留必要署名和第三方许可。
+
+[商业授权](docs/project/COMMERCIAL_LICENSE.md) · [第三方声明](docs/project/NOTICE.md) · [全部文档](docs/README.md)

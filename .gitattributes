@@ -1,0 +1,17 @@
+# Host test scripts run inside Linux/WSL, including from Windows checkouts.
+src/test/**/*.sh text eol=lf
+src/test/*.sh text eol=lf
+# Preserve patch context and the exact bytes used for gzip resource checks.
+src/vendor/patches/*.patch text eol=lf
+src/web/*.html text eol=lf
+src/web/*.js text eol=lf
+src/web/*.css text eol=lf
+src/web/*.json text eol=lf
+
+# Upstream SHA-256 covers the final empty line in README and the CSV's CRLF.
+# Keep their bytes unchanged even on systems with automatic newline conversion.
+src/vendor/weather-regions/README.md -text whitespace=-blank-at-eof
+src/vendor/weather-regions/centres/adcodes.csv -text whitespace=cr-at-eol
+src/vendor/weather-regions/LICENSE -text
+src/vendor/weather-regions/centres/LICENSE -text
+src/vendor/weather-regions/pca-code.json -text

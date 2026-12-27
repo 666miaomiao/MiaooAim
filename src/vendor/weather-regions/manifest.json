@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "repository": "https://github.com/modood/Administrative-divisions-of-China",
+  "commit": "c49d495b40ac73eb1a66f6eeae5f8fd10696f035",
+  "license": "WTFPL",
+  "license_version": "2",
+  "data_date": "2023-06-30",
+  "data_release_date": "2023-09-11",
+  "retrieved_date": "2026-10-28",
+  "upstream_updates": false,
+  "files": [
+    {
+      "path": "pca-code.json",
+      "upstream_path": "dist/pca-code.json",
+      "bytes": 136996,
+      "sha256": "83b7536f853ad16beb4d37b92890a3fd7bb9d33d4f37e7c8885fb948749a9bc4"
+    },
+    {
+      "path": "LICENSE",
+      "upstream_path": "LICENSE",
+      "bytes": 479,
+      "sha256": "ee820ff0db4ce628569e0975ac27dc926052a9f85d102b101edb104311ef4d90"
+    },
+    {
+      "path": "README.md",
+      "upstream_path": "README.md",
+      "bytes": 6523,
+      "sha256": "44814b160f3d5e1d3157fb3db15e78d5d9e75b2f75a7eadd6e7f9934c3097ac5"
+    }
+  ]
+}

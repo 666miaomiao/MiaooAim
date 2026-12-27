@@ -1,0 +1,15 @@
+Initialization reference: zephyrproject-rtos/zephyr
+drivers/display/display_ac057tc1.c
+Commit: 8a0f56842e4d987141f24d88e49065a1595fa912
+
+Copyright (c) 2026 Fabian Blatz <fabianblatz@gmail.com>
+SPDX-License-Identifier: Apache-2.0
+
+The register sequence is re-expressed in MSP's existing ESP-IDF driver helpers.
+Zephyr's OS, GPIO, MIPI DBI, dithering and interrupt code is not imported.
+The local adapter retains MSP's tested reset, bounded cooperative BUSY waits,
+frame packing, transport and refresh/POF observation sequence. This is an
+optional initialization comparison, not a claim of complete Zephyr board behavior
+or calibrated optical performance. See docs/ac057tc1-bringup.md.
+
+The Apache License 2.0 is included in Zephyr-Apache-2.0.txt.

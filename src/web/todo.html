@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>待办事项</title>
+<script src="/ui.js"></script>
+<link rel="stylesheet" href="/ui.css">
+
+<style>
+*{box-sizing:border-box;transition:background-color .35s,border-color .35s,color .3s}
+body{margin:0;min-height:100vh}
+.wrap{max-width:700px;margin:0 auto;padding:20px 16px}
+.hdr{display:flex;gap:12px;align-items:center;justify-content:space-between;margin-bottom:18px;flex-wrap:wrap}
+.title{font-weight:800;letter-spacing:.2px;font-size:20px}
+.pill{font-size:12px;color:var(--t2);padding:7px 11px;border:1px solid var(--cb);border-radius:999px;background:var(--sf);text-decoration:none}
+.pill:hover{color:var(--ac);border-color:var(--ac)}
+.card{background:var(--cd);border:1px solid var(--cb);border-radius:18px;overflow:hidden;box-shadow:var(--cs);margin-bottom:14px}
+.card .hd{padding:16px;background:linear-gradient(180deg,var(--ch),transparent);display:flex;justify-content:space-between;align-items:center}
+.card .bd{padding:16px}
+.sub{color:var(--t2);font-size:13px;line-height:1.5}
+.btn{cursor:pointer;border:0;border-radius:12px;padding:10px 14px;font-weight:700;font-size:13px;color:var(--bt);background:linear-gradient(135deg,var(--ac),var(--a2));box-shadow:0 6px 20px var(--ag);transition:filter .2s,transform .15s}
+.btn:hover{filter:brightness(1.06);transform:translateY(-1px)}
+.btn.ghost{background:var(--sf);color:var(--tx);border:1px solid var(--cb);box-shadow:none}
+.btn.ghost:hover{background:var(--hv);border-color:var(--ac)}
+.btn.sm{padding:6px 10px;font-size:12px;border-radius:8px}
+.btn.del{background:var(--er);box-shadow:none}
+.toggle{display:inline-flex;align-items:center;gap:8px;cursor:pointer}
+.toggle input{display:none}
+.toggle .track{width:44px;height:24px;background:var(--sb);border-radius:99px;position:relative;transition:background .3s}
+.toggle .track::after{content:'';position:absolute;width:18px;height:18px;background:#fff;border-radius:50%;top:3px;left:3px;transition:transform .25s}
+.toggle input:checked+.track{background:var(--ac)}
+.toggle input:checked+.track::after{transform:translateX(20px)}
+.log{margin-top:12px;padding:10px 12px;border-radius:12px;background:var(--sf);border:1px solid var(--cb);font-size:12px;color:var(--t2);max-height:120px;overflow-y:auto}
+.log .ok{color:var(--ok)}
+.log .bad{color:var(--er)}
+.todo-item{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid var(--cb);transition:opacity .2s}
+.todo-item:last-child{border-bottom:none}
+.todo-item.done .todo-text{text-decoration:line-through;opacity:.5}
+.todo-actions{display:flex}
+.page-todo .hd{flex-wrap:wrap;gap:6px 12px}
+.page-todo .stat{white-space:nowrap}
+.todo-check,.todo-del,.todo-pri{min-height:40px;min-width:40px;touch-action:manipulation}
+.todo-check{display:grid;place-items:center;cursor:pointer;flex:none;padding:0;background:none;border:0}
+.todo-check::before{content:'';display:grid;place-items:center;width:22px;height:22px;border-radius:7px;border:2px solid var(--ac)}
+.todo-check.checked::before{content:'✓';font-weight:700;background:var(--ac);color:var(--tx)}
+.todo-text input:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+.todo-text input[aria-invalid=true]{outline:2px solid var(--er)}
+@media(max-width:760px){
+ body.page-todo.feature-compact .feature-workspace>.todo-actions>.btn:first-child{grid-column:auto}
+ body.page-todo .stat{margin-left:auto}
+ body.page-todo .todo-pri{white-space:nowrap;padding-inline:6px}
+ body.page-todo .todo-item{padding-inline:2px}
+}
+.todo-text{flex:1;min-width:0;font-size:14px;padding:4px 0}
+.todo-text input{width:100%;border:none;background:transparent;font-size:14px;color:var(--tx);outline:none;padding:2px 0}
+.todo-pri{flex:none;color:var(--tx);font-size:12px;padding:3px 8px;border-radius:8px;cursor:pointer;border:1px solid var(--cb);background:var(--sf)}
+.todo-pri.p1{border-color:var(--wn);color:var(--wn)}
+.todo-pri.p2{border-color:var(--er);color:var(--er);font-weight:700}
+.todo-del{cursor:pointer;color:var(--t2);font-size:20px;padding:0 4px;background:none;border:0}
+.todo-del:hover{opacity:1;color:var(--er)}
+.add-row{display:flex;gap:10px;padding:12px 14px}
+.add-row input{flex:1;padding:10px 12px;border-radius:12px;border:1px solid var(--cb);background:var(--sf);color:var(--tx);font-size:14px;outline:none}
+.add-row input:focus{border-color:var(--ac)}
+.stat{font-size:13px;color:var(--t2)}
+.epd-credit{margin-top:20px;padding-top:14px;border-top:1px solid var(--cb);font-size:12px;color:var(--t2);text-align:center;line-height:1.6}
+.epd-credit strong{color:var(--tx);font-weight:700}
+.epd-credit a{color:var(--ac);font-weight:600;text-decoration:none}
+.epd-credit a:hover{text-decoration:underline}
+</style>
+<link rel="stylesheet" href="/ui-shell.css">
+<link rel="stylesheet" href="/ui-mobile.css">
+</head>
+<body class="msp-ui page-shell page-task page-todo feature-compact">
+<div class="wrap">
+  <div class="hdr">
+    <div class="title">待办事项</div>
+  </div>
+
+  <nav class="nav ui-nav" aria-label="页面导航"></nav>
+
+  <main class="feature-workspace">
+  <div class="card">
+    <div class="hd">
+      <div style="display:flex;gap:14px;align-items:center">
+        <label class="toggle"><input type="checkbox" id="chkEnabled" aria-label="启用待办"><span class="track"></span></label>
+        <span class="sub help-heading">启用待办<button type="button" class="info-dot" aria-label="查看待办事项说明" aria-controls="featureHelpPopover" aria-expanded="false" data-help="总开关关闭时待办页不会参与显示。切换完成状态、优先级或删除单条会保存当前列表。新增、编辑文字或清除已完成后，请点击保存。"></button></span>
+      </div>
+      <span class="stat" id="stat"></span>
+    </div>
+    <div style="padding:0 16px 6px">
+      <div style="height:4px;background:var(--sb);border-radius:2px;overflow:hidden">
+        <div id="progBar" style="height:100%;background:var(--ac);border-radius:2px;transition:width .3s;width:0%"></div>
+      </div>
+    </div>
+    <div class="bd">
+      <div id="list"></div>
+      <div class="add-row">
+        <input type="text" aria-label="新待办" id="newText" placeholder="添加新待办…" maxlength="47">
+        <button class="btn sm" onclick="addItem()">添加</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="row todo-actions" style="gap:10px;flex-wrap:wrap">
+    <button class="btn" onclick="save()">保存</button>
+    <button class="btn ghost" onclick="showOnEpd()">推送到屏幕</button>
+    <button class="btn ghost" id="clearDoneBtn" onclick="clearDone()">清除已完成</button>
+    <button class="btn ghost" onclick="reloadContent()">重新读取</button>
+  </div>
+
+  <div class="log" id="logBox" role="status"></div>
+  </main>
+  <footer class="epd-credit" role="contentinfo">由 <strong>喵喵</strong> 设计并开发 · 智能墨水屏终端 · <a href="https://gitee.com/gxp666111/miaomiao" target="_blank" rel="noopener noreferrer">源码仓库</a></footer>
+</div>
+
+<script>
+
+let items=[];
+const editor=MspContent.create({domain:'todo',url:'/todo',build:()=>({enabled:document.getElementById('chkEnabled').checked,items}),log});
+document.getElementById('chkEnabled').addEventListener('change',draftEdited);
+async function reloadContent(){if(editor.pending){log('保存仍在进行，请稍后重新读取','bad');return}if(editor.dirty&&!confirm('重新读取会放弃当前页面的未保存草稿，是否继续？'))return;await load();}
+
+function log(msg,cls){
+  const b=document.getElementById('logBox');
+  const d=document.createElement('div');
+  d.className=cls||'';
+  d.textContent=new Date().toLocaleTimeString()+' '+msg;
+  b.prepend(d);
+  while(b.childElementCount>8)b.lastElementChild.remove();
+}
+
+function updateStat(){
+  const done=items.filter(i=>i.done).length;
+  const total=items.length;
+  const pct=total?Math.round(done*100/total):0;
+  document.getElementById('stat').textContent='已完成 '+done+' / '+total;
+  document.getElementById('clearDoneBtn').disabled=done===0;
+  const bar=document.getElementById('progBar');
+  if(bar) bar.style.width=pct+'%';
+}
+
+function syncDraft(){
+  window.MspUI?.setDirty?.('todo',editor.dirty||!!document.getElementById('newText').value.trim());
+}
+function draftEdited(){editor.edit();syncDraft()}
+function renderList(){
+  const el=document.getElementById('list');
+  el.innerHTML='';
+  if(!items.length)el.innerHTML='<p class="sub" style="margin:0 12px">还没有待办，输入内容后点「添加」。</p>';
+  items.forEach((it,i)=>{
+    const div=document.createElement('div');
+    div.className='todo-item'+(it.done?' done':'');
+    div.innerHTML=`
+      <button type="button" class="todo-check${it.done?' checked':''}" aria-label="第 ${i+1} 项完成状态" aria-pressed="${it.done}" onclick="toggleDone(${i})"></button>
+      <div class="todo-text"><input type="text" aria-label="第 ${i+1} 项内容" value="${esc(it.text)}" oninput="editText(${i},this)" onchange="editText(${i},this)" maxlength="47"></div>
+      <button type="button" class="todo-pri p${it.priority}" title="点击切换优先级" aria-label="第 ${i+1} 项优先级，${['普通','重要','紧急'][it.priority]}" onclick="cyclePri(${i})">${['普通','重要','紧急'][it.priority]}</button>
+      <button type="button" class="todo-del" aria-label="删除第 ${i+1} 项" onclick="delItem(${i})">×</button>
+    `;
+    el.appendChild(div);
+  });
+  updateStat();
+}
+
+function esc(s){return s.replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;')}
+function textFits(s){return new TextEncoder().encode(s).length<=47}
+function editText(i,input){
+  if(items[i].text===input.value)return;
+  const ok=textFits(input.value),wasInvalid=input.getAttribute('aria-invalid')==='true';
+  items[i].text=input.value;draftEdited();
+  input.setAttribute('aria-invalid',String(!ok));
+  if(!ok&&!wasInvalid)log('第 '+(i+1)+' 项文字过长，请缩短至 47 字节以内，约 15 个汉字。','bad');
+  else if(ok&&wasInvalid)log('字数已符合要求，修改尚未保存。');
+}
+
+function toggleDone(i){items[i].done=!items[i].done;draftEdited();renderList();silentSave()}
+function cyclePri(i){items[i].priority=(items[i].priority+1)%3;draftEdited();renderList();silentSave()}
+function delItem(i){if(!confirm("删除第 "+(i+1)+" 项待办？删除后会自动保存。"))return;items.splice(i,1);draftEdited();renderList();silentSave()}
+
+async function silentSave(){
+  return editor.save().finally(syncDraft);
+}
+
+function addItem(){
+  const inp=document.getElementById('newText');
+  const t=inp.value.trim();
+  if(!t)return;
+  if(!textFits(t)){log('文字过长：最多47字节，约15个汉字','bad');return}
+  if(items.length>=16){log('最多16条','bad');return}
+  items.push({id:MspContent.uuid(),text:t,done:false,priority:0});draftEdited();
+  inp.value='';
+  renderList();syncDraft();
+}
+
+document.getElementById('newText').addEventListener('input',syncDraft);
+document.getElementById('newText').addEventListener('keydown',e=>{
+  if(e.key==='Enter'&&!e.isComposing){e.preventDefault();addItem()}
+});
+
+async function load(){
+  const loadToken=MspAPI.beginLoad('todo'), generation=editor.generation;
+  try{
+    const j=await MspAPI.requestJSON('/todo.json');
+    MspAPI.expectFields(j,{enabled:'boolean',items:'array'});
+    if(!loadToken.current()||generation!==editor.generation)return;
+    const loaded=editor.loaded(j);
+    document.getElementById('chkEnabled').checked=loaded.enabled;
+    items=loaded.items;
+    renderList();syncDraft();
+    log('配置已加载','ok');
+  }catch(e){if(loadToken.current())log('加载失败: '+e,'bad')}
+}
+
+async function save(){
+  const input=document.getElementById('newText');
+  if(input.value.trim()){
+    addItem();
+    if(input.value.trim())return false;
+  }
+  return editor.save().finally(syncDraft);
+}
+
+async function showOnEpd(){
+  if(!await save())return;
+  if(editor.dirty){log('保存期间又有修改，请确认后重新推送。','bad');return;}
+  log('正在推送到屏幕…');
+  try{
+    const r=await fetch('/todo_show',epdFetchOpts({method:'POST'}));
+    const j=await epdReadJSON(r);
+    log(j.ok?'显示成功':'显示失败: '+(j.msg||''),j.ok?'ok':'bad');
+  }catch(e){log('推送失败: '+e,'bad')}
+}
+
+function clearDone(){
+  const before=items.length,done=items.filter(i=>i.done).length;
+  if(!done||!confirm('清除 '+done+' 条已完成待办？确认后仍需保存。'))return;
+  items=items.filter(i=>!i.done);draftEdited();
+  renderList();
+  log('清除了 '+(before-items.length)+' 条已完成项，请保存修改。');
+}
+
+MspAPI.guardActions(['showOnEpd']);
+load();
+</script>
+
+<script src="feature_help.js"></script>
+</body>
+</html>

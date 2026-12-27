@@ -1,0 +1,494 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>天气显示</title>
+<script src="/ui.js"></script>
+<link rel="stylesheet" href="/ui.css">
+
+<style>
+*{box-sizing:border-box;transition:background-color .35s,border-color .35s,color .3s,box-shadow .35s}
+body{margin:0;min-height:100vh;overflow-y:scroll}
+.wrap{width:min(1180px,calc(100vw - 32px));max-width:1180px;margin:0 auto;padding:24px 0 36px}
+.hdr{display:flex;gap:12px;align-items:center;justify-content:space-between;min-height:46px;margin:0 0 16px;flex-wrap:wrap}
+.title{font-weight:800;letter-spacing:.2px;font-size:20px;line-height:1.25}
+.sub{color:var(--t2);font-size:13px;line-height:1.5}
+.card{position:relative;width:100%;background:var(--cd);border:1px solid var(--cb);border-radius:16px;overflow:hidden;box-shadow:var(--cs);margin-bottom:16px}
+.card .hd{padding:20px 22px 12px;background:linear-gradient(180deg,var(--ch),transparent)}
+.card .bd{padding:18px 22px 22px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 18px;align-items:start}
+.kv{grid-column:1/-1;display:grid;grid-template-columns:110px 1fr;gap:8px 12px;font-size:13px;margin-bottom:4px}
+.k{color:var(--t2)}
+.v{font-weight:700}
+.ok{color:var(--ok)}
+.bad{color:var(--er)}
+.warn{color:var(--wn)}
+.row{grid-column:1/-1;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.form-row{margin-bottom:0}
+.form-row label{display:block;font-size:12px;color:var(--t2);margin-bottom:4px}
+.btn{cursor:pointer;border:0;border-radius:12px;padding:10px 14px;font-weight:700;font-size:13px;color:var(--bt);background:linear-gradient(135deg,var(--ac),var(--a2));box-shadow:0 6px 20px var(--ag);transition:filter .2s,transform .15s}
+.btn:hover{filter:brightness(1.06);transform:translateY(-1px)}
+.btn.ghost{background:var(--sf);color:var(--tx);border:1px solid var(--cb);box-shadow:none}
+.btn.ghost:hover{background:var(--hv);border-color:var(--ac)}
+.btn.sm{padding:6px 10px;font-size:12px;border-radius:8px}
+.btn:disabled{opacity:.55;cursor:not-allowed;transform:none;filter:none}
+.log{grid-column:1/-1;margin-top:4px;font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:12px;background:var(--sf);border:1px solid var(--sb);border-radius:12px;padding:10px;min-height:48px;white-space:pre-wrap}
+select,input[type=text],input[type=password],input[type=number]{padding:10px 12px;background:var(--sf);border:1px solid var(--sb);color:var(--tx);border-radius:12px;font-size:14px;width:100%;max-width:none;font-family:inherit}
+select:focus,input:focus{outline:none;border-color:var(--ac);box-shadow:0 0 0 3px var(--ag)}
+.toggle{position:relative;display:inline-block;width:44px;height:24px;vertical-align:middle}
+.toggle input{opacity:0;width:0;height:0;position:absolute}
+.toggle .sl{position:absolute;cursor:pointer;inset:0;background:var(--tg);border-radius:24px;transition:.3s}
+.toggle .sl:before{content:"";position:absolute;height:18px;width:18px;left:3px;bottom:3px;background:var(--cd);border-radius:50%;transition:.3s;box-shadow:0 1px 3px rgba(0,0,0,.15)}
+.toggle input:checked+.sl{background:var(--ac)}
+.toggle input:checked+.sl:before{transform:translateX(20px)}
+.checkline{display:flex!important;align-items:center;gap:8px;margin-top:8px!important;font-size:12px!important;color:var(--t2)!important}
+.checkline input{width:auto}
+.hidden{display:none!important}
+.epd-credit{width:100%;margin-top:20px;padding-top:14px;border-top:1px solid var(--cb);font-size:12px;color:var(--t2);text-align:center;line-height:1.6}
+.epd-credit strong{color:var(--tx);font-weight:700}
+.epd-credit a{color:var(--ac);font-weight:600;text-decoration:none}
+.epd-credit a:hover{text-decoration:underline}
+@media(max-width:760px){.wrap{width:calc(100vw - 24px);padding:16px 0 28px}
+.card .bd{grid-template-columns:1fr}
+.kv{grid-template-columns:92px 1fr}}
+</style>
+<link rel="stylesheet" href="/ui-mobile.css">
+<style>
+.weather-columns{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,480px)}
+.weather-overview,.weather-settings{min-width:0;padding:24px}
+.weather-overview{background:var(--ch);border-radius:8px 0 0 0;display:flex;flex-direction:column}
+.weather-settings{border-left:1px solid var(--cb);display:grid;align-content:start;gap:16px}
+.weather-section-head{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:28px}
+.weather-section-head h2{margin:0;font-size:15px;font-weight:700;letter-spacing:0}
+#w_status{max-width:50%;padding:4px 10px;border:1px solid var(--cb);border-radius:6px;background:var(--cd);font-size:12px;line-height:1.4;overflow-wrap:anywhere}
+.weather-city{margin-top:28px;font-size:24px;font-weight:700;line-height:1.4;overflow-wrap:anywhere}
+.weather-reading{display:flex;align-items:baseline;gap:6px;margin-top:12px;font-variant-numeric:tabular-nums;line-height:1.1}
+#weatherTemp{font-size:48px;font-weight:700;overflow-wrap:anywhere}
+#weatherTempUnit{font-size:20px;color:var(--t2)}
+.weather-condition{margin-top:10px;font-size:16px;line-height:1.5;overflow-wrap:anywhere}
+.weather-updated{margin-top:6px;color:var(--t2);font-size:12px;line-height:1.5;overflow-wrap:anywhere}
+body.page-weather.feature-compact .weather-overview .kv{grid-template-columns:72px minmax(0,1fr);margin:24px 0 0;padding-top:16px;border-top:1px solid var(--cb);font-size:12px;line-height:1.65}
+.weather-switch{display:flex;align-items:center;gap:8px;color:var(--t2);font-size:12px;cursor:pointer;flex-shrink:0}
+.weather-switch .toggle input:focus-visible+.sl{outline:2px solid var(--tx);outline-offset:3px}
+.weather-settings .form-row>label{font-size:13px;margin-bottom:8px}
+.weather-settings select,.weather-settings input:not([type=checkbox]){min-height:42px}
+.weather-settings select,.weather-settings input:not([type=checkbox]),.weather-actions .btn{border-radius:8px}
+.weather-step{border:0;padding:0;margin:0;min-width:0;display:grid;gap:12px}
+.weather-step legend{margin-bottom:10px;font-size:13px;font-weight:700;color:var(--tx)}
+.weather-hint{font-size:12px;color:var(--t2);line-height:1.55;margin:5px 0 0;overflow-wrap:anywhere}
+.weather-hint a{color:var(--ac);text-decoration:underline;text-underline-offset:2px}
+.weather-region-grid,.weather-coordinate-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;min-width:0}
+.weather-region-grid .form-row:last-child{grid-column:1/-1}
+.weather-search-row,.weather-key-row{display:flex;align-items:center;gap:8px;min-width:0}
+.weather-search-row input,.weather-key-row input{min-width:0;flex:1}.weather-search-row button,.weather-key-row button{flex-shrink:0}
+.weather-candidates{display:grid;gap:6px;max-height:260px;overflow-y:auto}
+.weather-candidates .location-choice{display:block;text-align:left;white-space:normal;overflow-wrap:anywhere;padding:10px 12px!important;line-height:1.5}
+.weather-selected{padding:10px 12px;border:1px solid var(--cb);border-radius:8px;background:var(--sf);font-size:13px;line-height:1.6;overflow-wrap:anywhere}
+.weather-settings [hidden]{display:none!important}
+.weather-settings .more-settings>summary{min-height:44px}
+.weather-actions{gap:8px;margin-top:0;flex-wrap:wrap}
+.weather-actions .btn{min-height:40px}
+.weather-actions .btn:first-child{flex:1;background:var(--ac);color:var(--tx);box-shadow:none}
+[data-theme="lotso"] .weather-actions .btn:first-child{color:var(--bt)}
+@media(max-width:900px) and (min-width:761px){.weather-columns{grid-template-columns:minmax(0,1fr) minmax(0,390px)}
+.weather-overview,.weather-settings{padding:20px}}
+@media(max-width:760px){.weather-columns{grid-template-columns:minmax(0,1fr)}
+.weather-overview,.weather-settings{padding:18px}
+.weather-overview{border-radius:8px 8px 0 0}
+.weather-settings{border-left:0;border-top:1px solid var(--cb);gap:14px}
+.weather-city{margin-top:16px;font-size:22px}
+.weather-reading{margin-top:8px}
+body.page-weather.feature-compact .weather-overview .kv{margin-top:18px;padding-top:12px}
+.weather-switch{min-height:44px}
+.weather-actions{display:grid;grid-template-columns:1fr 1fr}
+.weather-actions .btn:first-child{grid-column:1/-1}}
+</style>
+</head>
+<body class="msp-ui page-shell page-panel page-weather feature-compact">
+<div class="wrap">
+  <div class="hdr"><div class="title">天气显示</div></div>
+  <nav class="nav ui-nav" aria-label="页面导航"></nav>
+
+  <main class="feature-workspace weather-workspace">
+    <div class="weather-columns">
+      <section class="weather-overview" aria-labelledby="weatherOverviewTitle">
+        <div class="weather-section-head"><h2 id="weatherOverviewTitle">当前天气</h2><span class="v" id="w_status" role="status">读取中</span></div>
+        <div class="weather-city" id="weatherCityName">未设置城市</div>
+        <div class="weather-reading"><span id="weatherTemp">--</span><span id="weatherTempUnit" hidden>°C</span></div>
+        <div class="weather-condition v warn" id="w_data">暂无天气数据</div>
+        <div class="weather-updated" id="weatherUpdated">尚未更新</div>
+      <div class="kv">
+        <div class="k">当前来源</div><div class="v" id="w_source">-</div>
+        <div class="k" id="wGeoLabel">定位</div><div class="v" id="w_geo">-</div>
+      </div>
+      </section>
+      <section class="weather-settings" aria-labelledby="weatherSettingsTitle">
+        <div class="weather-section-head">
+          <h2 id="weatherSettingsTitle">天气设置</h2>
+          <label class="weather-switch">
+            <span class="toggle"><input type="checkbox" id="wEnabled" aria-label="启用天气"><span class="sl"></span></span>
+            <span id="wLabel">已关闭</span>
+          </label>
+        </div>
+      <div class="form-row">
+        <label class="help-label" for="wProvider"><span>1. 选择天气源</span><button type="button" class="info-dot" aria-label="查看天气源说明" aria-controls="featureHelpPopover" aria-expanded="false" data-help="Open-Meteo 不需要 API Key；和风天气填写账号专属 Host 和 API Key 后，搜索并选择地点即可。编辑过程不会自动保存。"></button></label>
+        <select id="wProvider">
+          <option value="open_meteo">Open-Meteo 城市直查</option>
+          <option value="qweather">和风天气 API</option>
+        </select>
+      </div>
+      <fieldset class="weather-step qweather-only hidden">
+        <legend>和风天气凭据</legend>
+        <div class="form-row"><label for="wApiHost">账号专属 API Host</label><input type="text" id="wApiHost" placeholder="控制台分配的 xxx.qweatherapi.com" autocomplete="off" spellcheck="false"><p class="weather-hint"><a id="wQWeatherHostLink" href="https://console.qweather.com/setting" target="_blank" rel="noopener noreferrer">打开和风控制台设置，复制 Host</a>。支持粘贴 https:// 开头的完整域名。</p></div>
+        <div class="form-row"><label for="wApiKey">API Key</label><div class="weather-key-row"><input type="password" id="wApiKey" placeholder="填写 API Key，已保存时留空保留" autocomplete="new-password" spellcheck="false"><button type="button" class="btn ghost sm" id="wKeyToggle" aria-pressed="false">显示</button></div><p class="weather-hint"><a id="wQWeatherKeyLink" href="https://console.qweather.com/project" target="_blank" rel="noopener noreferrer">打开项目管理，获取 API Key</a>。<span id="wKeyHint">使用 API Key 凭据，不要粘贴 JWT 或私钥。</span></p></div>
+        <p class="weather-hint" id="wQWeatherHelp">首次使用可查看<a id="wQWeatherHelpLink" href="https://dev.qweather.com/docs/configuration/project-and-key/" target="_blank" rel="noopener noreferrer">和风官方配置说明</a>。若设置了 API 限制，请允许 GeoAPI 和天气预报，分别用于地点查询和天气数据。</p>
+      </fieldset>
+      <fieldset class="weather-step">
+        <legend>2. 选择天气位置</legend>
+        <div class="form-row"><label for="wLocationMode">选择方式</label><select id="wLocationMode"><option value="region">按省、市、区县选择</option><option value="search">直接搜索地点</option><option value="coordinates">乡镇、村或其他精确位置</option></select></div>
+        <div id="wRegionFields">
+          <div class="weather-region-grid">
+            <div class="form-row"><label for="wProvince">省 / 自治区 / 直辖市</label><select id="wProvince"><option value="">正在读取地区目录…</option></select></div>
+            <div class="form-row"><label for="wPrefecture">城市 / 地区</label><select id="wPrefecture" disabled><option value="">先选择省份</option></select></div>
+            <div class="form-row"><label for="wDistrict">区县 / 乡镇</label><select id="wDistrict" disabled><option value="">先选择城市</option></select></div>
+          </div>
+          <p class="weather-hint" id="wRegionHint">参考目录用于缩小范围，最终位置以天气源返回的候选为准。</p>
+        </div>
+        <div id="wSearchFields" class="form-row">
+          <label id="wCityLabel" for="wCity">搜索地区名称</label>
+          <div class="weather-search-row"><input type="text" id="wCity" placeholder="输入县区、城市或地区名称" autocomplete="off"><button type="button" class="btn ghost sm" id="wSearch">查询地点</button></div>
+          <p class="weather-hint" id="wLookupHint"></p>
+        </div>
+        <div id="wCoordinateFields" hidden>
+          <div class="form-row"><label for="wPlaceName">位置名称</label><input type="text" id="wPlaceName" placeholder="例如：某某镇 · 某某村" autocomplete="off"></div>
+          <div class="weather-coordinate-grid" style="margin-top:10px">
+            <div class="form-row"><label for="wLatitude">纬度</label><input type="number" id="wLatitude" step="any" min="-90" max="90" placeholder="例如 30.25"></div>
+            <div class="form-row"><label for="wLongitude">经度</label><input type="number" id="wLongitude" step="any" min="-180" max="180" placeholder="例如 120.15"></div>
+          </div>
+          <p class="weather-hint" id="wCoordinateHint"></p>
+          <button type="button" class="btn ghost sm" id="wUseCoordinates" style="margin-top:8px">使用这个位置</button>
+        </div>
+        <div class="weather-hint" id="wLocationStatus" role="status"></div>
+        <div class="weather-candidates" id="wCandidates" aria-label="天气位置候选"></div>
+        <div class="weather-selected" id="wSelectedLocation" aria-live="polite">尚未选择位置</div>
+      </fieldset>
+      <details class="more-settings" id="weatherMoreSettings">
+        <summary>刷新策略与高级设置</summary>
+        <div class="more-settings-body">
+          <div class="form-row qweather-only hidden">
+            <label class="checkline"><input type="checkbox" id="wApiKeyClear"> 清除已保存的 Key</label>
+          </div>
+          <div class="form-row">
+            <label for="wLocation">已确认的位置参数</label>
+            <input type="text" id="wLocation" readonly placeholder="选择地点后自动填写">
+          </div>
+          <div class="form-row">
+            <label class="help-label"><span>天气刷新策略</span><button type="button" class="info-dot" aria-label="查看天气刷新策略说明" aria-controls="featureHelpPopover" aria-expanded="false" data-help="常开状态可按 30 分钟自动获取；开启低功耗后，定时唤醒刷新频率改由设备配置页的唤醒间隔决定。"></button></label>
+            <select id="wRefresh">
+              <option value="0">仅手动</option>
+              <option value="30">自动：常开 30 分钟，低功耗按唤醒间隔</option>
+            </select>
+          </div>
+        </div>
+      </details>
+      <div class="form-row" id="weatherStyleRow" hidden>
+        <label for="wStyle">天气样式</label>
+        <select id="wStyle" disabled>
+          <option value="0">A · 大字简洁</option>
+          <option value="1" selected>B · 信息均衡</option>
+          <option value="2">C · 温度趋势</option>
+        </select>
+        <p class="weather-hint">样式按当前屏幕原生排版；P426010 佳显 GDEY0426T82 的 4.26 寸、800×480 横屏采用大字黑白布局。温度趋势只展示已取得的数据。</p>
+      </div>
+      <div class="row weather-actions">
+        <button class="btn" id="wApply" onclick="queryWeather()">保存并显示</button>
+        <button class="btn ghost sm" onclick="saveWeather()">保存设置</button>
+        <button class="btn ghost sm" onclick="reloadWeather()">重新读取</button>
+      </div>
+      </section>
+    </div>
+    <div class="log" id="wLog" role="status">加载中…</div>
+  </main>
+  <footer class="epd-credit" role="contentinfo">由 <strong>喵喵</strong> 设计并开发 · 智能墨水屏终端 · <a href="https://gitee.com/gxp666111/miaomiao" target="_blank" rel="noopener noreferrer">源码仓库</a></footer>
+</div>
+<script>
+
+function wLog(s,cls){const el=document.getElementById('wLog');el.className='log'+(cls?' '+cls:'');el.textContent=s;}
+async function fetchJsonRetry(url,options,retries,delayMs){retries=retries===undefined?4:retries;delayMs=delayMs===undefined?400:delayMs;if(!['GET','HEAD'].includes((options?.method||'GET').toUpperCase()))retries=1;let last;for(let i=0;i<retries;i++){try{return await MspAPI.requestJSON(url,options);}catch(e){last=e;if(i<retries-1) await new Promise(function(res){setTimeout(res,delayMs*(i+1));});}}throw last;}
+let weatherHydrating=false,weatherAutoSaveTimer=null,weatherSaveInFlight=false,weatherApiKeyConfigured=false,loadedProvider='open_meteo';
+let weatherStyleSupported=false;
+let weatherEditRevision=0,weatherSaveTask=Promise.resolve();
+let weatherLoadVersion=0,weatherLoadController=null,weatherDisplayController=null,weatherPageActive=true;
+let lastWeatherSavedRevision=-1,savedQWeatherHost='',savedWeatherEnabled=false;
+const weatherEl=id=>document.getElementById(id);
+function providerLabel(p){return p==='qweather'?'和风天气':'Open-Meteo';}
+function normalizeHost(s){return (s||'').trim().toLowerCase().replace(/^https:\/\//,'').replace(/\/$/,'');}
+function weatherTimezoneLabel(tz){if(!tz||tz==='auto')return '';return tz==='Asia/Shanghai'?'中国标准时间':tz;}
+function weatherGeoReady(j,p){return p==='qweather'?!!(j.api_host&&j.location):!!j.location;}
+function weatherGeoText(j,p){if(!j.city_name)return '尚未选择位置';return j.city_name+(j.location?' · 已保存查询位置':' · 待解析位置');}
+function renderWeatherReading(j){
+  weatherStyleSupported=j.style_supported===true;
+  document.getElementById('weatherStyleRow').hidden=!weatherStyleSupported;
+  document.getElementById('wStyle').disabled=!weatherStyleSupported;
+  document.getElementById('wStyle').value=String([0,1,2].includes(j.style)?j.style:1);
+  const valid=j.has_data&&j.temp!=null&&String(j.temp).trim()!==''&&Number.isFinite(Number(j.temp));
+  document.getElementById('weatherCityName').textContent=j.city_name||'未设置城市';
+  document.getElementById('weatherTemp').textContent=valid?String(j.temp):'--';
+  document.getElementById('weatherTempUnit').hidden=!valid;
+  const data=document.getElementById('w_data');
+  data.textContent=valid?(j.text||'天气'):'暂无天气数据';data.className='weather-condition v'+(valid?'':' warn');
+  document.getElementById('weatherUpdated').textContent=valid?(j.update_time?'更新于 '+j.update_time:'更新时间未知'):'尚未更新';
+}
+function openWeatherMore(){var d=document.getElementById('weatherMoreSettings');if(window.epdExpandMoreSettings)window.epdExpandMoreSettings(d);else if(d)d.open=true;}
+function applyProviderUI(){const q=weatherEl('wProvider').value==='qweather';weatherEl('wLookupHint').textContent=q?'按上级城市查询，确认候选的省市信息后选择。乡镇或村查不到时可填写坐标。':'按省份缩小查询范围。Open-Meteo 不一定收录每个区县名称；直接搜索时可输入“北京, 北京市”，也可使用坐标。';weatherEl('wCity').placeholder=q?'输入县区、城市或地区名称':'输入地名，或 地名, 省份';document.querySelectorAll('.qweather-only').forEach(el=>el.classList.toggle('hidden',!q));weatherEl('wCoordinateHint').textContent=q?'中国大陆请使用 GCJ-02 坐标（如高德、腾讯地图），其他地区使用 WGS-84。查询该位置附近的天气；村名不代表独立观测站。':'请使用 WGS-84 / GPS 坐标。位置名称用于显示，天气按填入的坐标查询。';weatherEl('wKeyHint').textContent=weatherApiKeyConfigured?'已有 Key，留空保留；换用新的 Host 时请重新填写 Key。':'使用 API Key 凭据，不要粘贴 JWT 或私钥。';}
+function usableSavedWeatherKey(host){return weatherApiKeyConfigured&&loadedProvider==='qweather'&&normalizeHost(host)===savedQWeatherHost;}
+function weatherCredentialsError(provider){
+  if(provider!=='qweather')return '';
+  const host=normalizeHost(weatherEl('wApiHost').value),key=weatherEl('wApiKey').value.trim();
+  if(host.length>63||!/^([a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+qweatherapi\.com$/.test(host))return '请填写和风控制台分配的专属 API Host（*.qweatherapi.com）';
+  if(key&&!/^[A-Za-z0-9_-]{1,47}$/.test(key))return 'API Key 格式不正确，请填写 Key 凭据，不是 JWT 或私钥';
+  if(weatherEl('wApiKeyClear').checked)return '请先取消清除 Key，或填写新凭据后再查询';
+  if(!key&&!usableSavedWeatherKey(host))return '请填写 API Key；更换 Host 时需重新输入，不能沿用原账号的 Key';
+  return '';
+}
+function collectWeatherCfg(){
+  const p=weatherEl('wProvider').value,selected=WeatherLocation.selected;
+  const cfg={enabled:weatherEl('wEnabled').checked,provider:p,city_name:selected?.name||weatherEl('wCity').value.trim(),refresh_min:Number(weatherEl('wRefresh').value)||0};
+  if(weatherStyleSupported)cfg.style=Number(weatherEl('wStyle').value);
+  if(selected&&selected.provider===p){cfg.location=selected.location;cfg.location_selected=!!selected.explicit;if(p==='open_meteo')cfg.api_host=selected.timezone||'auto';}
+  if(p==='qweather'){
+    cfg.api_host=normalizeHost(weatherEl('wApiHost').value);cfg.location=weatherEl('wLocation').value.trim();
+    cfg.api_key_clear=weatherEl('wApiKeyClear').checked;
+    const key=weatherEl('wApiKey').value.trim();if(key)cfg.api_key=key;
+  }
+  return cfg;
+}
+function cfgMissingText(cfg){
+  if(WeatherLocation.pending)return '请从查询结果选择位置，或确认详细位置的坐标';
+  if(new TextEncoder().encode(cfg.city_name).length>63)return '位置名称过长，请使用较短名称';
+  if(cfg.enabled){const error=weatherCredentialsError(cfg.provider);if(error)return error;
+    if(!cfg.city_name||(cfg.provider==='qweather'&&!cfg.location))return '请先查询并选择天气位置';}
+  return '';
+}
+function cfgReady(cfg){return !cfgMissingText(cfg);}
+function scheduleWeatherAutoSave(){clearTimeout(weatherAutoSaveTimer);weatherAutoSaveTimer=null;}
+const WeatherLocation={
+  regions:[],selected:null,pending:false,provider:'open_meteo',drafts:{},lookupVersion:0,lookupController:null,
+  status(text,bad=false){weatherEl('wLocationStatus').textContent=text;weatherEl('wLocationStatus').classList.toggle('bad',bad);},
+  cancel(){const wasSearching=!!this.lookupController;this.lookupVersion++;this.lookupController?.abort();this.lookupController=null;weatherEl('wSearch').disabled=false;weatherEl('wCandidates').replaceChildren();if(wasSearching)this.status('查询条件已更改，请重新查询；当前输入尚未保存。');},
+  dirty(){this.cancel();this.selected=null;this.pending=true;weatherEl('wLocation').value='';weatherEl('wSelectedLocation').textContent='位置尚未确认';this.status(weatherEl('wLocationMode').value==='coordinates'?'填写后点击“使用这个位置”确认坐标。':'位置已修改，请重新查询并选择；当前输入尚未保存。');},
+  options(id,items,hint){const select=weatherEl(id);select.replaceChildren(new Option(hint,''));for(const item of items)select.add(new Option(item.name,item.code));select.disabled=items.length===0;},
+  province(){return this.regions.find(item=>item.code===weatherEl('wProvince').value);},
+  city(){return this.province()?.cities.find(item=>item.code===weatherEl('wPrefecture').value);},
+  searchCity(){const name=this.city()?.name;return !name||['市辖区','县','省直辖县级行政区划','自治区直辖县级行政区划'].includes(name)?this.province()?.name:name;},
+  regionChanged(level){
+    editWeather();this.dirty();weatherEl('wCity').value='';
+    if(level==='province'){this.options('wPrefecture',this.province()?.cities||[],'选择城市 / 地区');this.options('wDistrict',[],'先选择城市');}
+    if(level==='city'){this.options('wDistrict',this.city()?.districts||[],'选择区县 / 乡镇');if(this.city())weatherEl('wCity').value=this.searchCity()||'';}
+    if(level==='district'){
+      const district=this.city()?.districts.find(item=>item.code===weatherEl('wDistrict').value);
+      if(district){weatherEl('wCity').value=district.name;this.search();return;}
+    }
+    this.status(level==='city'&&this.city()?'可查询当前城市，也可继续选择区县；编辑尚未保存。':'选择地区后查询天气源支持的位置；编辑尚未保存。');
+  },
+  localPlaces(query){
+    const region=weatherEl('wLocationMode').value==='region',chosen=region?this.province():null;
+    const selected=region?this.city():null,found=[];
+    for(const province of chosen?[chosen]:this.regions)for(const city of selected?[selected]:province.cities){
+      if(selected && !province.cities.includes(selected))continue;
+      for(const place of [city,...city.districts]){
+        if(place.name!==query || !place.centre)continue;
+        found.push({name:place.name,adm1:province.name,adm2:city.name==='市辖区'?province.name:city.name,
+          lat:place.centre[0],lon:place.centre[1],timezone:'Asia/Shanghai',local:true});
+        if(found.length===20)return found;
+      }
+    }
+    return found;
+  },
+  offerLocal(query,provider,version){
+    const found=this.localPlaces(query);
+    for(const item of found){
+      const button=document.createElement('button');button.type='button';button.className='btn ghost location-choice';
+      button.textContent=[...new Set([item.adm1,item.adm2,item.name])].join(' / ')+' · 区域参考坐标';
+      button.onclick=()=>{if(version===this.lookupVersion)this.choose(item,provider);};
+      weatherEl('wCandidates').append(button);
+    }
+    return found.length;
+  },
+  unpackCentres(data){
+    if(!data.centres)return;
+    const bytes=atob(data.centres);let pos=0,lat=0,lon=0;
+    function read(){let v=0;for(let n=0;n<4&&pos<bytes.length;n++){const b=bytes.charCodeAt(pos++);v+=(b&127)*2**(7*n);if(b<128)return v;}throw Error('地区坐标无效');}
+    const signed=v=>v%2?-(v+1)/2:v/2;
+    const cities=data.provinces.flatMap(p=>p.cities),nodes=[...cities,...cities.flatMap(c=>c.districts)];
+    for(const node of nodes){const first=read();if(!first)continue;lat+=signed(first-1);lon+=signed(read());node.centre=[lat/100,lon/100];}
+    if(pos!==bytes.length)throw Error('地区坐标无效');
+  },
+  async loadRegions(){
+    try{
+      const data=await MspAPI.requestJSON('/weather_regions.json');
+      if(!Array.isArray(data.provinces)||data.provinces.some(p=>!p.code||!p.name||!Array.isArray(p.cities)))throw Error('地区目录格式不正确');
+      this.unpackCentres(data);this.regions=data.provinces;this.options('wProvince',this.regions,'选择省份');
+      weatherEl('wRegionHint').textContent='地区目录为 '+(data.data_date||'2023 年')+' 参考数据。未列出或名称有变化的地区，可切换“直接搜索地点”。';
+    }catch(error){this.options('wProvince',[],'地区目录暂不可用');weatherEl('wRegionHint').textContent='地区目录读取失败，可切换“直接搜索地点”，仍可查询和选择位置。';}
+  },
+  modeUI(){const mode=weatherEl('wLocationMode').value;weatherEl('wRegionFields').hidden=mode!=='region';weatherEl('wSearchFields').hidden=mode==='coordinates';weatherEl('wCoordinateFields').hidden=mode!=='coordinates';},
+  switchProvider(next){
+    this.drafts[this.provider]={selected:this.selected,pending:this.pending,city:weatherEl('wCity').value,location:weatherEl('wLocation').value};
+    this.cancel();this.provider=next;
+    const draft=this.drafts[next];this.selected=draft?.selected||null;this.pending=draft?draft.pending:true;
+    weatherEl('wCity').value=draft?.city||'';weatherEl('wLocation').value=draft?.location||'';
+    weatherEl('wProvince').value='';this.options('wPrefecture',[],'先选择省份');this.options('wDistrict',[],'先选择城市');
+    this.describe();this.status('已切换天气源，请确认位置后保存。');
+  },
+  hydrate(config){
+    this.cancel();this.provider=config.provider;this.pending=false;
+    if(!(this.selected?.provider===config.provider&&this.selected.location===config.location))this.selected=config.city_name?{provider:config.provider,name:config.city_name,location:config.location||'',timezone:config.timezone||config.api_host||'auto',explicit:false}:null;
+    this.describe();this.status('选择完成后点击“保存并显示”；编辑不会自动保存。');
+  },
+  describe(){weatherEl('wSelectedLocation').textContent=this.selected?'已选择：'+(this.selected.label||this.selected.name):'尚未选择位置';},
+  async search(){
+    const provider=weatherEl('wProvider').value,query=weatherEl('wCity').value.trim();
+    this.cancel();this.selected=null;this.pending=true;weatherEl('wLocation').value='';this.describe();
+    if(!query||new TextEncoder().encode(query).length>96){this.status('请输入地区名称（最多 96 字节）',true);return;}
+    const error=weatherCredentialsError(provider);if(error){this.status(error,true);return;}
+    const request={provider,query};
+    if(weatherEl('wLocationMode').value==='region'){const adm=provider==='open_meteo'?this.province()?.name:this.searchCity();if(adm)request.adm=adm;}
+    if(provider==='qweather'){request.api_host=normalizeHost(weatherEl('wApiHost').value);const key=weatherEl('wApiKey').value.trim();if(key)request.api_key=key;}
+    const version=this.lookupVersion,revision=weatherEditRevision,controller=new AbortController();this.lookupController=controller;
+    weatherEl('wSearch').disabled=true;this.status('正在查询位置…');
+    try{
+      const result=await MspAPI.requestJSON('/weather_locations',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(request),signal:controller.signal,timeoutMs:30000});
+      if(version!==this.lookupVersion||revision!==weatherEditRevision||!weatherPageActive)return;
+      if(!result.ok||!Array.isArray(result.items))throw Error(result.error||'位置查询失败');
+      const valid=result.items.filter(item=>item&&typeof item.name==='string'&&item.name&&Number.isFinite(item.lat)&&Math.abs(item.lat)<=90&&Number.isFinite(item.lon)&&Math.abs(item.lon)<=180);
+      const root=weatherEl('wCandidates');root.replaceChildren();
+      if(!valid.length && this.offerLocal(query,provider,version)){this.status('天气源未收录该名称，请核对地区后使用参考坐标。');return;}
+      if(!valid.length){this.status(provider==='open_meteo'?'未找到可用位置。Open-Meteo 可能未收录该区县全称，可尝试上级城市、常用名称或填写坐标；请勿选择其他省市的同名地点。':'未找到可用位置。可调整名称、改用直接搜索，或填写详细位置坐标。',true);return;}
+      for(const item of valid){const button=document.createElement('button');button.type='button';button.className='btn ghost location-choice';button.textContent=[item.country,item.adm1,item.adm2,item.name].filter((value,index,list)=>value&&list.indexOf(value)===index).join(' / ');button.addEventListener('click',()=>{if(version===this.lookupVersion)this.choose(item,provider);});root.append(button);}
+      this.status('找到 '+valid.length+' 个位置，请核对上级地区后选择。');
+    }catch(error){if(version===this.lookupVersion&&weatherPageActive){const message=error.message.includes('请求超时')?'查询超时，请稍后重试，当前输入已保留。':error instanceof TypeError?'无法连接设备，请检查网络后重试，当前输入已保留。':error.message;const n=this.offerLocal(query,provider,version);this.status('位置查询失败：'+message+(n?'；仍可选择下方的区域参考坐标。':''),true);}}
+    finally{if(version===this.lookupVersion){this.lookupController=null;weatherEl('wSearch').disabled=false;}}
+  },
+  choose(item,provider){
+    const name=item.adm2&&item.adm2!==item.name?item.adm2+'·'+item.name:item.name;
+    if(new TextEncoder().encode(name).length>63){this.status('位置名称过长，请使用详细位置方式并填写简称',true);return;}
+    const location=(provider==='qweather'?[item.lon,item.lat]:[item.lat,item.lon]).map(value=>value.toFixed(5)).join(',');
+    this.selected={provider,name,location,timezone:item.timezone||'auto',explicit:true,label:[item.adm1,item.adm2,item.name].filter((value,index,list)=>value&&list.indexOf(value)===index).join(' / ')};
+    editWeather();this.pending=false;weatherEl('wLocation').value=location;weatherEl('wCity').value=name;
+    this.cancel();this.describe();this.status('位置已确认，点击“保存并显示”即可。');
+  },
+  coordinates(){
+    const name=weatherEl('wPlaceName').value.trim(),latText=weatherEl('wLatitude').value.trim(),lonText=weatherEl('wLongitude').value.trim();
+    const lat=Number(latText),lon=Number(lonText);
+    if(!name||new TextEncoder().encode(name).length>63||!latText||!lonText||!Number.isFinite(lat)||!Number.isFinite(lon)||Math.abs(lat)>90||Math.abs(lon)>180){this.status('请填写位置名称和有效经纬度（纬度 -90～90，经度 -180～180）',true);return;}
+    this.choose({name,lat,lon,timezone:'auto'},weatherEl('wProvider').value);
+  }
+};
+function editWeather(){
+  weatherEditRevision++;
+  window.MspUI?.setDirty?.('weather',true);
+}
+function weatherDraft(){return weatherEditRevision>0&&weatherEditRevision!==lastWeatherSavedRevision}
+function reloadWeather(){
+  if(weatherSaveInFlight||weatherDisplayController)return wLog('正与设备通信，完成后再读取。');
+  if(weatherDraft()&&!confirm('重新读取将放弃未保存的天气设置，继续吗？'))return;
+  WeatherLocation.cancel();
+  return loadWeather();
+}
+async function loadWeather(){
+  const revision=weatherEditRevision,version=++weatherLoadVersion;weatherLoadController?.abort();
+  const controller=new AbortController();weatherLoadController=controller;
+  try{
+    weatherHydrating=true;
+    const j=await fetchJsonRetry('/weather_config',{signal:controller.signal},1);
+    MspAPI.expectFields(j,{enabled:'boolean',provider:'string',city_name:'string'});
+    if(revision!==weatherEditRevision||version!==weatherLoadVersion||!weatherPageActive)return;
+    loadedProvider=j.provider||'open_meteo';weatherApiKeyConfigured=!!j.api_key_set;
+    savedQWeatherHost=loadedProvider==='qweather'?normalizeHost(j.api_host):'';
+    savedWeatherEnabled=!!j.enabled;
+    document.getElementById('wEnabled').checked=savedWeatherEnabled;
+    document.getElementById('wLabel').textContent=j.enabled?'已开启':'已关闭';
+    document.getElementById('wProvider').value=loadedProvider;
+    document.getElementById('wCity').value=j.city_name||'';
+    document.getElementById('wRefresh').value=String(j.refresh_min?30:0);
+    document.getElementById('wApiKey').value='';
+    weatherEl('wApiKey').type='password';weatherEl('wKeyToggle').textContent='显示';weatherEl('wKeyToggle').setAttribute('aria-pressed','false');
+    document.getElementById('wApiKey').placeholder=weatherApiKeyConfigured?'已保存，留空不修改':'和风天气 API Key';
+    document.getElementById('wApiKeyClear').checked=false;
+    if(loadedProvider==='qweather')document.getElementById('wApiHost').value=j.api_host||'';
+    document.getElementById('wLocation').value=j.location||'';
+    applyProviderUI(false);
+    WeatherLocation.hydrate(j);
+    const st=document.getElementById('w_status');
+    if(j.enabled&&((loadedProvider==='qweather'&&j.location&&j.api_host&&weatherApiKeyConfigured)||(loadedProvider!=='qweather'&&j.city_name))){st.textContent='已配置';st.className='v ok';}
+    else if(j.enabled){st.textContent='等待配置';st.className='v warn';}
+    else{st.textContent='已关闭';st.className='v warn';}
+    renderWeatherReading(j);document.getElementById('w_source').textContent=providerLabel(loadedProvider);
+    const geo=document.getElementById('w_geo'),geoLabel=document.getElementById('wGeoLabel');
+    if(geoLabel)geoLabel.textContent='位置';
+    geo.textContent=weatherGeoText(j,loadedProvider);geo.className=weatherGeoReady(j,loadedProvider)?'v':'v warn';
+    lastWeatherSavedRevision=revision;window.MspUI?.setDirty?.('weather',false);
+    wLog('设置已加载。');return true;
+  }catch(e){if(version===weatherLoadVersion&&weatherPageActive&&!controller.signal.aborted)wLog('加载失败: '+e,'bad');return false;}
+  finally{if(weatherLoadController===controller)weatherLoadController=null;weatherHydrating=false;}
+}
+function saveWeather(opts){
+  const task=weatherSaveTask.then(()=>saveWeatherNow(opts||{}));
+  weatherSaveTask=task.catch(()=>false);
+  return task;
+}
+async function saveWeatherNow(opts){
+  const silent=opts.silent===true,cfg=collectWeatherCfg(),revision=weatherEditRevision;
+  clearTimeout(weatherAutoSaveTimer);weatherAutoSaveTimer=null;
+  const disableOnly=savedWeatherEnabled&&!cfg.enabled&&WeatherLocation.pending;
+  if(!disableOnly&&!cfgReady(cfg)){wLog(cfgMissingText(cfg),'bad');return false;}
+  wLog('保存中…');weatherSaveInFlight=true;
+  try{
+    const j=await fetchJsonRetry('/weather_config',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(disableOnly?{enabled:false}:cfg)},3,500);
+    if(j.ok){
+      savedWeatherEnabled=cfg.enabled;
+      if(disableOnly){wLog('天气已关闭。编辑中的位置仍在页面上，选定后可以保存。','ok');return true;}
+      lastWeatherSavedRevision=revision;loadedProvider=cfg.provider;
+      window.MspUI?.setDirty?.('weather',weatherDraft());
+      if(cfg.api_key_clear)weatherApiKeyConfigured=false;else if(cfg.api_key)weatherApiKeyConfigured=true;
+      savedQWeatherHost=cfg.provider==='qweather'?cfg.api_host:'';
+      if(revision===weatherEditRevision&&cfg.provider==='qweather')weatherEl('wApiKey').value='';
+      if(!opts.noReload&&revision===weatherEditRevision && await loadWeather()===false){wLog('设备已确认保存，暂时无法读回设置。请重新加载。','bad');return true;}
+      if(weatherPageActive)wLog(revision===weatherEditRevision?'设置已保存。':'已保存提交时的设置；后续编辑尚未保存。','ok');return true;
+    }
+    wLog('保存失败','bad');return false;
+  }catch(e){wLog('保存失败: '+e,'bad');return false;}
+  finally{weatherSaveInFlight=false;}
+}
+async function showWeather(){if(!weatherPageActive)return false;const revision=weatherEditRevision;wLog('正在获取天气并显示…墨水屏刷新需要一点时间');const ctrl=new AbortController();weatherDisplayController=ctrl;const timer=setTimeout(()=>ctrl.abort(),120000);try{const r=await fetch('/weather_show',epdFetchOpts({method:'POST',signal:ctrl.signal}));const j=await epdReadJSON(r);if(!weatherPageActive)return false;if(j.ok){if(revision===weatherEditRevision){await loadWeather();wLog('天气已显示在墨水屏上。','ok');}else wLog('提交时的天气已显示；后续编辑尚未保存。','ok');return true;}wLog('设置已保存；'+(j.error||'天气获取或显示失败，请检查天气源配置和网络。'),'bad');return false;}catch(e){if(weatherPageActive)wLog('设置已保存；获取天气失败: '+(e.name==='AbortError'?'等待结束，设备可能仍在刷新':e.message),'bad');return false;}finally{clearTimeout(timer);if(weatherDisplayController===ctrl)weatherDisplayController=null;}}
+async function queryWeather(){const cfg=collectWeatherCfg();cfg.enabled=true;if(!cfgReady(cfg)){wLog(cfgMissingText(cfg),'bad');return false;}if(!weatherEl('wEnabled').checked)editWeather();weatherEl('wEnabled').checked=true;weatherEl('wLabel').textContent='已开启';const revision=weatherEditRevision;const ok=await saveWeather({noReload:true});if(!ok||!weatherPageActive)return false;if(revision!==weatherEditRevision||lastWeatherSavedRevision!==revision){wLog('设置已保存，但位置或选项又有修改，请确认后重新保存并显示。');return false;}return showWeather();}
+for(const id of ['wEnabled','wProvider','wCity','wRefresh','wStyle','wApiKey','wApiKeyClear','wApiHost','wPlaceName','wLatitude','wLongitude']){
+  const el=weatherEl(id),event=el.tagName==='SELECT'||el.type==='checkbox'?'change':'input';
+  el.addEventListener(event,()=>{editWeather();scheduleWeatherAutoSave();
+    if(id==='wEnabled')weatherEl('wLabel').textContent=el.checked?'已开启':'已关闭';
+    if(id==='wProvider'){WeatherLocation.switchProvider(el.value);applyProviderUI();}
+    else if(['wCity','wPlaceName','wLatitude','wLongitude'].includes(id))WeatherLocation.dirty();
+    else WeatherLocation.cancel();
+    wLog('有未保存的修改，请完成选择后保存。');
+  });
+}
+weatherEl('wProvince').addEventListener('change',()=>WeatherLocation.regionChanged('province'));
+weatherEl('wPrefecture').addEventListener('change',()=>WeatherLocation.regionChanged('city'));
+weatherEl('wDistrict').addEventListener('change',()=>WeatherLocation.regionChanged('district'));
+weatherEl('wLocationMode').addEventListener('change',()=>{editWeather();WeatherLocation.dirty();WeatherLocation.modeUI();});
+weatherEl('wSearch').addEventListener('click',()=>WeatherLocation.search());
+weatherEl('wCity').addEventListener('keydown',event=>{if(event.key==='Enter'&&!event.isComposing){event.preventDefault();WeatherLocation.search();}});
+weatherEl('wUseCoordinates').addEventListener('click',()=>WeatherLocation.coordinates());
+weatherEl('wKeyToggle').addEventListener('click',()=>{const visible=weatherEl('wApiKey').type==='password';weatherEl('wApiKey').type=visible?'text':'password';weatherEl('wKeyToggle').textContent=visible?'隐藏':'显示';weatherEl('wKeyToggle').setAttribute('aria-pressed',String(visible));});
+window.addEventListener('pagehide',()=>{weatherPageActive=false;WeatherLocation.cancel();weatherLoadController?.abort();weatherDisplayController?.abort();});
+window.addEventListener('pageshow',event=>{weatherPageActive=true;if(event.persisted&&!weatherDraft())loadWeather();});
+MspAPI.guardActions(['saveWeather','queryWeather']);
+WeatherLocation.modeUI();applyProviderUI();
+// Paint the saved state before the larger reference directory uses the device connection.
+loadWeather().finally(()=>WeatherLocation.loadRegions());
+</script>
+
+<script src="feature_help.js"></script>
+</body>
+</html>

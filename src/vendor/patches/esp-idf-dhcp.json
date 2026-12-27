@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "advisory": "https://github.com/espressif/esp-idf/security/advisories/GHSA-g764-gwc3-75m5",
+  "commit": "d51b1076092487e533eadf8b48c9c8579d3a6712",
+  "sdk_version": "5.5.4",
+  "source": "components/lwip/apps/dhcpserver/dhcpserver.c",
+  "source_sha256": "953f46189bc64680ea5fa761e75511fadb3aebf698a0d9dff251d77166d78b80",
+  "patch_sha256": "aece6cf1625a62a65d88ffd39014f6a4a94b84e2fd6b3aac4f1e8cf2f25e293e",
+  "fixed_sha256": "bfa96a480272e3cf4faf95b4ac209e1ddce708954ee30dc0062b072cc313cf4c",
+  "parser_sha256": "1fa6d9b7d20e2854a4ed5c1b9dcf45217c4049e70682f914120318df1acd8ea1"
+}

@@ -1,0 +1,201 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>轮播设置</title>
+<script src="/ui.js"></script>
+<link rel="stylesheet" href="/ui.css">
+
+<style>
+*{box-sizing:border-box;transition:background-color .35s,border-color .35s,color .3s,box-shadow .35s}
+body{margin:0;min-height:100vh}
+.wrap{max-width:760px;margin:0 auto;padding:20px 16px}
+.hdr{display:flex;gap:12px;align-items:center;justify-content:space-between;margin-bottom:18px;flex-wrap:wrap}
+.title{font-weight:800;letter-spacing:.2px;font-size:20px}
+.sub{color:var(--t2);font-size:13px;line-height:1.5}
+.card{position:relative;background:var(--cd);border:1px solid var(--cb);border-radius:18px;overflow:hidden;box-shadow:var(--cs);margin-bottom:16px}
+.card .hd{padding:16px 16px 10px;background:linear-gradient(180deg,var(--ch),transparent)}
+.card .bd{padding:16px}
+.kv{display:grid;grid-template-columns:110px 1fr;gap:8px 12px;font-size:13px;margin-bottom:12px}
+.k{color:var(--t2)}
+.v{font-weight:700}
+.ok{color:var(--ok)}
+.bad{color:var(--er)}
+.warn{color:var(--wn)}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.form-row{margin-bottom:12px}
+.form-row label{display:block;font-size:12px;color:var(--t2);margin-bottom:4px}
+.btn{cursor:pointer;border:0;border-radius:12px;padding:10px 14px;font-weight:700;font-size:13px;color:var(--bt);background:linear-gradient(135deg,var(--ac),var(--a2));box-shadow:0 6px 20px var(--ag);transition:filter .2s,transform .15s}
+.btn:hover{filter:brightness(1.06);transform:translateY(-1px)}
+.btn.ghost{background:var(--sf);color:var(--tx);border:1px solid var(--cb);box-shadow:none}
+.btn.ghost:hover{background:var(--hv);border-color:var(--ac)}
+.btn.sm{padding:6px 10px;font-size:12px;border-radius:8px}
+.btn:disabled{opacity:.55;cursor:not-allowed;transform:none;filter:none}
+.log{margin-top:10px;font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:12px;background:var(--sf);border:1px solid var(--sb);border-radius:12px;padding:10px;min-height:48px;white-space:pre-wrap}
+select,input[type=text],input[type=password],input[type=number],textarea{padding:10px 12px;background:var(--sf);border:1px solid var(--sb);color:var(--tx);border-radius:12px;font-size:14px;width:100%;max-width:380px;font-family:inherit}
+textarea{max-width:100%}
+select:focus,input:focus,textarea:focus{outline:none;border-color:var(--ac);box-shadow:0 0 0 3px var(--ag)}
+.toggle{position:relative;display:inline-block;width:44px;height:24px;vertical-align:middle}
+.toggle input{opacity:0;width:0;height:0;position:absolute}
+.toggle .sl{position:absolute;cursor:pointer;inset:0;background:var(--tg);border-radius:24px;transition:.3s}
+.toggle .sl:before{content:"";position:absolute;height:18px;width:18px;left:3px;bottom:3px;background:var(--cd);border-radius:50%;transition:.3s;box-shadow:0 1px 3px rgba(0,0,0,.15)}
+.toggle input:checked+.sl{background:var(--ac)}
+.toggle input:checked+.sl:before{transform:translateX(20px)}
+.epd-credit{margin-top:20px;padding-top:14px;border-top:1px solid var(--cb);font-size:12px;color:var(--t2);text-align:center;line-height:1.6}
+.epd-credit strong{color:var(--tx);font-weight:700}
+.epd-credit a{color:var(--ac);font-weight:600;text-decoration:none}
+.epd-credit a:hover{text-decoration:underline}
+@media(max-width:520px){.wrap{padding:16px 12px}
+.kv{grid-template-columns:92px 1fr}}
+#gallerySpace:empty{display:none}
+#gallerySpace{margin:12px 0 0;line-height:1.6;color:var(--t2);font-size:13px}
+#ssForm{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px 24px;align-items:start}
+#ssForm>*,#ssForm select{min-width:0;max-width:none}
+#ssForm .ss-status{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 24px;border-bottom:1px solid var(--cb);padding-bottom:16px}
+.ss-status .v{overflow-wrap:anywhere;font-size:15px;margin-top:4px}
+.ss-status .k,#ssForm .form-row>label:first-child{font-size:13px}
+#ssForm .form-row{margin:0}
+#ssForm .form-row>label:has(.toggle){min-height:44px;width:fit-content}
+#ssForm .toggle{flex-shrink:0}
+#ssForm .toggle input:focus-visible+.sl{outline:2px solid var(--ui-focus);outline-offset:3px}
+#slideshowMoreSettings,#ssForm .row,#ssLog{grid-column:1/-1;margin:0}
+#ssForm .more-settings-body{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 24px}
+#ssForm .btn{min-height:44px}
+#ssLog{font-family:inherit;line-height:1.55;min-height:0;overflow-wrap:anywhere}
+@media(max-width:620px){
+  #ssForm{grid-template-columns:minmax(0,1fr);gap:12px}
+  #ssForm .ss-status,#ssForm .more-settings-body{grid-template-columns:minmax(0,1fr);gap:8px}
+  #ssForm .ss-status>div,#ssForm>.form-row:has(.toggle){display:flex;justify-content:space-between;gap:12px;align-items:center}
+  .ss-status .k{flex-shrink:0}
+  .ss-status .v{font-size:14px;text-align:right;margin:0}
+}
+</style>
+<link rel="stylesheet" href="/ui-shell.css">
+<link rel="stylesheet" href="/ui-mobile.css">
+</head>
+<body class="msp-ui page-shell page-gallery page-wide">
+<div class="wrap">
+  <div class="hdr"><div class="title">轮播设置</div></div>
+  <!-- Navigation -->
+  <nav class="nav ui-nav" aria-label="页面导航"></nav>
+
+  <div class="card">
+    <div class="hd"><div class="title" style="font-size:16px">定时轮播</div><div class="sub">按设定的顺序和间隔切换图库图片。</div><p id="gallerySpace" role="status"></p></div>
+    <div class="bd" id="ssForm">
+      <div class="ss-status">
+        <div><div class="k">设备轮播状态</div><div class="v" id="ss_status">读取中…</div></div>
+        <div><div class="k">当前图片</div><div class="v" id="ss_current">读取中…</div></div>
+      </div>
+      <div class="form-row"><label class="help-label"><span>启用轮播</span><button type="button" class="info-dot" aria-label="查看图片轮播说明" aria-controls="featureHelpPopover" aria-expanded="false" data-help="开启后会在设备画廊已有图片之间自动切换。画廊没有图片时不会产生可显示内容。"></button></label><label style="display:flex;align-items:center;gap:10px;cursor:pointer;margin-top:4px"><span class="toggle"><input type="checkbox" id="ssEnabled" aria-label="启用轮播"><span class="sl"></span></span><span id="ssLabel" style="font-size:13px">已关闭</span></label></div>
+      <div class="form-row"><label class="help-label"><span>轮播间隔</span><button type="button" class="info-dot" aria-label="查看轮播间隔说明" aria-controls="featureHelpPopover" aria-expanded="false" data-help="表示两次图片切换之间的等待时间。墨水屏刷新较慢，间隔过短会增加刷新次数和耗电。"></button></label><select id="ssInterval" aria-label="轮播间隔"><option value="300">5 分钟</option><option value="600">10 分钟</option><option value="900">15 分钟</option><option value="1800">30 分钟</option><option value="3600">1 小时</option><option value="7200">2 小时</option><option value="14400">4 小时</option><option value="28800">8 小时</option><option value="43200">12 小时</option><option value="86400">24 小时</option></select></div>
+      <details class="more-settings" id="slideshowMoreSettings">
+        <summary>更多设置</summary>
+        <div class="more-settings-body">
+          <div class="form-row"><label for="ssMode">轮播模式</label><select id="ssMode"><option value="0">顺序播放（从早到晚）</option><option value="1">随机播放</option></select></div>
+          <div class="form-row"><label class="help-label"><span>图片叠加时钟</span><button type="button" class="info-dot" aria-label="查看图片时钟叠加说明" aria-controls="featureHelpPopover" aria-expanded="false" data-help="会在轮播图片右上角叠加设备时间。低功耗定时唤醒时，只有本地时间无效才需要联网校时。"></button></label><label style="display:flex;align-items:center;gap:10px;cursor:pointer;margin-top:4px"><span class="toggle"><input type="checkbox" id="ssClkOverlay"><span class="sl"></span></span><span style="font-size:13px;color:var(--t2)">在图片右上角显示当前时间</span></label></div>
+        </div>
+      </details>
+      <div class="row"><button class="btn" id="ssSave" disabled onclick="saveSlideshow()">保存设置</button><button class="btn ghost sm" id="ssRefresh" onclick="reloadSlideshow()">重新读取</button><a class="btn ghost sm" href="/">管理图片</a></div>
+      <div class="log" id="ssLog" role="status">加载中…</div>
+    </div>
+  </div>
+  <footer class="epd-credit" role="contentinfo">由 <strong>喵喵</strong> 设计并开发 · 智能墨水屏终端 · <a href="https://gitee.com/gxp666111/miaomiao" target="_blank" rel="noopener noreferrer">源码仓库</a></footer>
+</div>
+<script>
+
+
+function ssLog(s,cls){const el=document.getElementById('ssLog');el.className='log'+(cls?' '+cls:'');el.textContent=s;}
+const ssEl=id=>document.getElementById(id);
+const ssControls=['ssEnabled','ssInterval','ssMode','ssClkOverlay'].map(ssEl);
+let ssSaved=null,ssSaving=false;
+function slideshowDraft(){
+  return {enabled:ssEl('ssEnabled').checked,interval_sec:Number(ssEl('ssInterval').value),mode:Number(ssEl('ssMode').value),clock_overlay:ssEl('ssClkOverlay').checked};
+}
+function ssEdited(){
+  return ssSaved!==null && JSON.stringify(slideshowDraft())!==ssSaved;
+}
+function markSlideshow(){
+  const dirty=ssEdited();
+  window.MspUI?.setDirty?.('slideshow',dirty);
+  ssEl('ssLabel').textContent=ssEl('ssEnabled').checked?'已开启':'已关闭';
+  return dirty;
+}
+function formatInterval(sec){
+  const h=Math.floor(sec/3600),m=Math.floor(sec%3600/60),s=sec%60;
+  return [h&&h+' 小时',m&&m+' 分钟',s&&s+' 秒'].filter(Boolean).join(' ');
+}
+function showStoredSlideshow(j){
+  const st=ssEl('ss_status');
+  st.textContent=j.enabled?'已开启 · 间隔 '+formatInterval(j.interval_sec):'已关闭';
+  st.className=j.enabled?'v ok':'v';
+}
+async function reloadSlideshow(){
+  if(ssSaving || (ssEdited()&&!confirm('重新读取会放弃未保存的轮播设置，继续吗？')))return;
+  await loadSlideshow();
+}
+async function loadSlideshow(saved=false){
+  const load=MspAPI.beginLoad('loadSlideshow');
+  if(ssSaved===null)ssControls.forEach(el=>el.disabled=true);
+  try{
+    const j=await MspAPI.requestJSON('/slideshow');
+    MspAPI.expectFields(j,{enabled:'boolean',interval_sec:'integer',mode:'integer'});
+    if(!load.current())return;
+    if(![0,1].includes(j.mode)||j.interval_sec<60||j.interval_sec>86400)throw Error('设备返回的轮播参数异常');
+    const interval=ssEl('ssInterval');
+    interval.querySelector('option[data-device]')?.remove();
+    if(!Array.from(interval.options).some(o=>o.value===String(j.interval_sec))){
+      const custom=new Option(formatInterval(j.interval_sec),String(j.interval_sec));
+      custom.dataset.device='';interval.add(custom);
+    }
+    interval.value=String(j.interval_sec);
+    ssEl('ssEnabled').checked=j.enabled;
+    ssEl('ssMode').value=String(j.mode);
+    ssEl('ssClkOverlay').checked=!!j.clock_overlay;
+    ssSaved=JSON.stringify(slideshowDraft());
+    markSlideshow();
+    ssControls.forEach(el=>el.disabled=false);
+    if(!ssSaving)ssEl('ssSave').disabled=false;
+    showStoredSlideshow(j);
+    ssEl('ss_current').textContent=j.current_image||'暂无';
+    if(j.resume_saved===false)ssLog('恢复记录未保存，重启可能显示旧图片。','warn');
+    else ssLog(saved?'设置已保存。':'设置已加载。',saved?'ok':'');
+  }catch(e){
+    if(load.current())ssLog((saved?'已提交，重新读取失败，请核对设备。':'加载失败，请重新读取。')+e.message,'bad');
+  }
+}
+async function saveSlideshow(){
+  if(ssSaved===null || ssSaving)return;
+  const cfg=slideshowDraft();
+  ssSaving=true;ssEl('ssRefresh').disabled=true;
+  MspAPI.beginLoad('loadSlideshow'); // invalidate an outstanding manual refresh
+  const reload=MspAPI.beginLoad('saveSlideshow');
+  ssLog('正在保存轮播设置…');
+  try{
+    const j=await MspAPI.requestJSON('/slideshow',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(cfg)});
+    if(j.ok!==true)throw Error('设备未确认保存');
+    ssSaved=JSON.stringify(cfg);
+    showStoredSlideshow(cfg);
+    if(markSlideshow())ssLog('已保存提交时的设置，后续修改尚未保存。','warn');
+    else if(reload.current())await loadSlideshow(true);
+    else ssLog('设置已保存。','ok');
+  }catch(e){ssLog('保存失败，'+e.message,'bad');}
+  finally{ssSaving=false;ssEl('ssRefresh').disabled=false;}
+}
+ssControls.forEach(control=>control.addEventListener('change',()=>{
+  if(markSlideshow())ssLog('轮播设置有改动，保存后生效。','warn');
+  else ssLog(ssSaving?'正在保存轮播设置…':'当前设置与设备一致。');
+}));
+MspAPI.guardActions(['saveSlideshow']);
+MspAPI.requestJSON('/images').then(j=>{
+  if(!j.total_bytes||!Number.isFinite(j.free_bytes)){ssEl('gallerySpace').textContent='图片存储信息暂不可用';return;}
+  const used=(j.total_bytes-j.free_bytes)/j.total_bytes;
+  const count=Number.isInteger(j.count)?j.count:j.items?.length;
+  ssEl('gallerySpace').textContent=(count===0?'图库为空，请先添加图片':count>0?'图库 '+count+' 张':'图片存储')+' · 已用 '+(100*used).toFixed(1)+'% · 剩余 '+(j.free_bytes/1048576).toFixed(2)+' MiB'+(used>.8?' · 图片分区已超过 80%':'');
+}).catch(()=>{document.getElementById('gallerySpace').textContent='图片存储信息暂不可用';});
+loadSlideshow();
+</script>
+
+<script src="feature_help.js"></script>
+</body>
+</html>

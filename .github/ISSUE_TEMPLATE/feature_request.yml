@@ -1,0 +1,30 @@
+name: "功能建议 / Feature request"
+description: "提出新功能、使用体验改进或屏幕适配需求。Suggest a feature, usability improvement or panel."
+title: "[Feature] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        请先搜索已有建议。内容将公开，请勿上传私人照片、设备备份、账号信息或受限资料。
+        Search existing requests first. Keep private photos, device backups, account details and restricted documents out of this public issue.
+  - type: textarea
+    id: need
+    attributes:
+      label: "使用场景 / Use case"
+      description: "想完成什么操作？目前卡在哪里？What are you trying to do, and what gets in the way?"
+    validations:
+      required: true
+  - type: textarea
+    id: outcome
+    attributes:
+      label: "预期效果 / Desired outcome"
+      description: "请举一个能判断功能是否达到预期的例子。Give one example that would show the feature works."
+    validations:
+      required: true
+  - type: textarea
+    id: context
+    attributes:
+      label: "相关设备或替代方案（可选） / Hardware or alternatives (optional)"
+      description: |
+        若申请适配新屏，请提供板型、屏幕排线标识、分辨率、墨色、公开资料链接，以及是否有样屏可测试。控制器不明时请注明未知。
+        For a new panel, include the board, cable marking, resolution, ink colors, public references and whether a sample is available for testing. Mark the controller as unknown if unconfirmed.

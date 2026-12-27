@@ -1,0 +1,2611 @@
+{
+  "retail_ids": [0, 26, 35, 37, 38, 40],
+  "schema_version": 1,
+  "panel_count": 69,
+  "panels": [
+    {
+      "id": 0,
+      "drivers": ["SSD1619"],
+      "enum": "EPD_PANEL_42_BWR",
+      "enum_aliases": [],
+      "canonical_id": 0,
+      "size_hundredths": 420,
+      "size_aliases": [],
+      "model": "SSD1619",
+      "grayscale_sample": "HINK-E042A48-A1",
+      "aliases": [
+        "SSD1619 4.2\" BWR",
+        "HINK-E042A48-A1"
+      ],
+      "firmware_name": "SSD1619 4.2\" BWR",
+      "width": 400,
+      "height": 300,
+      "has_red": true,
+      "has_yellow": false,
+      "profile": {
+        "id": "coverage-three-v1",
+        "color_type": "bwr",
+        "inks": [
+          "black",
+          "white",
+          "red"
+        ]
+      },
+      "default_busy_idle": 0,
+      "busy_probe_0x71": false,
+      "x_offset": 0,
+      "mirror_v": false,
+      "optional_refresh_caps": [],
+      "binding": {
+        "data_mode": "EPD_CMD_DATA_24_26",
+        "init": "ssd1619_init_sequence",
+        "refresh": "ssd1619_refresh",
+        "cursor_home": "cursor_none"
+      },
+      "group": "common",
+      "validation": "lit",
+      "validation_note": "4.2 寸黑白红三色，日常使用全刷。用户实测排线 HINK-E042A48-A1（DEN，2020-12-07）的样屏可显示三色色阶，已试刷 V1 和 V2 的黑灰、红色色卡。其他批次及长期稳定性仍需分别验收。",
+      "sources": [
+        "README.md"
+      ]
+    },
+    {
+      "id": 1,
+      "drivers": ["UC8179"],
+      "enum": "EPD_PANEL_583_BWR",
+      "enum_aliases": [],
+      "canonical_id": 1,
+      "size_hundredths": 583,
+      "size_aliases": [],
+      "model": "UC8179",
+      "aliases": [
+        "UC8179 5.83\" BWR"
+      ],
+      "firmware_name": "UC8179 5.83\" BWR",
+      "width": 648,
+      "height": 480,
+      "has_red": true,
+      "has_yellow": false,
+      "profile": {
+        "id": "coverage-three-v1",
+        "color_type": "bwr",
+        "inks": [
+          "black",
+          "white",
+          "red"
+        ]
+      },
+      "default_busy_idle": 1,
+      "busy_probe_0x71": true,
+      "x_offset": 0,
+      "mirror_v": false,
+      "optional_refresh_caps": [],
+      "binding": {
+        "data_mode": "EPD_CMD_DATA_10_13",
+        "init": "uc8179_init_sequence",
+        "refresh": "uc8179_refresh",
+        "cursor_home": "cursor_none"
+      },
+      "group": "common",
+      "validation": "lit",
+      "validation_note": "已有维护者5.83寸黑白红样机显示记录，与ID10兼容入口分别保留；完整画质与长期稳定性仍需验收。",
+      "sources": [
+        "README.md"
+      ]
+    },
+    {
+      "id": 8,
+      "drivers": ["SSD1677"],
+      "enum": "EPD_PANEL_WS_426_BW",
+      "enum_aliases": [],
+      "canonical_id": 8,
+      "size_hundredths": 426,
+      "size_aliases": [],
+      "model": "P426010 4.26\" BW",
+      "aliases": [
+        "P426010 4.26\" BW"
+      ],
+      "firmware_name": "P426010 4.26\" BW",
+      "width": 800,
+      "height": 480,
+      "has_red": false,
+      "has_yellow": false,
+      "profile": {
+        "id": "mono-v1",
+        "color_type": "bw",
+        "inks": [
+          "black",
+          "white"
+        ]
+      },
+      "default_busy_idle": 0,
+      "busy_probe_0x71": false,
+      "x_offset": 0,
+      "mirror_v": false,
+      "optional_refresh_caps": ["EPD_REFRESH_CAP_PARTIAL_BW"],
+      "binding": {
+        "data_mode": "EPD_CMD_DATA_24_26",
+        "init": "ws_426_bw_init",
+        "refresh": "refresh_22_f7_20",
+        "cursor_home": "ws_426_bw_cursor_home"
+      },
+      "group": "common",
+      "validation": "lit",
+      "validation_note": "2026-11-04用户明确确认ID8与ID64均已点亮。800×480黑白基础显示可用；局刷质量、残影及长期稳定性仍需分别验收。",
+      "sources": [
+        "README.md",
+        "docs/p426010-partial-refresh.md"
+      ]
+    },
+    {
+      "id": 10,
+      "drivers": ["Waveshare 5.83 B V2"],
+      "enum": "EPD_PANEL_WS_583_BWR",
+      "enum_aliases": [],
+      "canonical_id": 10,
+      "size_hundredths": 583,
+      "size_aliases": [],
+      "model": "Waveshare 5.83\" BWR B V2",
+      "aliases": [
+        "Waveshare 5.83\" BWR B V2"
+      ],
+      "firmware_name": "Waveshare 5.83\" BWR B V2",
+      "width": 648,
+      "height": 480,
+      "has_red": true,
+      "has_yellow": false,
+      "profile": {
+        "id": "coverage-three-v1",
+        "color_type": "bwr",
+        "inks": [
+          "black",
+          "white",
+          "red"
+        ]
+      },
+      "default_busy_idle": 1,
+      "busy_probe_0x71": true,
+      "x_offset": 0,
+      "mirror_v": false,
+      "optional_refresh_caps": [],
+      "binding": {
+        "data_mode": "EPD_CMD_DATA_10_13",
+        "init": "ws_583_bwr_init",
+        "refresh": "refresh_12",
+        "cursor_home": "cursor_none"
+      },
+      "group": "common",
+      "validation": "lit",
+      "validation_note": "已有维护者微雪5.83寸BWR B V2样机显示记录；按实际屏体选择此入口，完整画质与长期稳定性仍需验收。",
+      "sources": [
+        "README.md"
+      ]
+    },
+    {
+      "id": 14,
+      "drivers": ["SSD1619"],
+      "enum": "EPD_PANEL_ATC_SSD1619_16_BWR",
+      "enum_aliases": [],
+      "canonical_id": 14,
+      "size_hundredths": 160,
+      "size_aliases": [],
+      "model": "SSD1619 / ATC-Solum",
+      "aliases": [
+        "ATC/Solum 1.6\" BWR SSD1619",
+        "SSD1619 / ATC-Solum"
+      ],
+      "firmware_name": "ATC/Solum 1.6\" BWR SSD1619",
+      "width": 200,
+      "height": 200,
+      "has_red": true,
+      "has_yellow": false,
+      "profile": {
+        "id": "coverage-three-v1",
+        "color_type": "bwr",
+        "inks": [
+          "black",
+          "white",
+          "red"
+        ]
+      },
+      "default_busy_idle": 0,
+      "busy_probe_0x71": false,
+      "x_offset": 0,
+      "mirror_v": true,
+      "optional_refresh_caps": [],
+      "binding": {
+        "data_mode": "EPD_CMD_DATA_24_26",
+        "init": "atc_unissd_init",
+        "refresh": "refresh_22_f7_20",
+        "cursor_home": "atc_unissd_cursor_home"
+      },
+      "group": "reference",
+      "validation": "experimental",
+      "validation_note": "仅按现有资料登记，未增加实屏验证结论。",
+      "sources": [
+        "README.md"
+      ]
+    },
+    {
+      "id": 15,
+      "drivers": ["SSD1619"],
+      "enum": "EPD_PANEL_ATC_SSD1619_22_BWR",
+      "enum_aliases": [],
+      "canonical_id": 15,
+      "size_hundredths": 220,
+      "size_aliases": [],
+      "model": "ATC/Solum 2.2\" BWR SSD1619",
+      "aliases": [
+        "ATC/Solum 2.2\" BWR SSD1619"
+      ],
+      "firmware_name": "ATC/Solum 2.2\" BWR SSD1619",
+      "width": 160,
+      "height": 296,
+      "has_red": true,
+      "has_yellow": false,
+      "profile": {
+        "id": "coverage-three-v1",
+        "color_type": "bwr",
+        "inks": [
+          "black",
+          "white",
+          "red"
+        ]
+      },
+      "default_busy_idle": 0,
+      "busy_probe_0x71": false,
+      "x_offset": 8,
+      "mirror_v": false,
+      "optional_refresh_caps": [],
+      "binding": {
+        "data_mode": "EPD_CMD_DATA_24_26",
+        "init": "atc_unissd_init",
+        "refresh": "refresh_22_f7_20",
+        "cursor_home": "atc_unissd_cursor_home"
+      },
+      "group": "reference",
+      "validation": "reference",
+      "validation_note": "仅按现有资料登记，未增加实屏验证结论。",
+      "sources": [
+        "README.md"
+      ]
+    },
+    {
+      "id": 16,
+      "drivers": ["SSD1619"],
+      "enum": "EPD_PANEL_ATC_SSD1619_26_BWR",
+      "enum_aliases": [],
+      "canonical_id": 16,
+      "size_hundredths": 260,
+      "size_aliases": [],
+      "model": "SSD1619 / ATC-Solum",
+      "aliases": [
+        "ATC/Solum 2.6\" BWR SSD1619",
+        "SSD1619 / ATC-Solum"
+      ],
+      "firmware_name": "ATC/Solum 2.6\" BWR SSD1619",
+      "width": 184,
+      "height": 360,
+      "has_red": true,
+      "has_yellow": false,
+      "profile": {
+        "id": "coverage-three-v1",
+        "color_type": "bwr",
+        "inks": [
+          "black",
+          "white",
+          "red"
+        ]
+      },
+      "default_busy_idle": 0,
+      "busy_probe_0x71": false,
+      "x_offset": 8,
+      "mirror_v": false,
+      "optional_refresh_caps": [],
+      "binding": {
+        "data_mode": "EPD_CMD_DATA_24_26",
+        "init": "atc_unissd_init",
+        "refresh": "refresh_22_f7_20",
+        "cursor_home": "atc_unissd_cursor_home"
+      },
+      "group": "reference",
+      "validation": "experimental",
+      "validation_note": "仅按现有资料登记，未增加实屏验证结论。",
+      "sources": [
+        "README.md"
+      ]
+    },
+    {
+      "id": 17,
+      "drivers": ["SSD1619"],
+      "enum": "EPD_PANEL_HINK_SSD1619_29_BWR",
+      "enum_aliases": [
+        "EPD_PANEL_ATC_SSD1619_29_BWR"
+      ],
+      "canonical_id": 17,
+      "size_hundredths": 290,
+      "size_aliases": [],
+      "model": "SSD1619 / HINK-E029A14-A1",
+      "aliases": [
+        "HINK-E029A14-A1 2.9\" BWR SSD1619",
+        "SSD1619 / HINK-E029A14-A1"
+      ],
+      "firmware_name": "HINK-E029A14-A1 2.9\" BWR SSD1619",
+      "width": 128,
+      "height": 296,
+      "has_red": true,
+      "has_yellow": false,
+      "profile": {
+        "id": "coverage-three-v1",
+        "color_type": "bwr",
+        "inks": [
+          "black",
+          "white",
+          "red"
+        ]
+      },
+      "default_busy_idle": 0,
+      "busy_probe_0x71": false,
+      "x_offset": 8,
+      "mirror_v": false,
+      "optional_refresh_caps": [],
+      "binding": {
+        "data_mode": "EPD_CMD_DATA_24_26",
+        "init": "hink_ssd1619_29_init",
+        "refresh": "hink_ssd1619_29_refresh",
+        "cursor_home": "hink_ssd1619_29_cursor_home"
+      },
+      "group": "common",
+      "validation": "reference",
+      "validation_note": "仅按现有资料登记，未增加实屏验证结论。",
+      "sources": [
+        "README.md"
+      ]
+    },
+    {
+      "id": 18,
+      "drivers": ["UC8151"],
+      "enum": "EPD_PANEL_ATC_UC8151_29_BWR",
+      "enum_aliases": [],
+      "canonical_id": 18,
+      "size_hundredths": 290,
+      "size_aliases": [],
+      "model": "UC8151 / ATC-Solum",
+      "aliases": [
+        "ATC/Solum 2.9\" BWR UC8151",
+        "UC8151 / ATC-Solum"
+      ],
+      "firmware_name": "ATC/Solum 2.9\" BWR UC8151",
+      "width": 168,
+      "height": 384,
+      "has_red": true,
+      "has_yellow": false,
+      "profile": {
+        "id": "coverage-three-v1",
+        "color_type": "bwr",
+        "inks": [
+          "black",
+          "white",
+          "red"
+        ]
+      },
+      "default_busy_idle": 1,
+      "busy_probe_0x71": false,
+      "x_offset": 0,
+      "mirror_v": false,
+      "optional_refresh_caps": [],
+      "binding": {
+        "data_mode": "EPD_CMD_DATA_10_13_DUMMY",
+        "init": "atc_ucvar29_init",
+        "refresh": "atc_ucvar29_refresh",
+        "cursor_home": "cursor_none"
+      },
+      "group": "reference",
+      "validation": "experimental",
+      "validation_note": "仅按现有资料登记，未增加实屏验证结论。",
+      "sources": [
+        "README.md"
+      ]
+    },
+    {
+      "id": 19,
+      "drivers": ["UC 系列"],
+      "enum": "EPD_PANEL_ATC_UCVAR43_BWR",
+      "enum_aliases": [],
+      "canonical_id": 19,
+      "size_hundredths": 430,
+      "size_aliases": [],
+      "model": "UC 系列 / ATC-Solum",
+      "aliases": [
+        "ATC/Solum 4.3\" BWR UC",
+        "UC 系列 / ATC-Solum"
+      ],
+      "firmware_name": "ATC/Solum 4.3\" BWR UC",
+      "width": 152,
+      "height": 522,
+      "has_red": true,
+      "has_yellow": false,
+      "profile": {
+        "id": "coverage-three-v1",
+        "color_type": "bwr",
+        "inks": [
+          "black",
+          "white",
+          "red"
+        ]
+      },
+      "default_busy_idle": 1,
+      "busy_probe_0x71": false,
+      "x_offset": 0,
+      "mirror_v": false,
+      "optional_refresh_caps": [],
+      "binding": {
+        "data_mode": "EPD_CMD_DATA_10_13_DUMMY",
+        "init": "atc_ucvar43_init",
+        "refresh": "refresh_power_on_12",
+        "cursor_home": "cursor_none"
+      },
+      "group": "reference",
+      "validation": "experimental",
+      "validation_note": "仅按现有资料登记，未增加实屏验证结论。",
+      "sources": [
+        "README.md"
+      ]
+    },
+    {
+      "id": 20,
+      "drivers": ["双 SSD"],
+      "enum": "EPD_PANEL_ATC_DUALSSD_585_BWR",
+      "enum_aliases": [],
+      "canonical_id": 20,
+      "size_hundredths": 585,
+      "size_aliases": [],
+      "model": "双 SSD / ATC-Solum",
+      "aliases": [
+        "ATC/Solum 5.85\" BWR dual SSD",
+        "双 SSD / ATC-Solum"
+      ],
+      "firmware_name": "ATC/Solum 5.85\" BWR dual SSD",
+      "width": 792,
+      "height": 272,
+      "has_red": true,
+      "has_yellow": false,
+      "profile": {
+        "id": "coverage-three-v1",
+        "color_type": "bwr",
+        "inks": [
+          "black",
+          "white",
+          "red"
+        ]
+      },
+      "default_busy_idle": 0,
+      "busy_probe_0x71": false,
+      "x_offset": 0,
+      "mirror_v": false,
+      "optional_refresh_caps": [],
+      "binding": {
+        "data_mode": "EPD_CMD_DATA_DUAL_SSD",
+        "init": "atc_dualssd_init",
+        "refresh": "refresh_atc_dualssd",
+        "cursor_home": "cursor_none"
+      },
+      "group": "reference",
+      "validation": "experimental",
+      "validation_note": "仅按现有资料登记，未增加实屏验证结论。",
+      "sources": [
+        "README.md"
+      ]
+    },
+    {
+      "id": 21,
+      "drivers": ["双 SSD"],
+      "enum": "EPD_PANEL_ATC_DUALSSD_585_BW",
+      "enum_aliases": [],
+      "canonical_id": 21,
+      "size_hundredths": 585,
+      "size_aliases": [],
+      "model": "双 SSD / ATC-Solum",
+      "aliases": [
+        "ATC/Solum 5.85\" BW dual SSD",
+        "双 SSD / ATC-Solum"
+      ],
+      "firmware_name": "ATC/Solum 5.85\" BW dual SSD",
+      "width": 792,
+      "height": 272,
+      "has_red": false,
+      "has_yellow": false,
+      "profile": {
+        "id": "mono-v1",
+        "color_type": "bw",
+        "inks": [
+          "black",
+          "white"
+        ]
+      },
+      "default_busy_idle": 0,
+      "busy_probe_0x71": false,
+      "x_offset": 0,
+      "mirror_v": false,
+      "optional_refresh_caps": [],
+      "binding": {
+        "data_mode": "EPD_CMD_DATA_DUAL_SSD",
+        "init": "atc_dualssd_init",
+        "refresh": "refresh_atc_dualssd",
+        "cursor_home": "cursor_none"
+      },
+      "group": "reference",
+      "validation": "experimental",
+      "validation_note": "仅按现有资料登记，未增加实屏验证结论。",
+      "sources": [
+        "README.md"
+      ]
+    },
+    {
+      "id": 22,
+      "drivers": ["UC8159"],
+      "enum": "EPD_PANEL_ATC_UC8159_60_BWR",
+      "enum_aliases": [],
+      "canonical_id": 22,
+      "size_hundredths": 600,
+      "size_aliases": [],
+      "model": "UC8159 / ATC-Solum",
+      "aliases": [
+        "ATC/Solum 6.0\" BWR UC8159",
+        "UC8159 / ATC-Solum"
+      ],
+      "firmware_name": "ATC/Solum 6.0\" BWR UC8159",
+      "width": 600,
+      "height": 448,
+      "has_red": true,
+      "has_yellow": false,
+      "profile": {
+        "id": "coverage-three-v1",
+        "color_type": "bwr",
+        "inks": [
+          "black",
+          "white",
+          "red"
+        ]
+      },
+      "default_busy_idle": 1,
+      "busy_probe_0x71": false,
+      "x_offset": 0,
+      "mirror_v": false,
+      "optional_refresh_caps": [],
+      "binding": {
+        "data_mode": "EPD_CMD_DATA_UC8159_INTERLEAVED",
+        "init": "atc_uc8159_init",
+        "refresh": "refresh_12",
+        "cursor_home": "cursor_none"
+      },
+      "group": "reference",
+      "validation": "experimental",
+      "validation_note": "仅按现有资料登记，未增加实屏验证结论。",
+      "sources": [
+        "README.md"
+      ]
+    },
+    {
+      "id": 23,
+      "drivers": ["UC8179"],
+      "enum": "EPD_PANEL_ATC_UC8179_74_BWR",
+      "enum_aliases": [],
+      "canonical_id": 23,
+      "size_hundredths": 740,
+      "size_aliases": [],
+      "model": "UC8179 / ATC-Solum",
+      "aliases": [
+        "ATC/Solum 7.4\" BWR UC8179",
+        "UC8179 / ATC-Solum"
+      ],
+      "firmware_name": "ATC/Solum 7.4\" BWR UC8179",
+      "width": 800,
+      "height": 480,
+      "has_red": true,
+      "has_yellow": false,
+      "profile": {
+        "id": "coverage-three-v1",
+        "color_type": "bwr",
+        "inks": [
+          "black",
+          "white",
+          "red"
+        ]
+      },
+      "default_busy_idle": 1,
+      "busy_probe_0x71": false,
+      "x_offset": 0,
+      "mirror_v": false,
+      "optional_refresh_caps": [],
+      "binding": {
+        "data_mode": "EPD_CMD_DATA_10_13",
+        "init": "atc_uc8179_init",
+        "refresh": "refresh_power_on_12",
+        "cursor_home": "cursor_none"
+      },
+      "group": "reference",
+      "validation": "experimental",
+      "validation_note": "仅按现有资料登记，未增加实屏验证结论。",
+      "sources": [
+        "README.md"
+      ]
+    },
+    {
+      "id": 24,
+      "drivers": ["SSD 系列"],
+      "enum": "EPD_PANEL_ATC_SSD_97_BWR",
+      "enum_aliases": [],
+      "canonical_id": 24,
+      "size_hundredths": 970,
+      "size_aliases": [],
+      "model": "SSD / ATC-Solum",
+      "aliases": [
+        "ATC/Solum 9.7\" BWR SSD",
+        "SSD / ATC-Solum"
+      ],
+      "firmware_name": "ATC/Solum 9.7\" BWR SSD",
+      "width": 960,
+      "height": 672,
+      "has_red": true,
+      "has_yellow": false,
+      "profile": {
+        "id": "coverage-three-v1",
+        "color_type": "bwr",
+        "inks": [
+          "black",
+          "white",
+          "red"
+        ]
+      },
+      "default_busy_idle": 0,
+      "busy_probe_0x71": false,
+      "x_offset": 0,
+      "mirror_v": false,
+      "optional_refresh_caps": [],
+      "binding": {
+        "data_mode": "EPD_CMD_DATA_24_26",
+        "init": "atc_unissd_97_init",
+        "refresh": "refresh_22_f7_20",
+        "cursor_home": "atc_unissd_97_cursor_home"
+      },
+      "group": "reference",
+      "validation": "experimental",
+      "validation_note": "仅按现有资料登记，未增加实屏验证结论。",
+      "sources": [
+        "README.md"
+      ]
+    },
+    {
+      "id": 25,
+      "drivers": ["SSD 系列"],
+      "enum": "EPD_PANEL_ATC_PEGHOOK_13_BWR",
+      "enum_aliases": [],
+      "canonical_id": 25,
+      "size_hundredths": 130,
+      "size_aliases": [],
+      "model": "SSD / ATC Peghook",
+      "aliases": [
+        "ATC/Solum 1.3\" peghook BWR SSD",
+        "SSD / ATC Peghook"
+      ],
+      "firmware_name": "ATC/Solum 1.3\" peghook BWR SSD",
+      "width": 144,
+      "height": 200,
+      "has_red": true,
+      "has_yellow": false,
+      "profile": {
+        "id": "coverage-three-v1",
+        "color_type": "bwr",
+        "inks": [
+          "black",
+          "white",
+          "red"
+        ]
+      },
+      "default_busy_idle": 0,
+      "busy_probe_0x71": false,
+      "x_offset": 8,
+      "mirror_v": false,
+      "optional_refresh_caps": [],
+      "binding": {
+        "data_mode": "EPD_CMD_DATA_24_26",
+        "init": "atc_unissd_init",
+        "refresh": "refresh_22_f7_20",
+        "cursor_home": "atc_unissd_cursor_home"
+      },
+      "group": "reference",
+      "validation": "experimental",
+      "validation_note": "仅按现有资料登记，未增加实屏验证结论。",
+      "sources": [
+        "README.md"
+      ]
+    },
+    {
+      "id": 26,
+      "drivers": ["UC8176"],
+      "enum": "EPD_PANEL_REF_UC8176_42_BW",
+      "enum_aliases": [],
+      "canonical_id": 26,
+      "size_hundredths": 420,
+      "size_aliases": [],
+      "model": "UC8176 / 威峰 WFH0420CZ35",
+      "grayscale_sample": "WFH0420CZ35",
+      "aliases": [
+        "UC8176 4.2\" BW",
+        "UC8176 / 威峰 WFH0420CZ35"
+      ],
+      "firmware_name": "UC8176 4.2\" BW",
+      "width": 400,
+      "height": 300,
+      "has_red": false,
+      "has_yellow": false,
+      "profile": {
+        "id": "mono-v1",
+        "color_type": "bw",
+        "inks": [
+          "black",
+          "white"
+        ]
+      },
+      "default_busy_idle": 1,
+      "busy_probe_0x71": false,
+      "x_offset": 0,
+      "mirror_v": false,
+      "optional_refresh_caps": [
+        "EPD_REFRESH_CAP_FAST_BW",
+        "EPD_REFRESH_CAP_PARTIAL_BW"
+      ],
+      "binding": {
+        "data_mode": "EPD_CMD_DATA_UC81XX_REF",
+        "init": "ref_uc81xx_init",
+        "refresh": "ref_uc81xx_refresh",
+        "cursor_home": "ref_uc81xx_cursor_home"
+      },
+      "group": "common",
+      "validation": "lit",
+      "validation_note": "威峰黑白样屏（排线 WFH0420CZ35，尾标 LW）已实测四阶色卡、16 阶输入色卡和灰阶人像。",
+      "sources": [
+        "README.md",
+        "docs/id26-gray4-trial.md"
+      ]
+    },
+    {
+      "id": 27,
+      "drivers": ["UC 系列"],
+      "enum": "EPD_PANEL_REF_UC8176_42_BWR",
+      "enum_aliases": [],
+      "canonical_id": 27,
+      "size_hundredths": 420,
+      "size_aliases": [],
+      "model": "UC 系列",
+      "aliases": [
+        "UC 4.2\" BWR reference",
+        "UC 系列"
+      ],
+      "firmware_name": "UC 4.2\" BWR reference",
+      "width": 400,
+      "height": 300,
+      "has_red": true,
+      "has_yellow": false,
+      "profile": {
+        "id": "coverage-three-v1",
+        "color_type": "bwr",
+        "inks": [
+          "black",
+          "white",
+          "red"
+        ]
+      },
+      "default_busy_idle": 1,
+      "busy_probe_0x71": false,
+      "x_offset": 0,
+      "mirror_v": false,
+      "optional_refresh_caps": [],
+      "binding": {
+        "data_mode": "EPD_CMD_DATA_UC81XX_REF",
+        "init": "ref_uc81xx_init",
+        "refresh": "ref_uc81xx_refresh",
+        "cursor_home": "ref_uc81xx_cursor_home"
+      },
+      "group": "reference",
+      "validation": "reference",
+      "validation_note": "仅按现有资料登记，未增加实屏验证结论。",
+      "sources": [
+        "README.md"
+      ]
+    },
+    {
+      "id": 28,
+      "drivers": ["UC8179"],
+      "enum": "EPD_PANEL_REF_UC8179_75_BW",
+      "enum_aliases": [],
+      "canonical_id": 28,
+      "size_hundredths": 750,
+      "size_aliases": [],
+      "model": "UC8179",
+      "aliases": [
+        "UC8179 7.5\" BW",
+        "UC8179"
+      ],
+      "firmware_name": "UC8179 7.5\" BW",
+      "width": 800,
+      "height": 480,
+      "has_red": false,
+      "has_yellow": false,
+      "profile": {
+        "id": "mono-v1",
+        "color_type": "bw",
+        "inks": [
+          "black",
+          "white"
+        ]
+      },
+      "default_busy_idle": 1,
+      "busy_probe_0x71": false,
+      "x_offset": 0,
+      "mirror_v": false,
+      "optional_refresh_caps": [],
+      "binding": {
+        "data_mode": "EPD_CMD_DATA_UC81XX_REF",
+        "init": "ref_uc81xx_init",
+        "refresh": "ref_uc81xx_refresh",
+        "cursor_home": "ref_uc81xx_cursor_home"
+      },
+      "group": "reference",
+      "validation": "experimental",
+      "validation_note": "仅按现有资料登记，未增加实屏验证结论。",
+      "sources": [
+        "README.md"
+      ]
+    },
+    {
+      "id": 29,
+      "drivers": ["UC8179"],
+      "enum": "EPD_PANEL_REF_UC8179_75_BWR",
+      "enum_aliases": [],
+      "canonical_id": 29,
+      "size_hundredths": 750,
+      "size_aliases": [],
+      "model": "UC8179 / GDEY075Z08",
+      "aliases": [
+        "GDEY075Z08 7.5\" HD BWR UC8179",
+        "UC8179 / GDEY075Z08"
+      ],
+      "firmware_name": "GDEY075Z08 7.5\" HD BWR UC8179",
+      "width": 800,
+      "height": 480,
+      "has_red": true,
+      "has_yellow": false,
+      "profile": {
+        "id": "coverage-three-v1",
+        "color_type": "bwr",
+        "inks": [
+          "black",
+          "white",
+          "red"
+        ]
+      },
+      "default_busy_idle": 1,
+      "busy_probe_0x71": true,
+      "x_offset": 0,
+      "mirror_v": false,
+      "optional_refresh_caps": [
+        "EPD_REFRESH_CAP_PARTIAL_COLOR"
+      ],
+      "binding": {
+        "data_mode": "EPD_CMD_DATA_UC8179_75_BWR",
+        "init": "ref_uc8179_75_bwr_init",
+        "refresh": "ref_uc8179_75_bwr_refresh",
+        "cursor_home": "cursor_none"
+      },
+      "group": "common",
+      "validation": "experimental",
+      "validation_note": "仅按现有资料登记，未增加实屏验证结论。",
+      "sources": [
+        "README.md"
+      ]
+    },
+    {
+      "id": 30,
+      "drivers": ["UC8159"],
+      "enum": "EPD_PANEL_VISIONPEAK_EI0583T5PCZ_BW",
+      "enum_aliases": [
+        "EPD_PANEL_REF_UC8159_583_BW"
+      ],
+      "canonical_id": 30,
+      "size_hundredths": 583,
+      "size_aliases": [],
+      "model": "Vision Peak EI0583T5PCZ 5.83\" BW",
+      "aliases": [
+        "Vision Peak EI0583T5PCZ 5.83\" BW"
+      ],
+      "firmware_name": "Vision Peak EI0583T5PCZ 5.83\" BW",
+      "width": 600,
+      "height": 448,
+      "has_red": false,
+      "has_yellow": false,
+      "profile": {
+        "id": "mono-v1",
+        "color_type": "bw",
+        "inks": [
+          "black",
+          "white"
+        ]
+      },
+      "default_busy_idle": 1,
+      "busy_probe_0x71": false,
+      "x_offset": 0,
+      "mirror_v": false,
+      "optional_refresh_caps": [],
+      "binding": {
+        "data_mode": "EPD_CMD_DATA_UC8159_INTERLEAVED",
+        "init": "ref_uc8159_init",
+        "refresh": "ref_uc81xx_refresh",
+        "cursor_home": "ref_uc81xx_cursor_home"
+      },
+      "group": "common",
+      "validation": "reference",
+      "validation_note": "仅按现有资料登记，未增加实屏验证结论。",
+      "sources": [
+        "README.md"
+      ]
+    },
+    {
+      "id": 31,
+      "drivers": ["UC8159"],
+      "enum": "EPD_PANEL_REF_UC8159_75_LOW_BWR",
+      "enum_aliases": [],
+      "canonical_id": 31,
+      "size_hundredths": 750,
+      "size_aliases": [],
+      "model": "UC8159 低分辨率",
+      "aliases": [
+        "UC8159 7.5\" low BWR",
+        "UC8159 低分辨率"
+      ],
+      "firmware_name": "UC8159 7.5\" low BWR",
+      "width": 640,
+      "height": 384,
+      "has_red": true,
+      "has_yellow": false,
+      "profile": {
+        "id": "coverage-three-v1",
+        "color_type": "bwr",
+        "inks": [
+          "black",
+          "white",
+          "red"
+        ]
+      },
+      "default_busy_idle": 1,
+      "busy_probe_0x71": false,
+      "x_offset": 0,
+      "mirror_v": false,
+      "optional_refresh_caps": [],
+      "binding": {
+        "data_mode": "EPD_CMD_DATA_UC8159_INTERLEAVED",
+        "init": "ref_uc8159_init",
+        "refresh": "ref_uc81xx_refresh",
+        "cursor_home": "ref_uc81xx_cursor_home"
+      },
+      "group": "reference",
+      "validation": "experimental",
+      "validation_note": "仅按现有资料登记，未增加实屏验证结论。",
+      "sources": [
+        "README.md"
+      ]
+    },
+    {
+      "id": 32,
+      "drivers": ["SSD1677"],
+      "enum": "EPD_PANEL_REF_SSD1677_75_HD_BW",
+      "enum_aliases": [],
+      "canonical_id": 32,
+      "size_hundredths": 750,
+      "size_aliases": [],
+      "model": "SSD1677 高清",
+      "aliases": [
+        "SSD1677 7.5\" HD BW",
+        "SSD1677 高清"
+      ],
+      "firmware_name": "SSD1677 7.5\" HD BW",
+      "width": 880,
+      "height": 528,
+      "has_red": false,
+      "has_yellow": false,
+      "profile": {
+        "id": "mono-v1",
+        "color_type": "bw",
+        "inks": [
+          "black",
+          "white"
+        ]
+      },
+      "default_busy_idle": 0,
+      "busy_probe_0x71": false,
+      "x_offset": 0,
+      "mirror_v": false,
+      "optional_refresh_caps": [],
+      "binding": {
+        "data_mode": "EPD_CMD_DATA_24_26_SSD16XX",
+        "init": "ref_ssd1677_init",
+        "refresh": "ref_ssd16xx_refresh",
+        "cursor_home": "ref_ssd1677_cursor_home"
+      },
+      "group": "reference",
+      "validation": "experimental",
+      "validation_note": "仅按现有资料登记，未增加实屏验证结论。",
+      "sources": [
+        "README.md"
+      ]
+    },
+    {
+      "id": 33,
+      "drivers": ["SSD1677"],
+      "enum": "EPD_PANEL_HINK_E075A07_A0_BWR",
+      "enum_aliases": [
+        "EPD_PANEL_REF_SSD1677_75_HD_BWR"
+      ],
+      "canonical_id": 33,
+      "size_hundredths": 750,
+      "size_aliases": [],
+      "model": "HINK-E075A07-A0 / GDEH075Z90",
+      "aliases": [
+        "HINK-E075A07-A0 / GDEH075Z90 7.5\" 880x528 BWR",
+        "HINK-E075A07-A0 / GDEH075Z90"
+      ],
+      "firmware_name": "HINK-E075A07-A0 / GDEH075Z90 7.5\" 880x528 BWR",
+      "width": 880,
+      "height": 528,
+      "has_red": true,
+      "has_yellow": false,
+      "profile": {
+        "id": "coverage-three-v1",
+        "color_type": "bwr",
+        "inks": [
+          "black",
+          "white",
+          "red"
+        ]
+      },
+      "default_busy_idle": 0,
+      "busy_probe_0x71": false,
+      "x_offset": 0,
+      "mirror_v": false,
+      "optional_refresh_caps": [],
+      "binding": {
+        "data_mode": "EPD_CMD_DATA_24_26_SSD16XX",
+        "init": "hink_e075a07_init",
+        "refresh": "hink_e075a07_refresh",
+        "cursor_home": "ref_ssd1677_cursor_home"
+      },
+      "group": "common",
+      "validation": "lit",
+      "validation_note": "样屏反馈局部显示异常，按样屏问题暂存；驱动光学效果待正常样屏对照。",
+      "sources": [
+        "docs/hink-e075a07-bringup.md"
+      ]
+    },
+    {
+      "id": 34,
+      "drivers": ["JD79665"],
+      "enum": "EPD_PANEL_REF_JD79665_75_BWRY",
+      "enum_aliases": [],
+      "canonical_id": 34,
+      "size_hundredths": 750,
+      "size_aliases": [],
+      "model": "JD79665（红黄独立 2bpp）",
+      "aliases": [
+        "JD79665 7.5\" BWRY",
+        "JD79665（红黄独立 2bpp）"
+      ],
+      "firmware_name": "JD79665 7.5\" BWRY",
+      "width": 800,
+      "height": 480,
+      "has_red": true,
+      "has_yellow": true,
+      "profile": {
+        "id": "jd79665-v1",
+        "color_type": "bwry",
+        "inks": [
+          "black",
+          "white",
+          "red",
+          "yellow"
+        ]
+      },
+      "default_busy_idle": 1,
+      "busy_probe_0x71": false,
+      "x_offset": 0,
+      "mirror_v": false,
+      "optional_refresh_caps": [],
+      "binding": {
+        "data_mode": "EPD_CMD_DATA_JD796XX_2BPP",
+        "init": "ref_jd79665_init",
+        "refresh": "ref_jd796xx_refresh",
+        "cursor_home": "ref_jd796xx_cursor_home"
+      },
+      "group": "reference",
+      "validation": "lit",
+      "validation_note": "已有维护者四色色阶及照片实屏对照记录，基础显示已点亮；完整测色及长期稳定性仍待验收。",
+      "sources": [
+        "README.md"
+      ]
+    },
+    {
+      "id": 35,
+      "drivers": ["SSD1619A"],
+      "enum": "EPD_PANEL_REF_SSD1619_42_BW",
+      "enum_aliases": [],
+      "canonical_id": 35,
+      "size_hundredths": 420,
+      "size_aliases": [],
+      "model": "SSD1619A",
+      "aliases": [
+        "SSD1619A 4.2\" BW reference",
+        "SSD1619A"
+      ],
+      "firmware_name": "SSD1619A 4.2\" BW reference",
+      "width": 400,
+      "height": 300,
+      "has_red": false,
+      "has_yellow": false,
+      "profile": {
+        "id": "mono-v1",
+        "color_type": "bw",
+        "inks": [
+          "black",
+          "white"
+        ]
+      },
+      "default_busy_idle": 0,
+      "busy_probe_0x71": false,
+      "x_offset": 0,
+      "mirror_v": false,
+      "optional_refresh_caps": [],
+      "binding": {
+        "data_mode": "EPD_CMD_DATA_24_26_SSD16XX",
+        "init": "ref_ssd1619_init",
+        "refresh": "ref_ssd16xx_refresh",
+        "cursor_home": "ref_ssd1619_cursor_home"
+      },
+      "group": "reference",
+      "validation": "reference",
+      "validation_note": "仅按现有资料登记，未增加实屏验证结论。",
+      "sources": [
+        "README.md"
+      ]
+    },
+    {
+      "id": 36,
+      "drivers": ["SSD1619"],
+      "enum": "EPD_PANEL_REF_SSD1619_42_BWR",
+      "enum_aliases": [],
+      "canonical_id": 36,
+      "size_hundredths": 420,
+      "size_aliases": [],
+      "model": "SSD1619",
+      "aliases": [
+        "SSD1619 4.2\" BWR",
+        "SSD1619"
+      ],
+      "firmware_name": "SSD1619 4.2\" BWR",
+      "width": 400,
+      "height": 300,
+      "has_red": true,
+      "has_yellow": false,
+      "profile": {
+        "id": "coverage-three-v1",
+        "color_type": "bwr",
+        "inks": [
+          "black",
+          "white",
+          "red"
+        ]
+      },
+      "default_busy_idle": 0,
+      "busy_probe_0x71": false,
+      "x_offset": 0,
+      "mirror_v": false,
+      "optional_refresh_caps": [],
+      "binding": {
+        "data_mode": "EPD_CMD_DATA_24_26_SSD16XX",
+        "init": "ref_ssd1619_init",
+        "refresh": "ref_ssd16xx_refresh",
+        "cursor_home": "ref_ssd1619_cursor_home"
+      },
+      "group": "reference",
+      "validation": "reference",
+      "validation_note": "仅按现有资料登记，未增加实屏验证结论。",
+      "sources": [
+        "README.md"
+      ]
+    },
+    {
+      "id": 37,
+      "drivers": ["JD79668"],
+      "enum": "EPD_PANEL_REF_JD79668_42_BWRY",
+      "enum_aliases": [],
+      "canonical_id": 37,
+      "size_hundredths": 420,
+      "size_aliases": [],
+      "model": "JD79668（红黄独立 2bpp）",
+      "aliases": [
+        "JD79668 4.2\" BWRY",
+        "JD79668（红黄独立 2bpp）"
+      ],
+      "firmware_name": "JD79668 4.2\" BWRY",
+      "width": 400,
+      "height": 300,
+      "has_red": true,
+      "has_yellow": true,
+      "profile": {
+        "id": "jd79668-v1",
+        "color_type": "bwry",
+        "inks": [
+          "black",
+          "white",
+          "red",
+          "yellow"
+        ]
+      },
+      "default_busy_idle": 1,
+      "busy_probe_0x71": false,
+      "x_offset": 0,
+      "mirror_v": false,
+      "optional_refresh_caps": [],
+      "binding": {
+        "data_mode": "EPD_CMD_DATA_JD796XX_2BPP",
+        "init": "ref_jd79668_init",
+        "refresh": "ref_jd796xx_refresh",
+        "cursor_home": "ref_jd796xx_cursor_home"
+      },
+      "group": "reference",
+      "validation": "lit",
+      "validation_note": "已有实屏出图记录。通过 L04 兼容检查后，图片工作区可选「四色原生 16 阶」，支持纯原生灰阶、柔和抖色和人像细节。未通过时使用普通四色。图片全刷，智能刷新仅用于符合条件的时钟更新。",
+      "sources": [
+        "docs/jd79668-gray4-plan.md",
+        "docs/jd37-refresh-lab.md"
+      ]
+    },
+    {
+      "id": 38,
+      "drivers": ["SSD1683"],
+      "enum": "EPD_PANEL_REF_SSD1683_42_BWR",
+      "enum_aliases": [],
+      "canonical_id": 38,
+      "size_hundredths": 420,
+      "size_aliases": [],
+      "model": "SSD1683",
+      "aliases": [
+        "SSD1683 4.2\" BWR",
+        "SSD1683"
+      ],
+      "firmware_name": "SSD1683 4.2\" BWR",
+      "width": 400,
+      "height": 300,
+      "has_red": true,
+      "has_yellow": false,
+      "profile": {
+        "id": "coverage-three-v1",
+        "color_type": "bwr",
+        "inks": [
+          "black",
+          "white",
+          "red"
+        ]
+      },
+      "default_busy_idle": 0,
+      "busy_probe_0x71": false,
+      "x_offset": 0,
+      "mirror_v": false,
+      "optional_refresh_caps": [],
+      "binding": {
+        "data_mode": "EPD_CMD_DATA_24_26_SSD16XX",
+        "init": "ref_ssd1683_init",
+        "refresh": "ref_ssd1683_refresh",
+        "cursor_home": "ref_ssd1683_cursor_home"
+      },
+      "group": "reference",
+      "validation": "reference",
+      "validation_note": "仅按现有资料登记，未增加实屏验证结论。",
+      "sources": [
+        "README.md"
+      ]
+    },
+    {
+      "id": 39,
+      "drivers": ["SSD1683"],
+      "enum": "EPD_PANEL_REF_SSD1683_42_LEGACY",
+      "enum_aliases": [],
+      "canonical_id": 38,
+      "size_hundredths": 420,
+      "size_aliases": [],
+      "model": "SSD1683",
+      "aliases": [
+        "SSD1683 4.2\" BWR",
+        "SSD1683"
+      ],
+      "firmware_name": "SSD1683 4.2\" BWR",
+      "width": 400,
+      "height": 300,
+      "has_red": true,
+      "has_yellow": false,
+      "profile": {
+        "id": "coverage-three-v1",
+        "color_type": "bwr",
+        "inks": [
+          "black",
+          "white",
+          "red"
+        ]
+      },
+      "default_busy_idle": 0,
+      "busy_probe_0x71": false,
+      "x_offset": 0,
+      "mirror_v": false,
+      "optional_refresh_caps": [],
+      "binding": {
+        "data_mode": "EPD_CMD_DATA_24_26_SSD16XX",
+        "init": "ref_ssd1683_init",
+        "refresh": "ref_ssd1683_refresh",
+        "cursor_home": "ref_ssd1683_cursor_home"
+      },
+      "group": "legacy",
+      "validation": "legacy",
+      "validation_note": "旧配置 ID，运行时归一到 ID 38。",
+      "sources": [
+        "README.md"
+      ]
+    },
+    {
+      "id": 40,
+      "drivers": ["SSD1683"],
+      "enum": "EPD_PANEL_REF_SSD1683_42_BW",
+      "enum_aliases": [],
+      "canonical_id": 40,
+      "size_hundredths": 420,
+      "size_aliases": [],
+      "model": "SSD1683",
+      "aliases": [
+        "SSD1683 4.2\" BW",
+        "SSD1683"
+      ],
+      "firmware_name": "SSD1683 4.2\" BW",
+      "width": 400,
+      "height": 300,
+      "has_red": false,
+      "has_yellow": false,
+      "profile": {
+        "id": "mono-v1",
+        "color_type": "bw",
+        "inks": [
+          "black",
+          "white"
+        ]
+      },
+      "default_busy_idle": 0,
+      "busy_probe_0x71": false,
+      "x_offset": 0,
+      "mirror_v": false,
+      "optional_refresh_caps": [],
+      "binding": {
+        "data_mode": "EPD_CMD_DATA_24_26_SSD16XX",
+        "init": "ref_ssd1683_init",
+        "refresh": "ref_ssd1683_refresh",
+        "cursor_home": "ref_ssd1683_cursor_home"
+      },
+      "group": "reference",
+      "validation": "experimental",
+      "validation_note": "仅按现有资料登记，未增加实屏验证结论。",
+      "sources": [
+        "README.md"
+      ]
+    },
+    {
+      "id": 41,
+      "drivers": ["SSD1683"],
+      "enum": "EPD_PANEL_FPC194_SSD1683_42_BWR",
+      "enum_aliases": [],
+      "canonical_id": 41,
+      "size_hundredths": 420,
+      "size_aliases": [],
+      "model": "SSD1683 / FPC-194",
+      "aliases": [
+        "FPC-194 4.2\" BWR SSD1683",
+        "SSD1683 / FPC-194"
+      ],
+      "firmware_name": "FPC-194 4.2\" BWR SSD1683",
+      "width": 400,
+      "height": 300,
+      "has_red": true,
+      "has_yellow": false,
+      "profile": {
+        "id": "coverage-three-v1",
+        "color_type": "bwr",
+        "inks": [
+          "black",
+          "white",
+          "red"
+        ]
+      },
+      "default_busy_idle": 0,
+      "busy_probe_0x71": false,
+      "x_offset": 0,
+      "mirror_v": false,
+      "optional_refresh_caps": [],
+      "binding": {
+        "data_mode": "EPD_CMD_DATA_24_26_SSD16XX",
+        "init": "fpc194_ssd1683_init",
+        "refresh": "fpc194_ssd1683_refresh",
+        "cursor_home": "fpc194_ssd1683_cursor_home"
+      },
+      "group": "common",
+      "validation": "reference",
+      "validation_note": "仅按现有资料登记，未增加实屏验证结论。",
+      "sources": [
+        "README.md"
+      ]
+    },
+    {
+      "id": 42,
+      "drivers": ["SSD1667"],
+      "enum": "EPD_PANEL_REF_SSD1667_102_BWR",
+      "enum_aliases": [],
+      "canonical_id": 42,
+      "size_hundredths": 1020,
+      "size_aliases": [],
+      "model": "SSD1667",
+      "aliases": [
+        "SSD1667 10.2\" BWR",
+        "SSD1667"
+      ],
+      "firmware_name": "SSD1667 10.2\" BWR",
+      "width": 960,
+      "height": 640,
+      "has_red": true,
+      "has_yellow": false,
+      "profile": {
+        "id": "coverage-three-v1",
+        "color_type": "bwr",
+        "inks": [
+          "black",
+          "white",
+          "red"
+        ]
+      },
+      "default_busy_idle": 0,
+      "busy_probe_0x71": false,
+      "x_offset": 0,
+      "mirror_v": false,
+      "optional_refresh_caps": [],
+      "binding": {
+        "data_mode": "EPD_CMD_DATA_24_26_SSD16XX",
+        "init": "ref_ssd1667_102_init",
+        "refresh": "ref_ssd1667_102_refresh",
+        "cursor_home": "ref_ssd1667_102_cursor_home"
+      },
+      "group": "reference",
+      "validation": "lit",
+      "validation_note": "README既有实测记录明确维护者确认10.2寸SSD1667三色屏已点亮；其它批次及长期稳定性仍需验收。",
+      "sources": [
+        "README.md"
+      ]
+    },
+    {
+      "id": 43,
+      "drivers": ["E6"],
+      "enum": "EPD_PANEL_E6_37_6C",
+      "enum_aliases": [],
+      "canonical_id": 43,
+      "size_hundredths": 370,
+      "size_aliases": [],
+      "model": "E6",
+      "aliases": [
+        "E6 3.7\" six-color 792x528",
+        "E6"
+      ],
+      "firmware_name": "E6 3.7\" six-color 792x528",
+      "width": 792,
+      "height": 528,
+      "has_red": true,
+      "has_yellow": true,
+      "profile": {
+        "id": "e6-v1",
+        "color_type": "e6",
+        "inks": [
+          "black",
+          "white",
+          "red",
+          "yellow",
+          "blue",
+          "green"
+        ]
+      },
+      "default_busy_idle": 1,
+      "busy_probe_0x71": false,
+      "x_offset": 0,
+      "mirror_v": false,
+      "optional_refresh_caps": [],
+      "binding": {
+        "data_mode": "EPD_CMD_DATA_E6_3IN7_6C",
+        "init": "e6_37_init",
+        "refresh": "e6_37_refresh",
+        "cursor_home": "cursor_none"
+      },
+      "group": "reference",
+      "validation": "lit",
+      "validation_note": "README既有实测记录明确维护者确认3.7寸六色屏已点亮；完整颜色校准及长期稳定性仍需验收。",
+      "sources": [
+        "README.md"
+      ]
+    },
+    {
+      "id": 44,
+      "drivers": ["SSD2677"],
+      "enum": "EPD_PANEL_REF_SSD2677_97_BWRY",
+      "enum_aliases": [],
+      "canonical_id": 44,
+      "size_hundredths": 970,
+      "size_aliases": [],
+      "model": "SSD2677",
+      "aliases": [
+        "SSD2677 9.7\" BWRY",
+        "SSD2677"
+      ],
+      "firmware_name": "SSD2677 9.7\" BWRY",
+      "width": 960,
+      "height": 672,
+      "has_red": true,
+      "has_yellow": true,
+      "profile": {
+        "id": "ssd2677-v1",
+        "color_type": "bwry",
+        "inks": [
+          "black",
+          "white",
+          "red",
+          "yellow"
+        ]
+      },
+      "default_busy_idle": 1,
+      "busy_probe_0x71": false,
+      "x_offset": 0,
+      "mirror_v": false,
+      "optional_refresh_caps": [],
+      "binding": {
+        "data_mode": "EPD_CMD_DATA_SSD2677_2BPP",
+        "init": "ref_ssd2677_97_init",
+        "refresh": "ref_ssd2677_97_refresh",
+        "cursor_home": "ref_ssd2677_97_cursor_home"
+      },
+      "group": "reference",
+      "validation": "lit",
+      "validation_note": "README既有实测记录明确维护者确认9.7寸SSD2677四色屏已点亮；完整画质及长期稳定性仍需验收。",
+      "sources": [
+        "README.md"
+      ]
+    },
+    {
+      "id": 45,
+      "drivers": ["UC8253"],
+      "enum": "EPD_PANEL_GDEY037T03_UC8253_BW",
+      "enum_aliases": [],
+      "canonical_id": 45,
+      "size_hundredths": 370,
+      "size_aliases": [],
+      "model": "UC8253 / GDEY037T03",
+      "aliases": [
+        "GDEY037T03 3.7\" BW UC8253",
+        "UC8253 / GDEY037T03"
+      ],
+      "firmware_name": "GDEY037T03 3.7\" BW UC8253",
+      "width": 416,
+      "height": 240,
+      "has_red": false,
+      "has_yellow": false,
+      "profile": {
+        "id": "mono-v1",
+        "color_type": "bw",
+        "inks": [
+          "black",
+          "white"
+        ]
+      },
+      "default_busy_idle": 1,
+      "busy_probe_0x71": false,
+      "x_offset": 0,
+      "mirror_v": false,
+      "optional_refresh_caps": [
+        "EPD_REFRESH_CAP_FAST_BW",
+        "EPD_REFRESH_CAP_PARTIAL_BW"
+      ],
+      "binding": {
+        "data_mode": "EPD_CMD_DATA_UC8253_BW",
+        "init": "uc8253_init",
+        "refresh": "uc8253_refresh",
+        "cursor_home": "cursor_none"
+      },
+      "group": "common",
+      "validation": "experimental",
+      "validation_note": "仅按现有资料登记，未增加实屏验证结论。",
+      "sources": [
+        "README.md"
+      ]
+    },
+    {
+      "id": 46,
+      "drivers": ["UC8159"],
+      "enum": "EPD_PANEL_REF_UC8159_75_LOW_BW",
+      "enum_aliases": [],
+      "canonical_id": 46,
+      "size_hundredths": 750,
+      "size_aliases": [],
+      "model": "UC8159 低分辨率",
+      "aliases": [
+        "UC8159 7.5\" low BW",
+        "UC8159 低分辨率"
+      ],
+      "firmware_name": "UC8159 7.5\" low BW",
+      "width": 640,
+      "height": 384,
+      "has_red": false,
+      "has_yellow": false,
+      "profile": {
+        "id": "mono-v1",
+        "color_type": "bw",
+        "inks": [
+          "black",
+          "white"
+        ]
+      },
+      "default_busy_idle": 0,
+      "busy_probe_0x71": false,
+      "x_offset": 0,
+      "mirror_v": false,
+      "optional_refresh_caps": [],
+      "binding": {
+        "data_mode": "EPD_CMD_DATA_UC8159_INTERLEAVED",
+        "init": "ref_uc8159_init",
+        "refresh": "ref_uc81xx_refresh",
+        "cursor_home": "ref_uc81xx_cursor_home"
+      },
+      "group": "reference",
+      "validation": "experimental",
+      "validation_note": "仅按现有资料登记，未增加实屏验证结论。",
+      "sources": [
+        "README.md"
+      ]
+    },
+    {
+      "id": 47,
+      "drivers": ["SSD16xx"],
+      "enum": "EPD_PANEL_SSD16XX_213_BW",
+      "enum_aliases": [],
+      "canonical_id": 47,
+      "size_hundredths": 213,
+      "size_aliases": [],
+      "model": "SSD16xx",
+      "aliases": [
+        "SSD16xx 2.13\" BW 128x250",
+        "SSD16xx"
+      ],
+      "firmware_name": "SSD16xx 2.13\" BW 128x250",
+      "width": 128,
+      "height": 250,
+      "has_red": false,
+      "has_yellow": false,
+      "profile": {
+        "id": "mono-v1",
+        "color_type": "bw",
+        "inks": [
+          "black",
+          "white"
+        ]
+      },
+      "default_busy_idle": 0,
+      "busy_probe_0x71": false,
+      "x_offset": 8,
+      "mirror_v": false,
+      "optional_refresh_caps": [],
+      "binding": {
+        "data_mode": "EPD_CMD_DATA_24_26",
+        "init": "ssd16xx_213_bw_init",
+        "refresh": "ssd16xx_213_bw_refresh",
+        "cursor_home": "ssd16xx_213_bw_cursor_home"
+      },
+      "group": "reference",
+      "validation": "experimental",
+      "validation_note": "仅按现有资料登记，未增加实屏验证结论。",
+      "sources": [
+        "README.md"
+      ]
+    },
+    {
+      "id": 48,
+      "drivers": ["UC8179", "GD7965"],
+      "enum": "EPD_PANEL_GD7965_UC8179_75_BW",
+      "enum_aliases": [],
+      "canonical_id": 48,
+      "size_hundredths": 750,
+      "size_aliases": [],
+      "model": "GD7965 / UC8179",
+      "aliases": [
+        "GD7965/UC8179 7.5\" BW 800x480",
+        "GD7965 / UC8179"
+      ],
+      "firmware_name": "GD7965/UC8179 7.5\" BW 800x480",
+      "width": 800,
+      "height": 480,
+      "has_red": false,
+      "has_yellow": false,
+      "profile": {
+        "id": "mono-v1",
+        "color_type": "bw",
+        "inks": [
+          "black",
+          "white"
+        ]
+      },
+      "default_busy_idle": 1,
+      "busy_probe_0x71": true,
+      "x_offset": 0,
+      "mirror_v": false,
+      "optional_refresh_caps": [],
+      "binding": {
+        "data_mode": "EPD_CMD_DATA_UC81XX_REF",
+        "init": "gd7965_uc8179_75_bw_init",
+        "refresh": "ref_uc81xx_refresh",
+        "cursor_home": "ref_uc81xx_cursor_home"
+      },
+      "group": "reference",
+      "validation": "experimental",
+      "validation_note": "仅按现有资料登记，未增加实屏验证结论。",
+      "sources": [
+        "README.md"
+      ]
+    },
+    {
+      "id": 49,
+      "drivers": ["IST7601"],
+      "enum": "EPD_PANEL_E6_GDEH037E01_480X720",
+      "enum_aliases": [],
+      "canonical_id": 49,
+      "size_hundredths": 370,
+      "size_aliases": [],
+      "model": "E6 / GDEH037E01",
+      "aliases": [
+        "GDEH037E01 3.7\" E6 IST7601 480x720",
+        "E6 / GDEH037E01"
+      ],
+      "firmware_name": "GDEH037E01 3.7\" E6 IST7601 480x720",
+      "width": 480,
+      "height": 720,
+      "has_red": true,
+      "has_yellow": true,
+      "profile": {
+        "id": "e6-gdeh037e01-v1",
+        "color_type": "e6",
+        "inks": [
+          "black",
+          "white",
+          "red",
+          "yellow",
+          "blue",
+          "green"
+        ]
+      },
+      "default_busy_idle": 1,
+      "busy_probe_0x71": false,
+      "x_offset": 0,
+      "mirror_v": false,
+      "optional_refresh_caps": [],
+      "binding": {
+        "data_mode": "EPD_CMD_DATA_E6_GDEH037E01_4BPP",
+        "init": "e6_gdeh037e01_init",
+        "refresh": "e6_gdeh037e01_refresh",
+        "cursor_home": "cursor_none"
+      },
+      "group": "common",
+      "validation": "lit",
+      "validation_note": "已有基础图片与色阶实屏验证记录；IST7601 4bpp路径可显示，完整色差和长期稳定性仍待验收。",
+      "sources": [
+        "README.md"
+      ]
+    },
+    {
+      "id": 50,
+      "drivers": ["SSD1680"],
+      "enum": "EPD_PANEL_OPM026AH_SSD1680_266_BW",
+      "enum_aliases": [],
+      "canonical_id": 50,
+      "size_hundredths": 266,
+      "size_aliases": [],
+      "model": "SSD1680 / OPM026AH",
+      "aliases": [
+        "OPM026AH 2.66\" BW SSD1680",
+        "SSD1680 / OPM026AH"
+      ],
+      "firmware_name": "OPM026AH 2.66\" BW SSD1680",
+      "width": 152,
+      "height": 296,
+      "has_red": false,
+      "has_yellow": false,
+      "profile": {
+        "id": "mono-v1",
+        "color_type": "bw",
+        "inks": [
+          "black",
+          "white"
+        ]
+      },
+      "default_busy_idle": 1,
+      "busy_probe_0x71": false,
+      "x_offset": 0,
+      "mirror_v": false,
+      "optional_refresh_caps": [],
+      "binding": {
+        "data_mode": "EPD_CMD_DATA_24_26",
+        "init": "ssd1680_266_bw_init",
+        "refresh": "ssd1680_266_bw_refresh",
+        "cursor_home": "ssd1680_266_bw_cursor_home"
+      },
+      "group": "common",
+      "validation": "experimental",
+      "validation_note": "仅按现有资料登记，未增加实屏验证结论。",
+      "sources": [
+        "README.md"
+      ]
+    },
+    {
+      "id": 51,
+      "drivers": ["JD79665"],
+      "enum": "EPD_PANEL_HUAWEI_398_A1_BWRY",
+      "enum_aliases": [],
+      "canonical_id": 51,
+      "size_hundredths": 398,
+      "size_aliases": [],
+      "model": "华为 A1 / JD79665 系",
+      "aliases": [
+        "Huawei 3.98\" A1 BWRY JD79665 candidate",
+        "华为 A1 / JD79665 系"
+      ],
+      "firmware_name": "Huawei 3.98\" A1 BWRY JD79665 candidate",
+      "width": 768,
+      "height": 552,
+      "has_red": true,
+      "has_yellow": true,
+      "profile": {
+        "id": "huawei-a1-jd79665-v1",
+        "color_type": "bwry",
+        "inks": [
+          "black",
+          "white",
+          "red",
+          "yellow"
+        ]
+      },
+      "default_busy_idle": 1,
+      "busy_probe_0x71": false,
+      "x_offset": 0,
+      "mirror_v": false,
+      "optional_refresh_caps": [],
+      "binding": {
+        "data_mode": "EPD_CMD_DATA_JD796XX_2BPP",
+        "init": "huawei_398_a1_init",
+        "refresh": "huawei_398_a1_refresh",
+        "cursor_home": "ref_jd796xx_cursor_home"
+      },
+      "group": "common",
+      "validation": "experimental",
+      "validation_note": "仅按现有资料登记，未增加实屏验证结论。",
+      "sources": [
+        "docs/huawei-a1-202511-color-calibration.md"
+      ]
+    },
+    {
+      "id": 52,
+      "drivers": ["JD796xx"],
+      "enum": "EPD_PANEL_HUAWEI_398_A1_202511_BWRY",
+      "enum_aliases": [],
+      "canonical_id": 52,
+      "size_hundredths": 398,
+      "size_aliases": [],
+      "model": "华为 A1-202511",
+      "aliases": [
+        "Huawei 3.98\" A1-202511 BWRY RAM-height candidate",
+        "华为 A1-202511"
+      ],
+      "firmware_name": "Huawei 3.98\" A1-202511 BWRY RAM-height candidate",
+      "width": 768,
+      "height": 552,
+      "has_red": true,
+      "has_yellow": true,
+      "profile": {
+        "id": "huawei-a1-202511-jd79665-v1",
+        "color_type": "bwry",
+        "inks": [
+          "black",
+          "white",
+          "red",
+          "yellow"
+        ]
+      },
+      "default_busy_idle": 1,
+      "busy_probe_0x71": false,
+      "x_offset": 0,
+      "mirror_v": false,
+      "optional_refresh_caps": [],
+      "binding": {
+        "data_mode": "EPD_CMD_DATA_JD796XX_2BPP",
+        "init": "huawei_398_a11_init",
+        "refresh": "huawei_398_a1_refresh",
+        "cursor_home": "ref_jd796xx_cursor_home"
+      },
+      "group": "common",
+      "validation": "lit",
+      "validation_note": "基础显示已实测；仅全刷。",
+      "sources": [
+        "docs/huawei-a1-202511-color-calibration.md"
+      ]
+    },
+    {
+      "id": 53,
+      "drivers": ["JD796xx"],
+      "enum": "EPD_PANEL_HUAWEI_398_A0_BWRY",
+      "enum_aliases": [],
+      "canonical_id": 53,
+      "size_hundredths": 398,
+      "size_aliases": [],
+      "model": "华为 A0 行序修复候选",
+      "display_model": "华为 A0",
+      "aliases": [
+        "Huawei 3.98\" A0 BWRY bank-map candidate",
+        "华为 A0 行序修复候选"
+      ],
+      "firmware_name": "Huawei 3.98\" A0 BWRY bank-map candidate",
+      "width": 768,
+      "height": 552,
+      "has_red": true,
+      "has_yellow": true,
+      "profile": {
+        "id": "huawei-a0-jd79665-candidate-v1",
+        "color_type": "bwry",
+        "inks": [
+          "black",
+          "white",
+          "red",
+          "yellow"
+        ]
+      },
+      "default_busy_idle": 1,
+      "busy_probe_0x71": false,
+      "x_offset": 0,
+      "mirror_v": false,
+      "optional_refresh_caps": [],
+      "binding": {
+        "data_mode": "EPD_CMD_DATA_JD796XX_2BPP",
+        "init": "huawei_398_a0_init",
+        "refresh": "huawei_398_a1_refresh",
+        "cursor_home": "ref_jd796xx_cursor_home"
+      },
+      "group": "common",
+      "validation": "reference",
+      "validation_note": "仅按现有资料登记，未增加实屏验证结论。",
+      "sources": [
+        "docs/huawei-a0-bringup.md"
+      ]
+    },
+    {
+      "id": 54,
+      "drivers": ["EL073TF1"],
+      "enum": "EPD_PANEL_EL073TF1_E6",
+      "enum_aliases": [],
+      "canonical_id": 54,
+      "size_hundredths": 730,
+      "size_aliases": [],
+      "model": "EL073TF1 / ED2208-GCA",
+      "aliases": [
+        "EL073TF1 7.3\" Spectra 6 800x480 (test)",
+        "EL073TF1 / ED2208-GCA"
+      ],
+      "firmware_name": "EL073TF1 7.3\" Spectra 6 800x480 (test)",
+      "width": 800,
+      "height": 480,
+      "has_red": true,
+      "has_yellow": true,
+      "profile": {
+        "id": "e6-el073tf1-v1",
+        "color_type": "e6",
+        "inks": [
+          "black",
+          "white",
+          "red",
+          "yellow",
+          "blue",
+          "green"
+        ]
+      },
+      "default_busy_idle": 1,
+      "busy_probe_0x71": false,
+      "x_offset": 0,
+      "mirror_v": false,
+      "optional_refresh_caps": [],
+      "binding": {
+        "data_mode": "EPD_CMD_DATA_EL073TF1_4BPP",
+        "init": "el073tf1_init",
+        "refresh": "el073tf1_refresh",
+        "cursor_home": "cursor_none"
+      },
+      "group": "common",
+      "validation": "reference",
+      "validation_note": "仅按现有资料登记，未增加实屏验证结论。",
+      "sources": [
+        "docs/el073tf1-bringup.md"
+      ]
+    },
+    {
+      "id": 55,
+      "drivers": ["AC073TC1"],
+      "enum": "EPD_PANEL_AC073TC1_7C",
+      "enum_aliases": [
+        "EPD_PANEL_P730010_E6_COMPAT"
+      ],
+      "canonical_id": 55,
+      "size_hundredths": 730,
+      "size_aliases": [],
+      "model": "AC073TC1 / P730010",
+      "aliases": [
+        "AC073TC1 / P730010 7.3\" 800x480 seven-color",
+        "AC073TC1 / P730010"
+      ],
+      "firmware_name": "AC073TC1 / P730010 7.3\" 800x480 seven-color",
+      "width": 800,
+      "height": 480,
+      "has_red": true,
+      "has_yellow": true,
+      "profile": {
+        "id": "ac073tc1-7c-v1",
+        "color_type": "e7",
+        "inks": [
+          "black",
+          "white",
+          "red",
+          "yellow",
+          "blue",
+          "green",
+          "orange"
+        ]
+      },
+      "default_busy_idle": 1,
+      "busy_probe_0x71": false,
+      "x_offset": 0,
+      "mirror_v": false,
+      "optional_refresh_caps": [],
+      "binding": {
+        "data_mode": "EPD_CMD_DATA_AC073TC1_4BPP",
+        "init": "ac073tc1_init",
+        "refresh": "ac073tc1_refresh",
+        "cursor_home": "cursor_none"
+      },
+      "group": "common",
+      "validation": "lit",
+      "validation_note": "已点亮，颜色画质未完成验收；暂停调参。",
+      "sources": [
+        "docs/p730010-bringup.md"
+      ]
+    },
+    {
+      "id": 56,
+      "drivers": ["EL057TR1"],
+      "enum": "EPD_PANEL_EL057TR1_BWR",
+      "enum_aliases": [],
+      "canonical_id": 56,
+      "size_hundredths": 570,
+      "size_aliases": [],
+      "model": "EL057TR1",
+      "aliases": [
+        "EL057TR1 5.7\" 600x448 BWR",
+        "EL057TR1"
+      ],
+      "firmware_name": "EL057TR1 5.7\" 600x448 BWR",
+      "width": 600,
+      "height": 448,
+      "has_red": true,
+      "has_yellow": false,
+      "profile": {
+        "id": "coverage-three-v1",
+        "color_type": "bwr",
+        "inks": [
+          "black",
+          "white",
+          "red"
+        ]
+      },
+      "default_busy_idle": 1,
+      "busy_probe_0x71": false,
+      "x_offset": 0,
+      "mirror_v": false,
+      "optional_refresh_caps": [],
+      "binding": {
+        "data_mode": "EPD_CMD_DATA_UC8159_INTERLEAVED",
+        "init": "el057tr1_init",
+        "refresh": "el057tr1_refresh",
+        "cursor_home": "cursor_none"
+      },
+      "group": "common",
+      "validation": "lit",
+      "validation_note": "已点亮，画质待验证。",
+      "sources": [
+        "docs/el057tr1-display-bringup.md"
+      ]
+    },
+    {
+      "id": 57,
+      "drivers": ["ED057TC1"],
+      "enum": "EPD_PANEL_ED057TC1_BWY",
+      "enum_aliases": [],
+      "canonical_id": 57,
+      "size_hundredths": 570,
+      "size_aliases": [],
+      "model": "ED057TC1",
+      "aliases": [
+        "ED057TC1 5.7\" 600x448 BWY (experimental)",
+        "ED057TC1"
+      ],
+      "firmware_name": "ED057TC1 5.7\" 600x448 BWY (experimental)",
+      "width": 600,
+      "height": 448,
+      "has_red": false,
+      "has_yellow": true,
+      "profile": {
+        "id": "coverage-three-v1",
+        "color_type": "bwy",
+        "inks": [
+          "black",
+          "white",
+          "yellow"
+        ]
+      },
+      "default_busy_idle": 1,
+      "busy_probe_0x71": true,
+      "x_offset": 0,
+      "mirror_v": false,
+      "optional_refresh_caps": [],
+      "binding": {
+        "data_mode": "EPD_CMD_DATA_UC8159_INTERLEAVED",
+        "init": "ed057tc1_init",
+        "refresh": "ed057tc1_refresh",
+        "cursor_home": "cursor_none"
+      },
+      "group": "common",
+      "validation": "lit",
+      "validation_note": "参考方案已有真实出图反馈，登记为已点亮；黑黄显色偏淡、画质异常未解决，控制器/波形及批次兼容仍待验证。",
+      "sources": [
+        "docs/ed057tc1-display-bringup.md"
+      ]
+    },
+    {
+      "id": 58,
+      "drivers": ["AC057TC1"],
+      "enum": "EPD_PANEL_AC057TC1_7C",
+      "enum_aliases": [],
+      "canonical_id": 58,
+      "size_hundredths": 565,
+      "size_aliases": [
+        570
+      ],
+      "model": "AC057TC1 / AB1024-EGA",
+      "aliases": [
+        "AC057TC1 / AB1024-EGA 5.65\" 600x448 seven-color",
+        "AC057TC1 / AB1024-EGA"
+      ],
+      "firmware_name": "AC057TC1 / AB1024-EGA 5.65\" 600x448 seven-color",
+      "width": 600,
+      "height": 448,
+      "has_red": true,
+      "has_yellow": true,
+      "profile": {
+        "id": "ac057tc1-7c-v1",
+        "color_type": "e7",
+        "inks": [
+          "black",
+          "white",
+          "red",
+          "yellow",
+          "blue",
+          "green",
+          "orange"
+        ]
+      },
+      "default_busy_idle": 1,
+      "busy_probe_0x71": false,
+      "x_offset": 0,
+      "mirror_v": false,
+      "optional_refresh_caps": [],
+      "binding": {
+        "data_mode": "EPD_CMD_DATA_AC057TC1_4BPP",
+        "init": "ac057tc1_init",
+        "refresh": "ac057tc1_refresh",
+        "cursor_home": "cursor_none"
+      },
+      "group": "common",
+      "validation": "lit",
+      "validation_note": "已点亮，纯黑偏蓝问题未完成验收；暂停调参。",
+      "sources": [
+        "docs/ac057tc1-bringup.md"
+      ]
+    },
+    {
+      "id": 59,
+      "drivers": ["UC8159 系列"],
+      "enum": "EPD_PANEL_VISIONPEAK_WF0750T8_BW",
+      "enum_aliases": [],
+      "canonical_id": 59,
+      "size_hundredths": 750,
+      "size_aliases": [],
+      "model": "视峰 WF0750T8 / WF0583CZ09",
+      "aliases": [
+        "Vision Peak WF0750T8 7.5\" 640x384 BW (reference)",
+        "视峰 WF0750T8 / WF0583CZ09"
+      ],
+      "firmware_name": "Vision Peak WF0750T8 7.5\" 640x384 BW (reference)",
+      "width": 640,
+      "height": 384,
+      "has_red": false,
+      "has_yellow": false,
+      "profile": {
+        "id": "mono-v1",
+        "color_type": "bw",
+        "inks": [
+          "black",
+          "white"
+        ]
+      },
+      "default_busy_idle": 1,
+      "busy_probe_0x71": false,
+      "x_offset": 0,
+      "mirror_v": false,
+      "optional_refresh_caps": [],
+      "binding": {
+        "data_mode": "EPD_CMD_DATA_UC8159_INTERLEAVED",
+        "init": "visionpeak_wf0750t8_init",
+        "refresh": "visionpeak_wf0750t8_refresh",
+        "cursor_home": "cursor_none"
+      },
+      "group": "common",
+      "validation": "lit",
+      "validation_note": "用户反馈黑白选项能显示；实屏质量待验收。",
+      "sources": [
+        "docs/wf0750t8-bringup.md"
+      ]
+    },
+    {
+      "id": 60,
+      "drivers": ["UC8159 系列"],
+      "enum": "EPD_PANEL_VISIONPEAK_WF0750_BWR",
+      "enum_aliases": [],
+      "canonical_id": 60,
+      "size_hundredths": 750,
+      "size_aliases": [],
+      "model": "Vision Peak WF0750 / WF0583CZ09 7.5\" 640x384 BWR (reference)",
+      "display_model": "Vision Peak WF0750 / WF0583CZ09",
+      "aliases": [
+        "Vision Peak WF0750 / WF0583CZ09 7.5\" 640x384 BWR (reference)"
+      ],
+      "firmware_name": "Vision Peak WF0750 / WF0583CZ09 7.5\" 640x384 BWR (reference)",
+      "width": 640,
+      "height": 384,
+      "has_red": true,
+      "has_yellow": false,
+      "profile": {
+        "id": "coverage-three-v1",
+        "color_type": "bwr",
+        "inks": [
+          "black",
+          "white",
+          "red"
+        ]
+      },
+      "default_busy_idle": 1,
+      "busy_probe_0x71": false,
+      "x_offset": 0,
+      "mirror_v": false,
+      "optional_refresh_caps": [],
+      "binding": {
+        "data_mode": "EPD_CMD_DATA_UC8159_INTERLEAVED",
+        "init": "visionpeak_wf0750_bwr_init",
+        "refresh": "visionpeak_wf0750t8_refresh",
+        "cursor_home": "cursor_none"
+      },
+      "group": "common",
+      "validation": "reference",
+      "validation_note": "三色参考适配，最终红色效果待验证。",
+      "sources": [
+        "docs/wf0750t8-bringup.md"
+      ]
+    },
+    {
+      "id": 61,
+      "drivers": ["UC8179"],
+      "enum": "EPD_PANEL_HINK_E0583A51_BW",
+      "enum_aliases": [],
+      "canonical_id": 61,
+      "size_hundredths": 583,
+      "size_aliases": [],
+      "model": "HINK-E0583A51 / UC8179",
+      "grayscale_sample": "HINK-E0583A51",
+      "aliases": [
+        "HINK-E0583A51",
+        "HE0583A51",
+        "HE0583A51 A2",
+        "HE0583A51* A2",
+        "SEEKINK E0583A51"
+      ],
+      "firmware_name": "HINK-E0583A51 5.83\" 648x480 BW (reference)",
+      "width": 648,
+      "height": 480,
+      "has_red": false,
+      "has_yellow": false,
+      "profile": {
+        "id": "mono-v1",
+        "color_type": "bw",
+        "inks": ["black", "white"]
+      },
+      "default_busy_idle": 1,
+      "busy_probe_0x71": false,
+      "x_offset": 0,
+      "mirror_v": false,
+      "optional_refresh_caps": [],
+      "binding": {
+        "data_mode": "EPD_CMD_DATA_10_13",
+        "init": "hink_e0583a51_init",
+        "refresh": "hink_e0583a51_refresh",
+        "cursor_home": "cursor_none"
+      },
+      "group": "reference",
+      "validation": "lit",
+      "validation_note": "HINK-E0583A51 黑白样屏已实测黑白全刷、16 阶照片 V2 和人像低颗粒模式。快刷、局刷和长期稳定性仍待验收。 贴纸 HE0583A51*（二维码旁 A2）可搜索并选用此项，本次所示样屏待实刷确认。",
+      "sources": ["docs/hink-e0583a51-bringup.md"]
+    },
+    {
+      "id": 62,
+      "drivers": ["EL057TD1"],
+      "enum": "EPD_PANEL_EL057TD1_BW",
+      "enum_aliases": [],
+      "canonical_id": 62,
+      "size_hundredths": 570,
+      "size_aliases": [],
+      "model": "EL057TD1C5-ZBY",
+      "aliases": ["EL057TD1C5-ZBY", "EL057TD1 显示源码包 20261017"],
+      "firmware_name": "EL057TD1C5-ZBY 5.7\" 600x448 BW (reference)",
+      "width": 600,
+      "height": 448,
+      "has_red": false,
+      "has_yellow": false,
+      "profile": {
+        "id": "mono-v1",
+        "color_type": "bw",
+        "inks": ["black", "white"]
+      },
+      "default_busy_idle": 1,
+      "busy_probe_0x71": false,
+      "x_offset": 0,
+      "mirror_v": false,
+      "optional_refresh_caps": ["EPD_REFRESH_CAP_PARTIAL_BW"],
+      "binding": {
+        "data_mode": "EPD_CMD_DATA_EL057TD1_4BPP",
+        "init": "el057td1_init",
+        "refresh": "el057td1_refresh",
+        "cursor_home": "cursor_none"
+      },
+      "group": "reference",
+      "validation": "lit",
+      "validation_note": "用户确认整帧及差分显示可用，存在残影；默认自动差分并定期完整清理，触摸未接入。",
+      "sources": ["docs/el057td1-display-bringup.md"]
+    },
+    {
+      "id": 63,
+      "drivers": ["UC8179"],
+      "enum": "EPD_PANEL_FPC_C001_75_BWR",
+      "enum_aliases": [],
+      "canonical_id": 63,
+      "size_hundredths": 750,
+      "size_aliases": [],
+      "model": "FPC-C001 三色 / UC8179 参考",
+      "display_model": "FPC-C001 / UC8179",
+      "aliases": ["FPC-C001 20.08.20 HB（用户三色样屏）", "FPC-C001 7.5 BWR candidate"],
+      "firmware_name": "FPC-C001 7.5\" 800x480 BWR (reference)",
+      "width": 800,
+      "height": 480,
+      "has_red": true,
+      "has_yellow": false,
+      "profile": {
+        "id": "coverage-three-v1",
+        "color_type": "bwr",
+        "inks": ["black", "white", "red"]
+      },
+      "default_busy_idle": 1,
+      "busy_probe_0x71": false,
+      "x_offset": 0,
+      "mirror_v": false,
+      "optional_refresh_caps": [],
+      "binding": {
+        "data_mode": "EPD_CMD_DATA_10_13",
+        "init": "fpc_c001_75_bwr_init",
+        "refresh": "fpc_c001_75_bwr_refresh",
+        "cursor_home": "cursor_none"
+      },
+      "group": "reference",
+      "validation": "lit",
+      "validation_note": "2026-11-04用户明确确认ID63已点亮。800×480三色全刷参考路径可显示；排线型号非唯一，长期稳定性及其它批次仍待验收。",
+      "sources": ["docs/fpc-c001-bwr-bringup.md"]
+    },
+    {
+      "id": 64,
+      "drivers": ["SSD1677"],
+      "enum": "EPD_PANEL_MIAOYUE_GDEY0426T82_BW",
+      "enum_aliases": [],
+      "canonical_id": 64,
+      "size_hundredths": 426,
+      "size_aliases": [],
+      "model": "佳显 GDEY0426T82 / SSD1677",
+      "aliases": ["GDEY0426T82", "Miaoyue SSD1677 800x480 BW"],
+      "firmware_name": "Miaoyue GDEY0426T82 4.26\" 800x480 BW",
+      "width": 800,
+      "height": 480,
+      "has_red": false,
+      "has_yellow": false,
+      "profile": {
+        "id": "mono-v1",
+        "color_type": "bw",
+        "inks": ["black", "white"]
+      },
+      "default_busy_idle": 0,
+      "busy_probe_0x71": false,
+      "x_offset": 0,
+      "mirror_v": false,
+      "optional_refresh_caps": ["EPD_REFRESH_CAP_FAST_BW", "EPD_REFRESH_CAP_PARTIAL_BW"],
+      "binding": {
+        "data_mode": "EPD_CMD_DATA_MIAOYUE_SSD1677",
+        "init": "miaoyue_ssd1677_init",
+        "refresh": "miaoyue_ssd1677_refresh",
+        "cursor_home": "cursor_none"
+      },
+      "group": "reference",
+      "validation": "lit",
+      "validation_note": "2026-11-04用户明确确认ID64与ID8均已点亮。800×480黑白基础显示可用；差分刷新质量和长期稳定性仍需验收，无原生灰阶。",
+      "sources": ["docs/miaoyue-screen-port.md"]
+    },
+    {
+      "id": 65,
+      "drivers": ["UC8253C"],
+      "enum": "EPD_PANEL_HINK_E037A16_BW",
+      "enum_aliases": [],
+      "canonical_id": 65,
+      "size_hundredths": 370,
+      "size_aliases": [],
+      "model": "E037A16 / UC8253C 原生竖屏",
+      "aliases": ["HE037A16A1", "HINK-E037A03-A1（同组样屏排线）"],
+      "firmware_name": "E037A16 3.7\" 240x416 BW (OTP reference)",
+      "width": 240,
+      "height": 416,
+      "has_red": false,
+      "has_yellow": false,
+      "profile": {"id": "mono-v1", "color_type": "bw", "inks": ["black", "white"]},
+      "default_busy_idle": 1,
+      "busy_probe_0x71": false,
+      "x_offset": 0,
+      "mirror_v": false,
+      "optional_refresh_caps": [],
+      "binding": {
+        "data_mode": "EPD_CMD_DATA_UC8253_BW",
+        "init": "hink_e037a16_init",
+        "refresh": "hink_e037a16_refresh",
+        "cursor_home": "cursor_none"
+      },
+      "group": "reference",
+      "validation": "lit",
+      "validation_note": "2026-11-04用户确认HE037A16A1样屏可显示；原生240×416、OTP全刷已点亮。长期稳定性及局刷/快刷未验收，不是ID45别名。",
+      "sources": ["docs/hink-e037a16-bringup.md"]
+    },
+    {
+      "id": 66,
+      "drivers": ["SSD1608", "IL3829"],
+      "enum": "EPD_PANEL_HINK_E0154A05_BW",
+      "enum_aliases": [],
+      "canonical_id": 66,
+      "size_hundredths": 154,
+      "size_aliases": [],
+      "model": "HINK-E0154A05 / WFT0154CZ17 样屏",
+      "aliases": ["HINK-E0154A05", "SSD1608 / IL3829 200x200 BW", "WFT0154CZ17 LW（用户样屏确认兼容ID66）"],
+      "firmware_name": "HINK-E0154A05 1.54\" 200x200 BW (reference)",
+      "width": 200,
+      "height": 200,
+      "has_red": false,
+      "has_yellow": false,
+      "profile": {"id": "mono-v1", "color_type": "bw", "inks": ["black", "white"]},
+      "default_busy_idle": 0,
+      "busy_probe_0x71": false,
+      "x_offset": 0,
+      "mirror_v": false,
+      "optional_refresh_caps": [],
+      "binding": {
+        "data_mode": "EPD_CMD_DATA_24_26",
+        "init": "hink_e0154a05_init",
+        "refresh": "hink_e0154a05_refresh",
+        "cursor_home": "hink_e0154a05_cursor_home"
+      },
+      "group": "reference",
+      "validation": "lit",
+      "validation_note": "2026-11-04用户确认E0154A05及手中WFT0154CZ17 LW样屏用ID66均能完整显示。200×200旧版全刷；不代表所有同排线版本通用，局刷/快刷未验收。",
+      "sources": ["docs/hink-e0154a05-bringup.md"]
+    },
+    {
+      "id": 67,
+      "drivers": ["UC8253"],
+      "enum": "EPD_PANEL_YMS037_BWR_REFERENCE",
+      "enum_aliases": [],
+      "canonical_id": 67,
+      "size_hundredths": 370,
+      "size_aliases": [],
+      "model": "YMS037 三色 / UC8253 参考",
+      "display_model": "YMS037 / UC8253",
+      "aliases": ["YMS240416-037BABMFGN-R（用户样屏已点亮）", "ZJY240416-037BABMFGN-R（参考资料型号）"],
+      "firmware_name": "YMS037 3.7\" 240x416 BWR (ZJY reference)",
+      "width": 240,
+      "height": 416,
+      "has_red": true,
+      "has_yellow": false,
+      "profile": {"id": "coverage-three-v1", "color_type": "bwr", "inks": ["black", "white", "red"]},
+      "default_busy_idle": 1,
+      "busy_probe_0x71": true,
+      "x_offset": 0,
+      "mirror_v": false,
+      "optional_refresh_caps": [],
+      "binding": {
+        "data_mode": "EPD_CMD_DATA_10_13",
+        "init": "yms037_bwr_init",
+        "refresh": "yms037_bwr_refresh",
+        "cursor_home": "cursor_none"
+      },
+      "group": "reference",
+      "validation": "lit",
+      "validation_note": "2026-11-04用户确认YMS样屏已点亮。依据ZJY同后缀资料的240×416三色OTP全刷，逐字节CS；长期稳定性和各批次兼容仍待验收。",
+      "sources": ["docs/yms037-bwr-bringup.md"]
+    },
+    {
+      "id": 68,
+      "drivers": ["SSD1608", "IL3820"],
+      "enum": "EPD_PANEL_E029A01_BW",
+      "enum_aliases": [],
+      "canonical_id": 68,
+      "size_hundredths": 290,
+      "size_aliases": [],
+      "model": "E029A01-FPCA-V2.0 / SSD1608 旧版",
+      "aliases": ["E029A01-FPCA-V2.0", "E029A01-FPC-A1", "GDEH029A1 / SSD1608 / IL3820"],
+      "firmware_name": "E029A01 2.9\" 128x296 BW (SSD1608 reference)",
+      "width": 128,
+      "height": 296,
+      "has_red": false,
+      "has_yellow": false,
+      "profile": {"id": "mono-v1", "color_type": "bw", "inks": ["black", "white"]},
+      "default_busy_idle": 0,
+      "busy_probe_0x71": false,
+      "x_offset": 0,
+      "mirror_v": false,
+      "optional_refresh_caps": [],
+      "binding": {
+        "data_mode": "EPD_CMD_DATA_24_26",
+        "init": "e029a01_init",
+        "refresh": "e029a01_refresh",
+        "cursor_home": "e029a01_cursor_home"
+      },
+      "group": "reference",
+      "validation": "lit",
+      "validation_note": "2026-11-04用户明确反馈已点亮。E029A01旧版128×296黑白全刷可显示；FPCA-V2.0不代表新版SSD1680，局刷/快刷尚未启用。",
+      "sources": ["docs/e029a01-bringup.md"]
+    }
+  ]
+}

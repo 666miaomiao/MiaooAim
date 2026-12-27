@@ -1,0 +1,7 @@
+{
+  "name": "miaooaim-almanac-data",
+  "private": true,
+  "version": "2.4.0",
+  "scripts": { "generate": "node generate.cjs" },
+  "dependencies": { "lunar-javascript": "1.7.7" }
+}

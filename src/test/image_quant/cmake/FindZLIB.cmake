@@ -1,0 +1,7 @@
+if(NOT TARGET zlibstatic)
+    message(FATAL_ERROR "Host tests require the locked ESP-IDF zlib source")
+endif()
+if(NOT TARGET ZLIB::ZLIB)
+    add_library(ZLIB::ZLIB ALIAS zlibstatic)
+endif()
+set(ZLIB_FOUND TRUE)

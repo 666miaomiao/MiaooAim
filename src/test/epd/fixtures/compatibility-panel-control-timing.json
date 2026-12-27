@@ -1,0 +1,70 @@
+{
+  "reason": "SSD1683 2 ms reset minimum (ID39 is the ID38 alias) and ID45 BUSY assertion and release after PON/POF",
+  "changes": [
+    {
+      "panel": 38,
+      "before": {
+        "control_hash": 1353746054,
+        "rtos_ms": 1624,
+        "rom_us": 0
+      },
+      "after": {
+        "control_hash": 3433443557,
+        "rtos_ms": 1623,
+        "rom_us": 1000
+      }
+    },
+    {
+      "panel": 39,
+      "before": {
+        "control_hash": 1353746054,
+        "rtos_ms": 1624,
+        "rom_us": 0
+      },
+      "after": {
+        "control_hash": 3433443557,
+        "rtos_ms": 1623,
+        "rom_us": 1000
+      }
+    },
+    {
+      "panel": 40,
+      "before": {
+        "control_hash": 3231432984,
+        "rtos_ms": 1824,
+        "rom_us": 0
+      },
+      "after": {
+        "control_hash": 1912500315,
+        "rtos_ms": 1823,
+        "rom_us": 1000
+      }
+    },
+    {
+      "panel": 41,
+      "before": {
+        "control_hash": 1882847505,
+        "rtos_ms": 1634,
+        "rom_us": 0
+      },
+      "after": {
+        "control_hash": 2710735470,
+        "rtos_ms": 1633,
+        "rom_us": 1000
+      }
+    },
+    {
+      "panel": 45,
+      "before": {
+        "control_hash": 3147637821,
+        "rtos_ms": 1041,
+        "rom_us": 0
+      },
+      "after": {
+        "control_hash": 1768699125,
+        "rtos_ms": 3081,
+        "rom_us": 0
+      }
+    }
+  ]
+}

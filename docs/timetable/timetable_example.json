@@ -1,0 +1,91 @@
+{
+  "enabled": true,
+  "period_count": 3,
+  "show_days": 5,
+  "semester_start": 0,
+  "periods": [
+    {
+      "start_hour": 8,
+      "start_minute": 0,
+      "end_hour": 9,
+      "end_minute": 35
+    },
+    {
+      "start_hour": 10,
+      "start_minute": 0,
+      "end_hour": 11,
+      "end_minute": 35
+    },
+    {
+      "start_hour": 14,
+      "start_minute": 0,
+      "end_hour": 15,
+      "end_minute": 35
+    }
+  ],
+  "grid": [
+    [
+      {
+        "name": "高等数学",
+        "room": "A101",
+        "weeks": ""
+      },
+      {
+        "name": "大学英语",
+        "room": "B203",
+        "weeks": ""
+      },
+      null
+    ],
+    [
+      null,
+      null,
+      {
+        "name": "数据结构",
+        "room": "C305",
+        "weeks": ""
+      }
+    ],
+    [
+      {
+        "name": "操作系统",
+        "room": "A102",
+        "weeks": ""
+      },
+      {
+        "name": "计算机网络",
+        "room": "B201",
+        "weeks": ""
+      },
+      null
+    ],
+    [
+      null,
+      null,
+      {
+        "name": "数据库原理",
+        "room": "C301",
+        "weeks": ""
+      }
+    ],
+    [
+      null,
+      {
+        "name": "体育",
+        "room": "操场",
+        "weeks": ""
+      },
+      null
+    ],
+    [
+      null,
+      null,
+      null
+    ],
+    [
+      null,
+      null,
+      null
+    ]
+  ]
+}

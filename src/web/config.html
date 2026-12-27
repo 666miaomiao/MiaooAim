@@ -1,0 +1,2857 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>配置面板</title>
+<script src="/ui.js"></script>
+<link rel="stylesheet" href="/ui.css">
+
+<style id="config-layout">
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;font-size:14px;line-height:1.55}
+body.page-config .page{width:min(1180px,calc(100% - 32px));margin:24px auto 28px}
+.shell{display:grid;gap:0;min-width:0}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:20px;min-width:0;margin-bottom:18px;padding:0 0 2px}
+.brand{display:flex;align-items:center;gap:14px;min-width:0}
+.brand-mark{display:flex;align-items:center;justify-content:center;flex:0 0 52px;width:52px;height:52px}
+.brand-mark img{display:block;width:52px;height:52px;object-fit:contain}
+h1,h2,p{margin:0}
+h1{font-size:24px;line-height:1.25;font-weight:800;color:var(--ui-text)}
+.brand-desc{margin-top:5px;color:var(--ui-muted);font-size:14px;line-height:1.5}
+.top-actions{flex-shrink:0}
+.theme-row,.theme-switch{display:flex;align-items:center;gap:8px}
+.theme-caption{font-size:14px;font-weight:600;color:var(--ui-muted)}
+.theme-pill{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:44px;padding:0 12px;border-radius:10px;font-family:inherit;font-size:14px;font-weight:600;line-height:1.3;cursor:pointer}
+.swatch{width:12px;height:12px;flex:0 0 12px;border-radius:50%}
+.quick-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;min-width:0;margin-bottom:18px}
+.quick-card{display:flex;align-items:center;gap:12px;min-width:0;min-height:64px;padding:12px 16px;border:1px solid var(--quick-accent,var(--ui-line));border-radius:12px;color:var(--ui-text);background-color:var(--quick-fill,var(--ui-surface));text-decoration:none;box-shadow:none;transition:border-color .16s ease-out,background-color .16s ease-out}
+.quick-card:focus-visible,.quick-card:active{--quick-accent:var(--ui-accent);--quick-fill:var(--ui-selected-bg);--quick-mark:1}
+@media(hover:hover){.quick-card:hover{--quick-accent:var(--ui-accent);--quick-fill:var(--ui-selected-bg);--quick-mark:1}}
+.quick-card b{display:inline-block;position:relative;font-size:15px;font-weight:700}
+.quick-card b::after{content:"";position:absolute;left:0;bottom:-3px;width:20px;height:2px;border-radius:2px;background:var(--ui-accent);transform:scaleX(var(--quick-mark,0));transform-origin:left;transition:transform .16s ease-out}
+.quick-card .icon{display:flex;align-items:center;justify-content:center;flex:0 0 32px;width:32px;height:32px;border-radius:9px;background-color:var(--quick-accent,var(--ui-selected-bg));color:var(--ui-text);transition:background-color .16s ease-out}
+.quick-card svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.quick-card>span>span{display:none}
+.main-grid{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);gap:18px;align-items:start;min-width:0}
+.main-col,.side-col{display:grid;gap:18px;min-width:0}
+.section,.side-panel{min-width:0;overflow:hidden;border:1px solid var(--ui-line);border-radius:16px;background:var(--ui-surface);box-shadow:var(--ui-shadow-soft);scroll-margin-top:20px}
+.section-head,.side-head{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;padding:20px 20px 14px}
+.section-title{display:flex;align-items:flex-start;gap:0;min-width:0}
+.section-icon{display:none}
+.section h2,.side-panel h2{color:var(--ui-text);font-size:20px;font-weight:750;line-height:1.4}
+.section-head p,.side-head p{margin-top:5px;color:var(--ui-muted);font-size:14px;line-height:1.55}
+.badge{display:inline-flex;align-items:center;flex-shrink:0;min-height:28px;padding:3px 8px;border:1px solid var(--ui-line);border-radius:7px;background:var(--ui-selected-bg);color:var(--ui-muted);font-size:12px;line-height:1.3}
+.section-body,.side-body{padding:0 20px 20px;min-width:0}
+.summary{display:grid;grid-template-columns:1.15fr 1fr 1fr;gap:10px;margin-bottom:18px;padding:12px;border:1px solid var(--ui-line);border-radius:10px;background:var(--ui-field-bg)}
+.summary-chip{display:flex;flex-wrap:wrap;align-items:center;align-content:center;column-gap:7px;row-gap:5px;min-width:0}
+.summary-label{color:var(--ui-muted);font-size:13px;font-weight:500}
+.summary-value{display:block;flex-basis:100%;min-width:0;overflow-wrap:anywhere;color:var(--ui-text);font-size:14px;font-weight:700;line-height:1.4}
+.dot{width:7px;height:7px;flex:0 0 7px;border-radius:50%;background:var(--ui-success)}
+.dot.blue{background:var(--ui-accent2)}.dot.gold{background:var(--ui-warning)}
+.kv{display:grid;grid-template-columns:116px minmax(0,1fr);gap:9px 14px;margin:0 0 18px;font-size:14px;line-height:1.55}
+.k{color:var(--ui-muted)}.v{min-width:0;overflow-wrap:anywhere;font-weight:600;color:var(--ui-text)}
+#status .kv{grid-template-columns:88px minmax(0,1fr) 88px minmax(0,1fr);gap:12px}
+.has-edits :is(.side-head,.section-head) h2::after{content:'未保存';font:600 12px var(--ui-font);margin-left:8px;color:var(--ui-warning);white-space:nowrap}
+#maintenance{border-top:1px solid var(--ui-line);margin-top:8px}
+#maintenance summary{display:flex;align-items:center;gap:10px;min-height:48px;cursor:pointer;color:var(--ui-danger);font-weight:600;list-style:none;font-size:14px}
+#maintenance summary::-webkit-details-marker{display:none}
+#maintenance summary::after{content:'＋';margin-left:auto}
+#maintenance[open] summary::after{content:'−'}
+#maintenance>div{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px 15px;padding:9px 0}
+#maintenance .sub{flex:1 1 185px;margin:0}
+#maintenance .btn{min-height:44px}
+#maintenanceResult{font-size:14px;overflow-wrap:anywhere;line-height:1.55;margin-top:10px}
+#maintenanceResult:empty{display:none}
+@media(max-width:520px){#maintenance>div{display:grid;gap:8px}#maintenance .btn{width:100%}}
+.config-page .health{margin-top:16px;border-top:1px solid var(--ui-line);padding-top:6px}
+.health summary{cursor:pointer;font-size:15px;font-weight:650;padding:12px 0;color:var(--ui-text)}
+.health summary span{margin-left:8px;font-size:12px;color:var(--ui-muted);font-weight:400}
+.health .health-actions{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 8px}
+#deviceHealth .health-actions .btn{min-height:44px;padding:8px 13px}
+.health .health-summary{font-size:14px;font-weight:600;line-height:1.6;overflow-wrap:anywhere}
+.health dl{margin:8px 0;font-size:14px;line-height:1.55}
+.health dl div{display:grid;grid-template-columns:96px minmax(0,1fr);gap:8px;padding:8px 0;border-bottom:1px solid var(--ui-line)}
+.health dt{color:var(--ui-muted)}
+.health dd{margin:0;min-width:0;overflow-wrap:anywhere}
+.health .health-events{font-size:13px;padding:11px 14px;background:var(--ui-selected-bg);border-radius:10px;line-height:1.65;white-space:pre-wrap;overflow-wrap:anywhere}
+.health .health-manual{width:100%;min-height:160px;resize:vertical;font-size:14px}
+.health [hidden]{display:none!important}
+@media(max-width:480px){.health dl div{grid-template-columns:78px minmax(0,1fr)}.health summary span{display:block;margin:4px 0 0}.health .health-actions .btn{flex:auto}}
+.kv a{color:var(--ui-text);text-underline-offset:3px}
+.config-page #st_mdns a{color:var(--ui-text)!important}
+.wifi-next{margin-top:16px;padding:16px;border:1px solid var(--ui-line-strong);border-radius:12px;background:var(--ui-selected-bg);color:var(--ui-text)}
+.wifi-next[hidden],.wifi-next [hidden]{display:none!important}
+.wifi-next h3{margin:0 0 12px;font-size:17px;line-height:1.4}
+.wifi-next ol{margin:0;padding-left:22px}.wifi-next li+li{margin-top:12px}
+.wifi-next strong,.wifi-next a{overflow-wrap:anywhere}.wifi-next .btn{margin-top:8px;max-width:100%;white-space:normal}
+.wifi-next a:not(.btn){color:var(--ui-text);text-underline-offset:3px}
+.wifi-next p{margin-top:10px}.wifi-next .sub{font-size:13px}
+.ok{color:var(--ui-success)}.bad{color:var(--ui-danger)}.warn{color:var(--ui-warning)}
+:is(#pnRefreshMode,#pnRotation){border:0;min-width:0;margin:0 0 20px;padding:0}
+:is(#pnRefreshMode,#pnRotation)[hidden]{display:none}
+:is(#pnRefreshMode,#pnRotation) legend{width:100%;margin-bottom:8px;font-weight:650}
+:is(#pnRefreshMode,#pnRotation) legend span{display:flex;justify-content:space-between;align-items:center;gap:3px 10px;flex-wrap:wrap}
+#pnRefreshNote,#pnRotation small{font-weight:400;font-size:13px;overflow-wrap:anywhere}
+#pnRefreshNote.ok{color:var(--ui-success)}#pnRefreshNote.bad{color:var(--ui-danger)}
+:is(#pnRefreshMode,#pnRotation) label{display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;flex:1;border:1px solid transparent;border-radius:8px;font-size:14px;cursor:pointer}
+:is(#pnRefreshMode,#pnRotation) input{margin:0;width:16px;height:16px}
+:is(#pnRefreshMode,#pnRotation) label:has(:checked){background:var(--ui-surface);border-color:var(--ui-accent);font-weight:650}
+:is(#pnRefreshMode,#pnRotation):disabled label{cursor:default;opacity:.7}
+:is(#pnRefreshMode,#pnRotation) p{margin-top:7px}
+#pnSelectionGrid.single-panel{grid-template-columns:minmax(0,1fr)}
+#pnSelectionGrid.single-panel + :is(#pnRefreshMode,#pnRotation){margin-top:18px}
+#panelMoreSettings #pnBusyGroup{margin-bottom:16px}
+#pnLog:empty{display:none}
+.pn-finder{container-type:inline-size;min-width:0;margin:14px 0 18px;padding:12px 14px;border:1px solid var(--ui-line);border-radius:12px}
+.pn-finder legend{padding-inline:5px;font-weight:650;color:var(--ui-text)}
+.pn-filters{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:10px 0}
+.pn-filters label{display:grid;gap:4px;min-width:0;font-size:14px;color:var(--ui-muted)}
+.pn-filters select,.pn-finder input[type=search]{width:100%;min-width:0}
+#pnSearch{box-sizing:border-box;min-height:42px;padding:8px 12px;border:1px solid var(--ui-line-strong);border-radius:9px;background:var(--ui-field-bg);color:var(--ui-text);font:inherit}
+#pnSearch:focus-visible{outline:2px solid var(--ui-focus);outline-offset:1px}
+@container(max-width:430px){.pn-filters{grid-template-columns:repeat(2,minmax(0,1fr))}.pn-filters label:first-child{grid-column:1/-1}}
+.pn-find-actions{display:flex;align-items:center;flex-wrap:wrap;gap:6px 12px}
+.pn-find-actions label{display:inline-flex;align-items:center;gap:5px;min-height:40px;cursor:pointer}
+.pn-find-actions input[type=checkbox]{width:auto;min-height:0;margin:0;accent-color:var(--ui-accent)}
+#pnSearchCount{margin-left:auto}#pnMatches{max-height:13rem;overflow-y:auto;overscroll-behavior:contain;margin-top:6px}
+#pnMatches button{display:flex;align-items:center;justify-content:space-between;gap:6px 12px;text-align:left;width:100%;min-height:44px;padding:8px;border:1px solid transparent;border-bottom-color:var(--ui-line);background:var(--ui-surface);color:var(--ui-text);font:inherit;cursor:pointer}
+#pnMatches button[aria-pressed=true],#pnMatches button:hover{background:var(--ui-selected-bg)}
+#pnMatches button:focus-visible{outline:2px solid var(--ui-focus);outline-offset:-2px}
+#pnMatches small{flex:none;color:var(--ui-muted);font-size:12px}
+@media(max-width:600px){#pnMatches button{display:grid;gap:2px}.pn-filters{gap:6px}.pn-finder{padding:8px}.pn-filters select{padding-inline:5px}#pnSearchCount{margin-left:0}}
+.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 16px;min-width:0}
+.field-group{display:grid;align-content:start;gap:7px;min-width:0}
+.field-group label,.sub{font-size:14px;line-height:1.55;color:var(--ui-muted)}
+input,select,textarea,button{font-family:inherit}
+input[type=text],input[type=password],input[type=number],select,textarea{display:block;width:100%;min-width:0;min-height:44px;padding:10px 12px;border:1px solid var(--ui-line-strong);border-radius:10px;font-size:14px;line-height:1.4;color:var(--ui-text);background:var(--ui-field-bg)}
+select{padding-right:30px;text-overflow:ellipsis}
+input::placeholder,textarea::placeholder{color:var(--ui-muted);opacity:.72}
+#galleryBackup{border-top:1px solid var(--line);padding-top:16px;margin-top:18px}
+#galleryBackup h3{font-size:17px;line-height:1.5;margin:0 0 5px}
+#galleryBackup .compact-actions{margin-top:10px}
+#gbLog{white-space:pre-line;overflow-wrap:anywhere}
+.usage-notice{margin-top:12px;color:var(--ui-muted);font-size:13px;line-height:1.65}
+.usage-notice summary{cursor:pointer}
+.usage-notice p{margin:8px 0 0}
+.actions,.compact-actions{display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin-top:16px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-width:76px;min-height:44px;margin:0;padding:10px 16px;border:1px solid var(--ui-line);border-radius:10px;color:var(--ui-text);font-size:14px;font-weight:650;line-height:1.35;text-align:center;text-decoration:none;cursor:pointer}
+.btn.sm{font-size:14px;padding-inline:12px}.btn:disabled{opacity:.55;cursor:not-allowed}
+.compact-actions>.btn{flex:1 1 120px}
+.log{margin-top:14px;min-height:44px;padding:11px 12px;border:1px solid var(--ui-line);border-radius:10px;white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.55 var(--ui-font)}
+.ap-list{list-style:none;margin:12px 0 0;padding:0;max-height:230px;overflow:auto;border:1px solid var(--ui-line);border-radius:10px;background:var(--ui-surface)}
+.ap-item{display:flex;align-items:center;gap:10px;min-height:48px;padding:10px 12px;border-bottom:1px solid var(--ui-line);cursor:pointer}
+.ap-item:last-child{border-bottom:0}.ap-item:hover,.ap-item.selected{background:var(--ui-selected-bg)}
+.ap-ssid{flex:1;min-width:0;overflow-wrap:anywhere;font-weight:650;color:var(--ui-text)}
+.ap-meta,.ap-rssi{flex-shrink:0;color:var(--ui-muted);font-size:14px}
+.signal{display:inline-flex;align-items:flex-end;gap:2px;height:16px}
+.signal span{width:3px;border-radius:1px;background:var(--ui-muted)}
+.empty{padding:20px 12px;color:var(--ui-muted);font-size:14px;line-height:1.6;text-align:center}
+.saved-wifi{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.wifi-chip{display:inline-flex;align-items:center;min-height:32px;padding:4px 10px;max-width:100%;overflow-wrap:anywhere;border:1px solid var(--ui-line);border-radius:8px;background:var(--ui-field-bg);color:var(--ui-text);font-size:14px}
+.wifi-chip.empty{font-weight:400;color:var(--ui-muted)}
+.switch-list{display:grid;gap:8px}
+.switch-row{display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:64px;padding:12px;border:1px solid var(--ui-line);border-radius:10px;background:var(--ui-field-bg);cursor:pointer}
+.switch-row b{font-weight:650;color:var(--ui-text)}
+.switch-row>span>span:not(.sl){display:block;margin-top:2px;font-size:14px;color:var(--ui-muted)}
+.toggle{position:relative;display:inline-block;flex:0 0 48px;width:48px;height:44px}
+.toggle input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.toggle .sl{position:absolute;inset:9px 0;pointer-events:none;border:1px solid var(--ui-line-strong);border-radius:26px;background:var(--ui-selected-bg);transition:background-color .15s}
+.toggle .sl::before{content:"";position:absolute;left:3px;top:3px;width:18px;height:18px;border-radius:50%;background:var(--ui-surface);box-shadow:0 1px 3px rgba(0,0,0,.15);transition:transform .15s}
+.toggle input:checked+.sl{background:var(--ui-accent);border-color:var(--ui-accent)}
+.toggle input:checked+.sl::before{transform:translateX(20px)}
+.toggle input:focus-visible+.sl{outline:2px solid var(--ui-focus);outline-offset:3px}
+.label-with-info,.ui-color-title-row,.heading-with-info,.switch-title-with-info{display:flex;align-items:center;gap:6px;min-width:0}
+.heading-with-info{flex-wrap:wrap}
+.config-page .info-dot{width:44px;height:44px;min-width:44px;min-height:44px;flex:0 0 44px;margin:0;font-size:14px}
+.config-page .heading-with-info .info-dot{margin-block:-8px}
+.ui-color-panel{margin-top:16px;padding:14px;border:1px solid var(--ui-line);border-radius:10px;background:var(--ui-field-bg)}
+.ui-color-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:14px}
+.ui-color-head strong{font-size:15px}.ui-color-head span{display:block;margin-top:3px;font-size:14px;color:var(--ui-muted)}
+.ui-color-swatches{display:flex;gap:4px;flex-shrink:0;padding:4px;border:1px solid var(--ui-line);border-radius:6px;background:#fff}
+.ui-color-swatches i{display:block;width:16px;height:16px;border:1px solid rgba(0,0,0,.28);border-radius:3px}
+.sw-white{background:#fff}.sw-black{background:#111}.sw-red{background:#d93131}.sw-yellow{background:#f0c92f}
+.ui-color-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.ui-color-grid label{display:grid;grid-template-columns:72px minmax(0,1fr);align-items:center;gap:8px;min-width:0;font-size:14px;color:var(--ui-muted)}
+.ui-color-grid select{padding-left:8px}
+.config-page .more-settings{margin-top:16px;border-radius:10px}
+.config-page .more-settings>summary{min-height:48px;font-size:14px}
+.config-page .more-settings-body{padding:14px;display:grid;gap:14px;min-width:0}
+.config-page .more-settings:not([open])>.more-settings-body{display:none}
+.epd-credit{width:min(1180px,calc(100% - 32px));margin:0 auto 24px;padding-top:16px;border-top:1px solid var(--ui-line);color:var(--ui-muted);font-size:14px;line-height:1.6;text-align:center}
+.epd-credit strong{color:var(--ui-text)}
+[hidden]{display:none!important}
+@media(max-width:1100px){
+ .topbar{align-items:flex-start}.brand-desc{max-width:360px}.theme-caption{display:none}
+ .main-grid{grid-template-columns:minmax(0,1.05fr) minmax(0,1fr)}
+ #status .kv{grid-template-columns:112px minmax(0,1fr)}
+ .summary{grid-template-columns:1fr;gap:8px;padding:12px}
+ .summary-chip{flex-wrap:nowrap}.summary-label{min-width:52px}.summary-value{flex-basis:auto;margin-left:auto;text-align:right}
+ .form-grid{grid-template-columns:1fr}.ui-color-grid{grid-template-columns:1fr}
+ .quick-card{gap:8px;padding-inline:12px}
+}
+@media(max-width:760px){
+ body.page-config .page{width:calc(100% - 24px);margin:16px auto 22px}
+ .topbar{display:grid;gap:14px;margin-bottom:14px}.brand{gap:12px}.brand-mark,.brand-mark img{width:44px;height:44px}.brand-mark{flex-basis:44px}
+ h1{font-size:24px}.brand-desc{max-width:none;font-size:14px}.top-actions{width:100%}.theme-row{justify-content:flex-start;gap:10px}.theme-caption{display:block}
+ .theme-switch{flex:1;gap:6px;min-width:0}.theme-pill{flex:1;min-width:0;padding-inline:8px;font-size:14px}
+ .quick-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:14px}.quick-card{min-height:58px;padding:10px 12px}.quick-card b{font-size:14px}
+ .main-grid{grid-template-columns:minmax(0,1fr);gap:14px}.main-col,.side-col{gap:14px}
+ .section-head,.side-head{padding:16px 16px 12px;gap:8px}.section-body,.side-body{padding:0 16px 16px}
+ .section h2,.side-panel h2{font-size:20px}.badge{display:none}
+ .kv,#status .kv{grid-template-columns:102px minmax(0,1fr);gap:10px 12px}
+ .summary{margin-bottom:16px}.summary-label{font-size:14px}
+ .form-grid{grid-template-columns:1fr}.field-group label{font-size:14px}
+ input[type=text],input[type=password],input[type=number],select,textarea{font-size:16px}
+ .actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.actions .btn{width:100%;min-width:0;padding-inline:8px}
+ .actions .sub{grid-column:1/-1}.compact-actions{gap:8px}.compact-actions>.btn{flex:1 1 110px}
+ .ui-color-head{flex-wrap:wrap}.ui-color-grid{grid-template-columns:1fr}
+ .epd-credit{width:calc(100% - 24px);font-size:14px}
+}
+@media(max-width:360px){
+ .theme-caption{display:none}.theme-pill{gap:5px;padding-inline:6px}
+ .quick-card{gap:7px;padding-inline:10px}.quick-card .icon{width:26px;height:28px;flex-basis:26px}
+ .section-head,.side-head{padding-inline:14px}.section-body,.side-body{padding-inline:14px}
+ .kv,#status .kv{grid-template-columns:88px minmax(0,1fr);gap:10px}
+}
+@media(prefers-reduced-motion:reduce){.toggle .sl,.toggle .sl::before,.quick-card,.quick-card b::after,.quick-card .icon{transition:none}}
+</style>
+
+
+</head>
+<body class="msp-ui page-shell page-config page-wide config-page">
+<main class="page">
+  <div class="shell">
+    <section class="topbar">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <img src="miaooaim-mark.png" alt="">
+        </span>
+        <div>
+          <h1>设备配置</h1>
+          <p class="brand-desc">连接网络、设置屏幕，管理设备与备份。</p>
+        </div>
+      </div>
+      <div class="top-actions">
+        <div class="theme-row">
+          <span class="theme-caption">主题</span>
+          <div class="theme-switch tsw" id="themeSw" aria-label="主题">
+            <button class="theme-pill" type="button" data-t="loopy" aria-pressed="false" onclick="setTheme('loopy')"><span class="swatch" style="background:linear-gradient(135deg,#FF9BB3,#8CC8F0)"></span>Loopy</button>
+            <button class="theme-pill" type="button" data-t="kitty" aria-pressed="false" onclick="setTheme('kitty')"><span class="swatch" style="background:linear-gradient(135deg,#FF4D6D,#FFB347)"></span>Kitty</button>
+            <button class="theme-pill" type="button" data-t="lotso" aria-pressed="false" onclick="setTheme('lotso')"><span class="swatch" style="background:linear-gradient(135deg,#B74678,#E8A0B8)"></span>草莓熊</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <nav class="nav ui-nav" aria-label="页面导航"></nav>
+
+    <section class="quick-grid" aria-label="常用配置">
+      <a class="quick-card" href="#wifi">
+        <span class="icon"><svg viewBox="0 0 24 24"><path d="M5 12.5a10 10 0 0 1 14 0"/><path d="M8.5 16a5 5 0 0 1 7 0"/><path d="M12 20h.01"/></svg></span>
+        <span><b>连接 WiFi</b><span>扫描热点、切换家庭网络。</span></span>
+      </a>
+      <a class="quick-card" href="#panel">
+        <span class="icon"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="12" rx="2"/><path d="M8 21h8"/><path d="M12 17v4"/></svg></span>
+        <span><b>屏幕型号</b><span>选择屏幕，调整刷新方式。</span></span>
+      </a>
+      <a class="quick-card" href="#power">
+        <span class="icon"><svg viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8z"/></svg></span>
+        <span><b>低功耗</b><span>睡眠、唤醒与 CPU 主频。</span></span>
+      </a>
+      <a class="quick-card" href="#versionInfo">
+        <span class="icon"><svg viewBox="0 0 24 24"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg></span>
+        <span><b>备份与版本</b><span>导入导出配置、查看固件版本。</span></span>
+      </a>
+    </section>
+
+    <section class="main-grid">
+      <div class="main-col">
+        <article class="section" id="status">
+          <div class="section-head">
+            <div class="section-title">
+              <span class="section-icon"><svg viewBox="0 0 24 24"><path d="M4 19V5"/><path d="M4 19h16"/><path d="M8 16v-5"/><path d="M12 16V8"/><path d="M16 16v-3"/></svg></span>
+              <div>
+                <h2>当前状态</h2>
+                <p>启动、网络、文件系统和访问地址都集中在这里。</p>
+              </div>
+            </div>
+            <span class="badge">实时读取</span>
+          </div>
+          <div class="section-body">
+            <div hidden aria-hidden="true" class="status-render-sinks">
+              <span id="ov_conn"></span><span id="ov_panel"></span><span id="ov_spiffs"></span><span id="ov_fw"></span>
+              <span id="ovm_conn"></span><span id="ovm_panel"></span><span id="ovm_spiffs"></span><span id="ovm_mem"></span>
+            </div>
+        <div class="summary" aria-label="设备状态摘要">
+          <span class="summary-chip"><i class="dot"></i><small class="summary-label" id="topStatusNetworkLabel">设备网络</small><b class="summary-value" id="topStatusIp">读取中</b></span>
+          <span class="summary-chip"><i class="dot blue"></i><small class="summary-label">屏幕</small><b class="summary-value" id="topStatusPanel">读取中</b></span>
+          <span class="summary-chip"><i class="dot gold"></i><small class="summary-label">固件</small><b class="summary-value" id="topStatusFw">读取中</b></span>
+        </div>
+
+            <div class="kv">
+              <div class="k">运行模式</div><div class="v" id="st_mode">-</div>
+              <div class="k">STA 状态</div><div class="v" id="st_sta">-</div>
+              <div class="k">已连接 SSID</div><div class="v" id="st_ssid">-</div>
+              <div class="k">已保存 WiFi</div><div class="v" id="st_saved_wifi">-</div>
+              <div class="k">STA IP</div><div class="v" id="st_ip">-</div>
+              <div class="k">本机热点名</div><div class="v" id="st_ap_ssid">-</div>
+              <div class="k">设备 ID</div><div class="v" id="st_id6">-</div>
+              <div class="k">访问地址</div><div class="v" id="st_mdns">-</div>
+              <div class="k" id="st_mdns_backup_label" hidden>备用设备名</div><div class="v" id="st_mdns_backup" hidden></div>
+              <div class="k">热点配网地址</div><div class="v">192.168.4.1</div>
+              <div class="k">电池</div><div class="v" id="st_battery">-</div>
+              <div class="k">用户文件区</div><div class="v" id="st_spiffs">-</div>
+              <div class="k">运行内存</div><div class="v" id="ov_mem">-</div>
+              <div class="k">设备时间</div><div class="v" id="ov_time">-</div>
+            </div>
+            <div class="actions">
+              <button type="button" class="btn ghost sm" id="statusRead" onclick="refreshCurrentStatus()">刷新状态</button>
+              <button type="button" class="btn ghost sm" id="retryFsBtn" onclick="retrySpiffs()">重试文件区</button>
+            </div>
+            <details id="deviceHealth" class="health">
+              <summary>设备诊断<span>查看异常记录，生成脱敏报告</span></summary>
+              <div id="healthSummary" class="health-summary" role="status">展开后读取设备状态</div>
+              <dl id="healthRows"></dl>
+              <div id="healthEvents" class="health-events" hidden></div>
+              <div class="health-actions">
+                <button type="button" id="healthRead" class="btn ghost sm">重新检测</button>
+                <button type="button" id="healthCopy" class="btn primary sm" disabled>复制诊断报告</button>
+                <button type="button" id="healthSave" class="btn ghost sm" disabled>下载 TXT</button>
+              </div>
+              <p id="healthHint" class="sub" aria-live="polite"></p>
+              <textarea class="health-manual" id="healthManual" aria-label="手动复制诊断报告" readonly hidden></textarea>
+              <p class="sub">报告仅在本地生成，不含设备编号、网络名称、IP、密码、密钥或图片内容。</p>
+            </details>
+            <details id="maintenance">
+              <summary>清空与格式化</summary>
+              <div><p class="sub">删除已保存的网络。设备会保留本机热点，需要重新配网。</p>
+                <button type="button" class="btn danger sm" id="forgetWifiBtn" onclick="forgetWifi()">清空已保存 WiFi</button></div>
+              <div><p class="sub">清除图库、画布素材和缓存，无法撤销。请先备份所需内容。</p>
+                <button type="button" class="btn danger sm" id="spiffsFormatBtn" onclick="formatSpiffs()">格式化文件区</button></div>
+            </details>
+            <div id="maintenanceResult" role="status" aria-live="polite"></div>
+          </div>
+        </article>
+
+        <article class="section" id="wifi">
+          <div class="section-head">
+            <div class="section-title">
+              <span class="section-icon"><svg viewBox="0 0 24 24"><path d="M5 12.5a10 10 0 0 1 14 0"/><path d="M8.5 16a5 5 0 0 1 7 0"/><path d="M12 20h.01"/></svg></span>
+              <div>
+                <h2>连接 WiFi</h2>
+                <p>配网后先让手机或电脑连接同一 WiFi，再打开设备 IP；EPD 设备名仍可备用。重新配网时，连接“MiaooAim”开头的设备热点。</p>
+              </div>
+            </div>
+          </div>
+          <div class="section-body">
+            <div class="actions" style="margin-top:0;margin-bottom:12px">
+              <button class="btn ghost sm" id="scanBtn" onclick="scanWifi()">扫描附近 WiFi</button>
+              <span class="sub" id="scanHint"></span>
+            </div>
+            <div class="sub">已保存 WiFi（开机和低功耗联网时会按顺序自动尝试）</div>
+            <div class="saved-wifi" id="savedWifiList"><span class="wifi-chip empty">暂无</span></div>
+            <ul class="ap-list" id="apList"><div class="empty">点击「扫描」搜索附近 WiFi。</div></ul>
+            <div class="form-grid" style="margin-top:16px">
+              <div class="field-group">
+                <label>SSID（可点击上方列表选择）</label>
+                <input type="text" id="inSSID" placeholder="WiFi 名称">
+              </div>
+              <div class="field-group">
+                <label>密码</label>
+                <input type="password" id="inPass" placeholder="WiFi 密码">
+              </div>
+            </div>
+            <div class="actions">
+              <button class="btn primary" id="connBtn" onclick="connectWifi()">连接</button>
+            </div>
+            <div class="log" id="log">就绪。</div>
+            <section class="wifi-next" id="wifiNextSteps" aria-labelledby="wifiNextTitle" hidden>
+              <h3 id="wifiNextTitle">连接成功，接下来这样打开设备</h3>
+              <ol>
+                <li>将手机或电脑切回 WiFi：<strong id="wifiGuideSsid"></strong>。设备热点可以先断开。</li>
+                <li>优先使用设备的路由器 IP：<br><a class="btn primary" id="wifiGuideIp" target="_blank" rel="noopener noreferrer" hidden></a><span id="wifiGuideIpPending" hidden>暂未取得有效 IP，请点“刷新地址”后查看。</span></li>
+                <li>打开后收藏地址，日常从这里管理设备。IP 变化时，可试下方备用设备名或重新查看当前地址。</li>
+              </ol>
+              <p id="wifiGuideBackup" hidden>备用设备名：<a id="wifiGuideMdns" target="_blank" rel="noopener noreferrer"></a><br><span class="sub">需要手机或电脑与设备在同一 WiFi，且网络支持设备名称发现。</span></p>
+              <p class="sub" id="wifiGuideRecovery"></p>
+              <button class="btn ghost sm" type="button" onclick="loadStatus()">刷新地址</button>
+            </section>
+          </div>
+        </article>
+
+        <article class="section" id="panel">
+          <div class="section-head">
+            <div class="section-title">
+              <span class="section-icon"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="12" rx="2"/><path d="M8 21h8"/><path d="M12 17v4"/></svg></span>
+              <div>
+                <h2>屏幕选择</h2>
+                <p>选择当前连接的墨水屏型号，切换后需要重启设备生效。</p>
+              </div>
+            </div>
+            <span id="pnEdition" class="badge">驱动配置</span>
+          </div>
+          <div class="section-body">
+            <div class="kv" id="pnRuntime">
+              <div class="k">当前屏幕</div><div class="v" id="pn_current">-</div>
+              <div class="k">分辨率</div><div class="v" id="pn_res">-</div>
+              <div class="k">BUSY 配置</div><div class="v" id="pn_busy_current">-</div>
+            </div>
+            <fieldset id="pnRotation" hidden disabled>
+              <legend><span>屏幕方向<small class="sub" id="pnRotationNote">保存并重启后生效</small></span></legend>
+              <div class="ui-segmented">
+                <label><input type="radio" name="pnRotation" value="0" checked>正常 0°</label>
+                <label><input type="radio" name="pnRotation" value="180">倒置 180°</label>
+              </div>
+            </fieldset>
+            <fieldset id="pnRefreshMode" aria-describedby="pnRefreshHelp" disabled hidden>
+              <legend><span>刷新方式<small id="pnRefreshNote" role="status" class="sub">切换即保存，无需重启</small></span></legend>
+              <div class="ui-segmented">
+                <label><input type="radio" name="pnRefreshMode" value="full" checked>标准全刷</label>
+                <label><input type="radio" name="pnRefreshMode" value="smart">智能刷新</label>
+              </div>
+              <p class="sub" id="pnRefreshHelp">智能模式仅在时钟数字小幅变化时局刷。图片、画布、切页和大幅变化仍用全刷。</p>
+            </fieldset>
+            <fieldset id="pnFinder" class="pn-finder" hidden disabled>
+              <legend>查找屏幕</legend>
+              <input id="pnSearch" type="search" aria-label="搜索屏幕" placeholder="搜型号、排线号、分辨率或 ID" autocomplete="off">
+              <div class="pn-filters">
+                <label>驱动<select id="pnDriverFilter"><option value="">全部驱动</option></select></label>
+                <label>尺寸<select id="pnSizeFilter"><option value="">全部尺寸</option></select></label>
+                <label>墨色<select id="pnInkFilter"><option value="">全部墨色</option></select></label>
+              </div>
+              <div class="pn-find-actions">
+                <label><input type="checkbox" id="pnMore"> 更多屏幕</label>
+                <button type="button" id="pnClearFilters" class="btn ghost sm" disabled>清除筛选</button>
+                <span id="pnSearchCount" class="hint" role="status"></span>
+              </div>
+              <div id="pnMatches" aria-label="匹配的型号" role="group" hidden></div>
+            </fieldset>
+            <div class="form-grid" id="pnSelectionGrid" hidden>
+              <div class="field-group">
+                <label class="label-with-info"><span>屏幕型号</span><button type="button" class="info-dot" aria-label="查看屏幕型号说明" aria-controls="featureHelpPopover" aria-expanded="false" data-help="请按排线型号和墨色选择。保存后设备重启，新型号才会生效。"></button></label>
+                <select id="pnPanel" aria-label="屏幕型号">
+                  <!-- BEGIN GENERATED PANEL OPTIONS -->
+                  <optgroup label="1.3 - 3.7 寸">
+                    <option value="25" data-busy-idle="0" data-panel-info="{&quot;id&quot;:25,&quot;aliases&quot;:[&quot;ATC/Solum 1.3\&quot; peghook BWR SSD&quot;,&quot;SSD / ATC Peghook&quot;],&quot;note&quot;:&quot;仅按现有资料登记，未增加实屏验证结论。&quot;,&quot;sources&quot;:[&quot;README.md&quot;]}" data-drivers="SSD 系列" data-sizes="130" data-ink="bwr">1.3 寸 | 黑白红 | SSD / ATC Peghook | 144×200</option>
+                    <option value="66" data-busy-idle="0" data-panel-info="{&quot;id&quot;:66,&quot;aliases&quot;:[&quot;HINK-E0154A05&quot;,&quot;SSD1608 / IL3829 200x200 BW&quot;,&quot;WFT0154CZ17 LW（用户样屏确认兼容ID66）&quot;],&quot;note&quot;:&quot;2026-11-04用户确认E0154A05及手中WFT0154CZ17 LW样屏用ID66均能完整显示。200×200旧版全刷；不代表所有同排线版本通用，局刷/快刷未验收。&quot;,&quot;sources&quot;:[&quot;docs/hink-e0154a05-bringup.md&quot;]}" data-drivers="SSD1608,IL3829" data-sizes="154" data-ink="bw">1.54 寸 | 黑白 | HINK-E0154A05 / WFT0154CZ17 样屏 | 200×200</option>
+                    <option value="14" data-busy-idle="0" data-panel-info="{&quot;id&quot;:14,&quot;aliases&quot;:[&quot;ATC/Solum 1.6\&quot; BWR SSD1619&quot;,&quot;SSD1619 / ATC-Solum&quot;],&quot;note&quot;:&quot;仅按现有资料登记，未增加实屏验证结论。&quot;,&quot;sources&quot;:[&quot;README.md&quot;]}" data-drivers="SSD1619" data-sizes="160" data-ink="bwr">1.6 寸 | 黑白红 | SSD1619 / ATC-Solum | 200×200</option>
+                    <option value="47" data-busy-idle="0" data-panel-info="{&quot;id&quot;:47,&quot;aliases&quot;:[&quot;SSD16xx 2.13\&quot; BW 128x250&quot;,&quot;SSD16xx&quot;],&quot;note&quot;:&quot;仅按现有资料登记，未增加实屏验证结论。&quot;,&quot;sources&quot;:[&quot;README.md&quot;]}" data-drivers="SSD16xx" data-sizes="213" data-ink="bw">2.13 寸 | 黑白 | SSD16xx | 128×250</option>
+                    <option value="15" data-busy-idle="0" data-panel-info="{&quot;id&quot;:15,&quot;aliases&quot;:[&quot;ATC/Solum 2.2\&quot; BWR SSD1619&quot;],&quot;note&quot;:&quot;仅按现有资料登记，未增加实屏验证结论。&quot;,&quot;sources&quot;:[&quot;README.md&quot;]}" data-drivers="SSD1619" data-sizes="220" data-ink="bwr">2.2 寸 | 黑白红 | ATC/Solum 2.2&quot; BWR SSD1619 | 160×296</option>
+                    <option value="16" data-busy-idle="0" data-panel-info="{&quot;id&quot;:16,&quot;aliases&quot;:[&quot;ATC/Solum 2.6\&quot; BWR SSD1619&quot;,&quot;SSD1619 / ATC-Solum&quot;],&quot;note&quot;:&quot;仅按现有资料登记，未增加实屏验证结论。&quot;,&quot;sources&quot;:[&quot;README.md&quot;]}" data-drivers="SSD1619" data-sizes="260" data-ink="bwr">2.6 寸 | 黑白红 | SSD1619 / ATC-Solum | 184×360</option>
+                    <option value="50" data-busy-idle="1" data-panel-info="{&quot;id&quot;:50,&quot;aliases&quot;:[&quot;OPM026AH 2.66\&quot; BW SSD1680&quot;,&quot;SSD1680 / OPM026AH&quot;],&quot;note&quot;:&quot;仅按现有资料登记，未增加实屏验证结论。&quot;,&quot;sources&quot;:[&quot;README.md&quot;]}" data-drivers="SSD1680" data-sizes="266" data-ink="bw">2.66 寸 | 黑白 | SSD1680 / OPM026AH | 152×296</option>
+                    <option value="17" data-busy-idle="0" data-panel-info="{&quot;id&quot;:17,&quot;aliases&quot;:[&quot;HINK-E029A14-A1 2.9\&quot; BWR SSD1619&quot;,&quot;SSD1619 / HINK-E029A14-A1&quot;],&quot;note&quot;:&quot;仅按现有资料登记，未增加实屏验证结论。&quot;,&quot;sources&quot;:[&quot;README.md&quot;]}" data-drivers="SSD1619" data-sizes="290" data-ink="bwr">2.9 寸 | 黑白红 | SSD1619 / HINK-E029A14-A1 | 128×296</option>
+                    <option value="18" data-busy-idle="1" data-panel-info="{&quot;id&quot;:18,&quot;aliases&quot;:[&quot;ATC/Solum 2.9\&quot; BWR UC8151&quot;,&quot;UC8151 / ATC-Solum&quot;],&quot;note&quot;:&quot;仅按现有资料登记，未增加实屏验证结论。&quot;,&quot;sources&quot;:[&quot;README.md&quot;]}" data-drivers="UC8151" data-sizes="290" data-ink="bwr">2.9 寸 | 黑白红 | UC8151 / ATC-Solum | 168×384</option>
+                    <option value="68" data-busy-idle="0" data-panel-info="{&quot;id&quot;:68,&quot;aliases&quot;:[&quot;E029A01-FPCA-V2.0&quot;,&quot;E029A01-FPC-A1&quot;,&quot;GDEH029A1 / SSD1608 / IL3820&quot;],&quot;note&quot;:&quot;2026-11-04用户明确反馈已点亮。E029A01旧版128×296黑白全刷可显示；FPCA-V2.0不代表新版SSD1680，局刷/快刷尚未启用。&quot;,&quot;sources&quot;:[&quot;docs/e029a01-bringup.md&quot;]}" data-drivers="SSD1608,IL3820" data-sizes="290" data-ink="bw">2.9 寸 | 黑白 | E029A01-FPCA-V2.0 / SSD1608 旧版 | 128×296</option>
+                    <option value="43" data-busy-idle="1" data-panel-info="{&quot;id&quot;:43,&quot;aliases&quot;:[&quot;E6 3.7\&quot; six-color 792x528&quot;,&quot;E6&quot;],&quot;note&quot;:&quot;README既有实测记录明确维护者确认3.7寸六色屏已点亮；完整颜色校准及长期稳定性仍需验收。&quot;,&quot;sources&quot;:[&quot;README.md&quot;]}" data-drivers="E6" data-sizes="370" data-ink="e6">3.7 寸 | 六色 | E6 | 792×528</option>
+                    <option value="45" data-busy-idle="1" data-panel-info="{&quot;id&quot;:45,&quot;aliases&quot;:[&quot;GDEY037T03 3.7\&quot; BW UC8253&quot;,&quot;UC8253 / GDEY037T03&quot;],&quot;note&quot;:&quot;仅按现有资料登记，未增加实屏验证结论。&quot;,&quot;sources&quot;:[&quot;README.md&quot;]}" data-drivers="UC8253" data-sizes="370" data-ink="bw">3.7 寸 | 黑白 | UC8253 / GDEY037T03 | 416×240</option>
+                    <option value="49" data-busy-idle="1" data-panel-info="{&quot;id&quot;:49,&quot;aliases&quot;:[&quot;GDEH037E01 3.7\&quot; E6 IST7601 480x720&quot;,&quot;E6 / GDEH037E01&quot;],&quot;note&quot;:&quot;已有基础图片与色阶实屏验证记录；IST7601 4bpp路径可显示，完整色差和长期稳定性仍待验收。&quot;,&quot;sources&quot;:[&quot;README.md&quot;]}" data-drivers="IST7601" data-sizes="370" data-ink="e6">3.7 寸 | 六色 | E6 / GDEH037E01 | 480×720</option>
+                    <option value="65" data-busy-idle="1" data-panel-info="{&quot;id&quot;:65,&quot;aliases&quot;:[&quot;HE037A16A1&quot;,&quot;HINK-E037A03-A1（同组样屏排线）&quot;],&quot;note&quot;:&quot;2026-11-04用户确认HE037A16A1样屏可显示；原生240×416、OTP全刷已点亮。长期稳定性及局刷/快刷未验收，不是ID45别名。&quot;,&quot;sources&quot;:[&quot;docs/hink-e037a16-bringup.md&quot;]}" data-drivers="UC8253C" data-sizes="370" data-ink="bw">3.7 寸 | 黑白 | E037A16 / UC8253C 原生竖屏 | 240×416</option>
+                    <option value="67" data-busy-idle="1" data-panel-info="{&quot;id&quot;:67,&quot;aliases&quot;:[&quot;YMS240416-037BABMFGN-R（用户样屏已点亮）&quot;,&quot;ZJY240416-037BABMFGN-R（参考资料型号）&quot;],&quot;note&quot;:&quot;2026-11-04用户确认YMS样屏已点亮。依据ZJY同后缀资料的240×416三色OTP全刷，逐字节CS；长期稳定性和各批次兼容仍待验收。&quot;,&quot;sources&quot;:[&quot;docs/yms037-bwr-bringup.md&quot;]}" data-drivers="UC8253" data-sizes="370" data-ink="bwr">3.7 寸 | 黑白红 | YMS037 / UC8253 | 240×416</option>
+                  </optgroup>
+                  <optgroup label="3.98 寸">
+                    <option value="51" data-busy-idle="1" data-panel-info="{&quot;id&quot;:51,&quot;aliases&quot;:[&quot;Huawei 3.98\&quot; A1 BWRY JD79665 candidate&quot;,&quot;华为 A1 / JD79665 系&quot;],&quot;note&quot;:&quot;仅按现有资料登记，未增加实屏验证结论。&quot;,&quot;sources&quot;:[&quot;docs/huawei-a1-202511-color-calibration.md&quot;]}" data-drivers="JD79665" data-sizes="398" data-ink="bwry">3.98 寸 | 黑白红黄 | 华为 A1 / JD79665 系 | 768×552</option>
+                    <option value="52" data-busy-idle="1" data-panel-info="{&quot;id&quot;:52,&quot;aliases&quot;:[&quot;Huawei 3.98\&quot; A1-202511 BWRY RAM-height candidate&quot;,&quot;华为 A1-202511&quot;],&quot;note&quot;:&quot;基础显示已实测；仅全刷。&quot;,&quot;sources&quot;:[&quot;docs/huawei-a1-202511-color-calibration.md&quot;]}" data-drivers="JD796xx" data-sizes="398" data-ink="bwry">3.98 寸 | 黑白红黄 | 华为 A1-202511 | 768×552</option>
+                    <option value="53" data-busy-idle="1" data-panel-info="{&quot;id&quot;:53,&quot;aliases&quot;:[&quot;Huawei 3.98\&quot; A0 BWRY bank-map candidate&quot;,&quot;华为 A0 行序修复候选&quot;],&quot;note&quot;:&quot;仅按现有资料登记，未增加实屏验证结论。&quot;,&quot;sources&quot;:[&quot;docs/huawei-a0-bringup.md&quot;]}" data-drivers="JD796xx" data-sizes="398" data-ink="bwry">3.98 寸 | 黑白红黄 | 华为 A0 | 768×552</option>
+                  </optgroup>
+                  <optgroup label="4.2 - 4.3 寸">
+                    <option value="0" data-busy-idle="0" data-panel-info="{&quot;id&quot;:0,&quot;aliases&quot;:[&quot;SSD1619 4.2\&quot; BWR&quot;,&quot;HINK-E042A48-A1&quot;],&quot;note&quot;:&quot;4.2 寸黑白红三色，日常使用全刷。用户实测排线 HINK-E042A48-A1（DEN，2020-12-07）的样屏可显示三色色阶，已试刷 V1 和 V2 的黑灰、红色色卡。其他批次及长期稳定性仍需分别验收。&quot;,&quot;sources&quot;:[&quot;README.md&quot;]}" data-drivers="SSD1619" data-sizes="420" data-ink="bwr" data-retail selected>4.2 寸 | 黑白红 | SSD1619 / HINK-E042A48-A1（灰阶可用） | 400×300</option>
+                    <option value="26" data-busy-idle="1" data-panel-info="{&quot;id&quot;:26,&quot;aliases&quot;:[&quot;UC8176 4.2\&quot; BW&quot;,&quot;UC8176 / 威峰 WFH0420CZ35&quot;],&quot;note&quot;:&quot;威峰黑白样屏（排线 WFH0420CZ35，尾标 LW）已实测四阶色卡、16 阶输入色卡和灰阶人像。&quot;,&quot;sources&quot;:[&quot;README.md&quot;,&quot;docs/id26-gray4-trial.md&quot;]}" data-drivers="UC8176" data-sizes="420" data-ink="bw" data-retail>4.2 寸 | 黑白 | UC8176 / 威峰 WFH0420CZ35（灰阶可用） | 400×300</option>
+                    <option value="27" data-busy-idle="1" data-panel-info="{&quot;id&quot;:27,&quot;aliases&quot;:[&quot;UC 4.2\&quot; BWR reference&quot;,&quot;UC 系列&quot;],&quot;note&quot;:&quot;仅按现有资料登记，未增加实屏验证结论。&quot;,&quot;sources&quot;:[&quot;README.md&quot;]}" data-drivers="UC 系列" data-sizes="420" data-ink="bwr">4.2 寸 | 黑白红 | UC 系列 | 400×300</option>
+                    <option value="35" data-busy-idle="0" data-panel-info="{&quot;id&quot;:35,&quot;aliases&quot;:[&quot;SSD1619A 4.2\&quot; BW reference&quot;,&quot;SSD1619A&quot;],&quot;note&quot;:&quot;仅按现有资料登记，未增加实屏验证结论。&quot;,&quot;sources&quot;:[&quot;README.md&quot;]}" data-drivers="SSD1619A" data-sizes="420" data-ink="bw" data-retail>4.2 寸 | 黑白 | SSD1619A | 400×300</option>
+                    <option value="36" data-busy-idle="0" data-panel-info="{&quot;id&quot;:36,&quot;aliases&quot;:[&quot;SSD1619 4.2\&quot; BWR&quot;,&quot;SSD1619&quot;],&quot;note&quot;:&quot;仅按现有资料登记，未增加实屏验证结论。&quot;,&quot;sources&quot;:[&quot;README.md&quot;]}" data-drivers="SSD1619" data-sizes="420" data-ink="bwr">4.2 寸 | 黑白红 | SSD1619 | 400×300</option>
+                    <option value="37" data-busy-idle="1" data-panel-info="{&quot;id&quot;:37,&quot;aliases&quot;:[&quot;JD79668 4.2\&quot; BWRY&quot;,&quot;JD79668（红黄独立 2bpp）&quot;],&quot;note&quot;:&quot;已有实屏出图记录。通过 L04 兼容检查后，图片工作区可选「四色原生 16 阶」，支持纯原生灰阶、柔和抖色和人像细节。未通过时使用普通四色。图片全刷，智能刷新仅用于符合条件的时钟更新。&quot;,&quot;sources&quot;:[&quot;docs/jd79668-gray4-plan.md&quot;,&quot;docs/jd37-refresh-lab.md&quot;]}" data-drivers="JD79668" data-sizes="420" data-ink="bwry" data-retail>4.2 寸 | 黑白红黄 | JD79668（红黄独立 2bpp） | 400×300</option>
+                    <option value="38" data-busy-idle="0" data-panel-info="{&quot;id&quot;:38,&quot;aliases&quot;:[&quot;SSD1683 4.2\&quot; BWR&quot;,&quot;SSD1683&quot;],&quot;note&quot;:&quot;仅按现有资料登记，未增加实屏验证结论。&quot;,&quot;sources&quot;:[&quot;README.md&quot;]}" data-drivers="SSD1683" data-sizes="420" data-ink="bwr" data-retail>4.2 寸 | 黑白红 | SSD1683 | 400×300</option>
+                    <option value="40" data-busy-idle="0" data-panel-info="{&quot;id&quot;:40,&quot;aliases&quot;:[&quot;SSD1683 4.2\&quot; BW&quot;,&quot;SSD1683&quot;],&quot;note&quot;:&quot;仅按现有资料登记，未增加实屏验证结论。&quot;,&quot;sources&quot;:[&quot;README.md&quot;]}" data-drivers="SSD1683" data-sizes="420" data-ink="bw" data-retail>4.2 寸 | 黑白 | SSD1683 | 400×300</option>
+                    <option value="41" data-busy-idle="0" data-panel-info="{&quot;id&quot;:41,&quot;aliases&quot;:[&quot;FPC-194 4.2\&quot; BWR SSD1683&quot;,&quot;SSD1683 / FPC-194&quot;],&quot;note&quot;:&quot;仅按现有资料登记，未增加实屏验证结论。&quot;,&quot;sources&quot;:[&quot;README.md&quot;]}" data-drivers="SSD1683" data-sizes="420" data-ink="bwr">4.2 寸 | 黑白红 | SSD1683 / FPC-194 | 400×300</option>
+                    <option value="8" data-busy-idle="0" data-panel-info="{&quot;id&quot;:8,&quot;aliases&quot;:[&quot;P426010 4.26\&quot; BW&quot;],&quot;note&quot;:&quot;2026-11-04用户明确确认ID8与ID64均已点亮。800×480黑白基础显示可用；局刷质量、残影及长期稳定性仍需分别验收。&quot;,&quot;sources&quot;:[&quot;README.md&quot;,&quot;docs/p426010-partial-refresh.md&quot;]}" data-drivers="SSD1677" data-sizes="426" data-ink="bw">4.26 寸 | 黑白 | P426010 4.26&quot; BW | 800×480</option>
+                    <option value="64" data-busy-idle="0" data-panel-info="{&quot;id&quot;:64,&quot;aliases&quot;:[&quot;GDEY0426T82&quot;,&quot;Miaoyue SSD1677 800x480 BW&quot;],&quot;note&quot;:&quot;2026-11-04用户明确确认ID64与ID8均已点亮。800×480黑白基础显示可用；差分刷新质量和长期稳定性仍需验收，无原生灰阶。&quot;,&quot;sources&quot;:[&quot;docs/miaoyue-screen-port.md&quot;]}" data-drivers="SSD1677" data-sizes="426" data-ink="bw">4.26 寸 | 黑白 | 佳显 GDEY0426T82 / SSD1677 | 800×480</option>
+                    <option value="19" data-busy-idle="1" data-panel-info="{&quot;id&quot;:19,&quot;aliases&quot;:[&quot;ATC/Solum 4.3\&quot; BWR UC&quot;,&quot;UC 系列 / ATC-Solum&quot;],&quot;note&quot;:&quot;仅按现有资料登记，未增加实屏验证结论。&quot;,&quot;sources&quot;:[&quot;README.md&quot;]}" data-drivers="UC 系列" data-sizes="430" data-ink="bwr">4.3 寸 | 黑白红 | UC 系列 / ATC-Solum | 152×522</option>
+                  </optgroup>
+                  <optgroup label="5.65 - 7.5 寸">
+                    <option value="58" data-busy-idle="1" data-panel-info="{&quot;id&quot;:58,&quot;aliases&quot;:[&quot;AC057TC1 / AB1024-EGA 5.65\&quot; 600x448 seven-color&quot;,&quot;AC057TC1 / AB1024-EGA&quot;],&quot;note&quot;:&quot;已点亮，纯黑偏蓝问题未完成验收；暂停调参。&quot;,&quot;sources&quot;:[&quot;docs/ac057tc1-bringup.md&quot;]}" data-drivers="AC057TC1" data-sizes="565,570" data-ink="e7">5.65 寸 | 七色 | AC057TC1 / AB1024-EGA | 600×448</option>
+                    <option value="56" data-busy-idle="1" data-panel-info="{&quot;id&quot;:56,&quot;aliases&quot;:[&quot;EL057TR1 5.7\&quot; 600x448 BWR&quot;,&quot;EL057TR1&quot;],&quot;note&quot;:&quot;已点亮，画质待验证。&quot;,&quot;sources&quot;:[&quot;docs/el057tr1-display-bringup.md&quot;]}" data-drivers="EL057TR1" data-sizes="570" data-ink="bwr">5.7 寸 | 黑白红 | EL057TR1 | 600×448</option>
+                    <option value="57" data-busy-idle="1" data-panel-info="{&quot;id&quot;:57,&quot;aliases&quot;:[&quot;ED057TC1 5.7\&quot; 600x448 BWY (experimental)&quot;,&quot;ED057TC1&quot;],&quot;note&quot;:&quot;参考方案已有真实出图反馈，登记为已点亮；黑黄显色偏淡、画质异常未解决，控制器/波形及批次兼容仍待验证。&quot;,&quot;sources&quot;:[&quot;docs/ed057tc1-display-bringup.md&quot;]}" data-drivers="ED057TC1" data-sizes="570" data-ink="bwy">5.7 寸 | 黑白黄 | ED057TC1 | 600×448</option>
+                    <option value="62" data-busy-idle="1" data-panel-info="{&quot;id&quot;:62,&quot;aliases&quot;:[&quot;EL057TD1C5-ZBY&quot;,&quot;EL057TD1 显示源码包 20261017&quot;],&quot;note&quot;:&quot;用户确认整帧及差分显示可用，存在残影；默认自动差分并定期完整清理，触摸未接入。&quot;,&quot;sources&quot;:[&quot;docs/el057td1-display-bringup.md&quot;]}" data-drivers="EL057TD1" data-sizes="570" data-ink="bw">5.7 寸 | 黑白 | EL057TD1C5-ZBY | 600×448</option>
+                    <option value="1" data-busy-idle="1" data-panel-info="{&quot;id&quot;:1,&quot;aliases&quot;:[&quot;UC8179 5.83\&quot; BWR&quot;],&quot;note&quot;:&quot;已有维护者5.83寸黑白红样机显示记录，与ID10兼容入口分别保留；完整画质与长期稳定性仍需验收。&quot;,&quot;sources&quot;:[&quot;README.md&quot;]}" data-drivers="UC8179" data-sizes="583" data-ink="bwr">5.83 寸 | 黑白红 | UC8179 | 648×480</option>
+                    <option value="10" data-busy-idle="1" data-panel-info="{&quot;id&quot;:10,&quot;aliases&quot;:[&quot;Waveshare 5.83\&quot; BWR B V2&quot;],&quot;note&quot;:&quot;已有维护者微雪5.83寸BWR B V2样机显示记录；按实际屏体选择此入口，完整画质与长期稳定性仍需验收。&quot;,&quot;sources&quot;:[&quot;README.md&quot;]}" data-drivers="Waveshare 5.83 B V2" data-sizes="583" data-ink="bwr">5.83 寸 | 黑白红 | Waveshare 5.83&quot; BWR B V2 | 648×480</option>
+                    <option value="30" data-busy-idle="1" data-panel-info="{&quot;id&quot;:30,&quot;aliases&quot;:[&quot;Vision Peak EI0583T5PCZ 5.83\&quot; BW&quot;],&quot;note&quot;:&quot;仅按现有资料登记，未增加实屏验证结论。&quot;,&quot;sources&quot;:[&quot;README.md&quot;]}" data-drivers="UC8159" data-sizes="583" data-ink="bw">5.83 寸 | 黑白 | Vision Peak EI0583T5PCZ 5.83&quot; BW | 600×448</option>
+                    <option value="61" data-busy-idle="1" data-panel-info="{&quot;id&quot;:61,&quot;aliases&quot;:[&quot;HINK-E0583A51&quot;,&quot;HE0583A51&quot;,&quot;HE0583A51 A2&quot;,&quot;HE0583A51* A2&quot;,&quot;SEEKINK E0583A51&quot;],&quot;note&quot;:&quot;HINK-E0583A51 黑白样屏已实测黑白全刷、16 阶照片 V2 和人像低颗粒模式。快刷、局刷和长期稳定性仍待验收。 贴纸 HE0583A51*（二维码旁 A2）可搜索并选用此项，本次所示样屏待实刷确认。&quot;,&quot;sources&quot;:[&quot;docs/hink-e0583a51-bringup.md&quot;]}" data-drivers="UC8179" data-sizes="583" data-ink="bw">5.83 寸 | 黑白 | HINK-E0583A51 / UC8179（灰阶可用） | 648×480</option>
+                    <option value="20" data-busy-idle="0" data-panel-info="{&quot;id&quot;:20,&quot;aliases&quot;:[&quot;ATC/Solum 5.85\&quot; BWR dual SSD&quot;,&quot;双 SSD / ATC-Solum&quot;],&quot;note&quot;:&quot;仅按现有资料登记，未增加实屏验证结论。&quot;,&quot;sources&quot;:[&quot;README.md&quot;]}" data-drivers="双 SSD" data-sizes="585" data-ink="bwr">5.85 寸 | 黑白红 | 双 SSD / ATC-Solum | 792×272</option>
+                    <option value="21" data-busy-idle="0" data-panel-info="{&quot;id&quot;:21,&quot;aliases&quot;:[&quot;ATC/Solum 5.85\&quot; BW dual SSD&quot;,&quot;双 SSD / ATC-Solum&quot;],&quot;note&quot;:&quot;仅按现有资料登记，未增加实屏验证结论。&quot;,&quot;sources&quot;:[&quot;README.md&quot;]}" data-drivers="双 SSD" data-sizes="585" data-ink="bw">5.85 寸 | 黑白 | 双 SSD / ATC-Solum | 792×272</option>
+                    <option value="22" data-busy-idle="1" data-panel-info="{&quot;id&quot;:22,&quot;aliases&quot;:[&quot;ATC/Solum 6.0\&quot; BWR UC8159&quot;,&quot;UC8159 / ATC-Solum&quot;],&quot;note&quot;:&quot;仅按现有资料登记，未增加实屏验证结论。&quot;,&quot;sources&quot;:[&quot;README.md&quot;]}" data-drivers="UC8159" data-sizes="600" data-ink="bwr">6 寸 | 黑白红 | UC8159 / ATC-Solum | 600×448</option>
+                    <option value="54" data-busy-idle="1" data-panel-info="{&quot;id&quot;:54,&quot;aliases&quot;:[&quot;EL073TF1 7.3\&quot; Spectra 6 800x480 (test)&quot;,&quot;EL073TF1 / ED2208-GCA&quot;],&quot;note&quot;:&quot;仅按现有资料登记，未增加实屏验证结论。&quot;,&quot;sources&quot;:[&quot;docs/el073tf1-bringup.md&quot;]}" data-drivers="EL073TF1" data-sizes="730" data-ink="e6">7.3 寸 | 六色 | EL073TF1 / ED2208-GCA | 800×480</option>
+                    <option value="55" data-busy-idle="1" data-panel-info="{&quot;id&quot;:55,&quot;aliases&quot;:[&quot;AC073TC1 / P730010 7.3\&quot; 800x480 seven-color&quot;,&quot;AC073TC1 / P730010&quot;],&quot;note&quot;:&quot;已点亮，颜色画质未完成验收；暂停调参。&quot;,&quot;sources&quot;:[&quot;docs/p730010-bringup.md&quot;]}" data-drivers="AC073TC1" data-sizes="730" data-ink="e7">7.3 寸 | 七色 | AC073TC1 / P730010 | 800×480</option>
+                    <option value="23" data-busy-idle="1" data-panel-info="{&quot;id&quot;:23,&quot;aliases&quot;:[&quot;ATC/Solum 7.4\&quot; BWR UC8179&quot;,&quot;UC8179 / ATC-Solum&quot;],&quot;note&quot;:&quot;仅按现有资料登记，未增加实屏验证结论。&quot;,&quot;sources&quot;:[&quot;README.md&quot;]}" data-drivers="UC8179" data-sizes="740" data-ink="bwr">7.4 寸 | 黑白红 | UC8179 / ATC-Solum | 800×480</option>
+                    <option value="28" data-busy-idle="1" data-panel-info="{&quot;id&quot;:28,&quot;aliases&quot;:[&quot;UC8179 7.5\&quot; BW&quot;,&quot;UC8179&quot;],&quot;note&quot;:&quot;仅按现有资料登记，未增加实屏验证结论。&quot;,&quot;sources&quot;:[&quot;README.md&quot;]}" data-drivers="UC8179" data-sizes="750" data-ink="bw">7.5 寸 | 黑白 | UC8179 | 800×480</option>
+                    <option value="29" data-busy-idle="1" data-panel-info="{&quot;id&quot;:29,&quot;aliases&quot;:[&quot;GDEY075Z08 7.5\&quot; HD BWR UC8179&quot;,&quot;UC8179 / GDEY075Z08&quot;],&quot;note&quot;:&quot;仅按现有资料登记，未增加实屏验证结论。&quot;,&quot;sources&quot;:[&quot;README.md&quot;]}" data-drivers="UC8179" data-sizes="750" data-ink="bwr">7.5 寸 | 黑白红 | UC8179 / GDEY075Z08 | 800×480</option>
+                    <option value="31" data-busy-idle="1" data-panel-info="{&quot;id&quot;:31,&quot;aliases&quot;:[&quot;UC8159 7.5\&quot; low BWR&quot;,&quot;UC8159 低分辨率&quot;],&quot;note&quot;:&quot;仅按现有资料登记，未增加实屏验证结论。&quot;,&quot;sources&quot;:[&quot;README.md&quot;]}" data-drivers="UC8159" data-sizes="750" data-ink="bwr">7.5 寸 | 黑白红 | UC8159 低分辨率 | 640×384</option>
+                    <option value="32" data-busy-idle="0" data-panel-info="{&quot;id&quot;:32,&quot;aliases&quot;:[&quot;SSD1677 7.5\&quot; HD BW&quot;,&quot;SSD1677 高清&quot;],&quot;note&quot;:&quot;仅按现有资料登记，未增加实屏验证结论。&quot;,&quot;sources&quot;:[&quot;README.md&quot;]}" data-drivers="SSD1677" data-sizes="750" data-ink="bw">7.5 寸 | 黑白 | SSD1677 高清 | 880×528</option>
+                    <option value="33" data-busy-idle="0" data-panel-info="{&quot;id&quot;:33,&quot;aliases&quot;:[&quot;HINK-E075A07-A0 / GDEH075Z90 7.5\&quot; 880x528 BWR&quot;,&quot;HINK-E075A07-A0 / GDEH075Z90&quot;],&quot;note&quot;:&quot;样屏反馈局部显示异常，按样屏问题暂存；驱动光学效果待正常样屏对照。&quot;,&quot;sources&quot;:[&quot;docs/hink-e075a07-bringup.md&quot;]}" data-drivers="SSD1677" data-sizes="750" data-ink="bwr">7.5 寸 | 黑白红 | HINK-E075A07-A0 / GDEH075Z90 | 880×528</option>
+                    <option value="34" data-busy-idle="1" data-panel-info="{&quot;id&quot;:34,&quot;aliases&quot;:[&quot;JD79665 7.5\&quot; BWRY&quot;,&quot;JD79665（红黄独立 2bpp）&quot;],&quot;note&quot;:&quot;已有维护者四色色阶及照片实屏对照记录，基础显示已点亮；完整测色及长期稳定性仍待验收。&quot;,&quot;sources&quot;:[&quot;README.md&quot;]}" data-drivers="JD79665" data-sizes="750" data-ink="bwry">7.5 寸 | 黑白红黄 | JD79665（红黄独立 2bpp） | 800×480</option>
+                    <option value="46" data-busy-idle="0" data-panel-info="{&quot;id&quot;:46,&quot;aliases&quot;:[&quot;UC8159 7.5\&quot; low BW&quot;,&quot;UC8159 低分辨率&quot;],&quot;note&quot;:&quot;仅按现有资料登记，未增加实屏验证结论。&quot;,&quot;sources&quot;:[&quot;README.md&quot;]}" data-drivers="UC8159" data-sizes="750" data-ink="bw">7.5 寸 | 黑白 | UC8159 低分辨率 | 640×384</option>
+                    <option value="48" data-busy-idle="1" data-panel-info="{&quot;id&quot;:48,&quot;aliases&quot;:[&quot;GD7965/UC8179 7.5\&quot; BW 800x480&quot;,&quot;GD7965 / UC8179&quot;],&quot;note&quot;:&quot;仅按现有资料登记，未增加实屏验证结论。&quot;,&quot;sources&quot;:[&quot;README.md&quot;]}" data-drivers="UC8179,GD7965" data-sizes="750" data-ink="bw">7.5 寸 | 黑白 | GD7965 / UC8179 | 800×480</option>
+                    <option value="59" data-busy-idle="1" data-panel-info="{&quot;id&quot;:59,&quot;aliases&quot;:[&quot;Vision Peak WF0750T8 7.5\&quot; 640x384 BW (reference)&quot;,&quot;视峰 WF0750T8 / WF0583CZ09&quot;],&quot;note&quot;:&quot;用户反馈黑白选项能显示；实屏质量待验收。&quot;,&quot;sources&quot;:[&quot;docs/wf0750t8-bringup.md&quot;]}" data-drivers="UC8159 系列" data-sizes="750" data-ink="bw">7.5 寸 | 黑白 | 视峰 WF0750T8 / WF0583CZ09 | 640×384</option>
+                    <option value="60" data-busy-idle="1" data-panel-info="{&quot;id&quot;:60,&quot;aliases&quot;:[&quot;Vision Peak WF0750 / WF0583CZ09 7.5\&quot; 640x384 BWR (reference)&quot;],&quot;note&quot;:&quot;三色参考适配，最终红色效果待验证。&quot;,&quot;sources&quot;:[&quot;docs/wf0750t8-bringup.md&quot;]}" data-drivers="UC8159 系列" data-sizes="750" data-ink="bwr">7.5 寸 | 黑白红 | Vision Peak WF0750 / WF0583CZ09 | 640×384</option>
+                    <option value="63" data-busy-idle="1" data-panel-info="{&quot;id&quot;:63,&quot;aliases&quot;:[&quot;FPC-C001 20.08.20 HB（用户三色样屏）&quot;,&quot;FPC-C001 7.5 BWR candidate&quot;],&quot;note&quot;:&quot;2026-11-04用户明确确认ID63已点亮。800×480三色全刷参考路径可显示；排线型号非唯一，长期稳定性及其它批次仍待验收。&quot;,&quot;sources&quot;:[&quot;docs/fpc-c001-bwr-bringup.md&quot;]}" data-drivers="UC8179" data-sizes="750" data-ink="bwr">7.5 寸 | 黑白红 | FPC-C001 / UC8179 | 800×480</option>
+                  </optgroup>
+                  <optgroup label="9.7 - 10.2 寸">
+                    <option value="24" data-busy-idle="0" data-panel-info="{&quot;id&quot;:24,&quot;aliases&quot;:[&quot;ATC/Solum 9.7\&quot; BWR SSD&quot;,&quot;SSD / ATC-Solum&quot;],&quot;note&quot;:&quot;仅按现有资料登记，未增加实屏验证结论。&quot;,&quot;sources&quot;:[&quot;README.md&quot;]}" data-drivers="SSD 系列" data-sizes="970" data-ink="bwr">9.7 寸 | 黑白红 | SSD / ATC-Solum | 960×672</option>
+                    <option value="44" data-busy-idle="1" data-panel-info="{&quot;id&quot;:44,&quot;aliases&quot;:[&quot;SSD2677 9.7\&quot; BWRY&quot;,&quot;SSD2677&quot;],&quot;note&quot;:&quot;README既有实测记录明确维护者确认9.7寸SSD2677四色屏已点亮；完整画质及长期稳定性仍需验收。&quot;,&quot;sources&quot;:[&quot;README.md&quot;]}" data-drivers="SSD2677" data-sizes="970" data-ink="bwry">9.7 寸 | 黑白红黄 | SSD2677 | 960×672</option>
+                    <option value="42" data-busy-idle="0" data-panel-info="{&quot;id&quot;:42,&quot;aliases&quot;:[&quot;SSD1667 10.2\&quot; BWR&quot;,&quot;SSD1667&quot;],&quot;note&quot;:&quot;README既有实测记录明确维护者确认10.2寸SSD1667三色屏已点亮；其它批次及长期稳定性仍需验收。&quot;,&quot;sources&quot;:[&quot;README.md&quot;]}" data-drivers="SSD1667" data-sizes="1020" data-ink="bwr">10.2 寸 | 黑白红 | SSD1667 | 960×640</option>
+                  </optgroup>
+                  <!-- END GENERATED PANEL OPTIONS -->
+                </select>
+                <div id="pnPanelDetails" class="hint" aria-live="polite" style="white-space:pre-line;overflow-wrap:anywhere"></div>
+              </div>
+              <div class="field-group" id="pnBusyGroup">
+                <label class="label-with-info"><span>BUSY 空闲电平</span><button type="button" class="info-dot" aria-label="查看 BUSY 电平说明" aria-controls="featureHelpPopover" aria-expanded="false" data-help="BUSY 是屏幕刷新状态信号。空闲电平选错会导致等待过久或刷新失败；P426010、SSD16xx 2.13寸和当前 UC8159 640×384 使用空闲低电平；OPM026AH/SSD1680 2.66寸在当前转接板上的实机GPIO日志为忙低、空闲高；视峰 EI0583T5PCZ 根据参考驱动默认空闲高，可按实际接线显式修改，仍待新日志和实屏确认；GD7965/UC8179 800×480、JD79668、华为 3.98 寸 A0/A1/A1-202511 候选、GDEY037T03/UC8253 以及 GDEH037E01/IST7601 使用空闲高电平。"></button></label>
+                <select id="pnBusy">
+                  <option value="0">0 - 空闲低电平</option>
+                  <option value="1">1 - 空闲高电平</option>
+                </select>
+                <div id="pnBusyFixedHint" class="hint" hidden>该驱动使用固定的 BUSY 空闲电平。</div>
+              </div>
+            </div>
+            <div class="field-group" id="pnAc073DriverField" hidden style="margin-top:14px">
+              <label for="pnAc073Driver">驱动方案</label>
+              <select id="pnAc073Driver" disabled aria-describedby="pn_ac073_current">
+                <option value="">驱动方案暂不可用</option>
+              </select>
+              <div class="sub" id="pn_ac073_current" aria-live="polite"></div>
+            </div>
+            <div class="field-group" id="pnAc057DriverField" hidden style="margin-top:14px">
+              <label for="pnAc057Driver">AC057初始化方案</label>
+              <select id="pnAc057Driver" disabled aria-describedby="pn_ac057_current">
+                <option value="">驱动方案暂不可用</option>
+              </select>
+              <div class="sub" id="pn_ac057_current" aria-live="polite"></div>
+            </div>
+            <details class="more-settings" id="panelMoreSettings">
+              <summary>更多设置</summary>
+              <div class="more-settings-body">
+                <div class="form-grid">
+              <div class="field-group">
+                <label class="label-with-info"><span>残影修复轮数</span><button type="button" class="info-dot" aria-label="查看残影修复轮数说明" aria-controls="featureHelpPopover" aria-expanded="false" data-help="残影越明显可适当增加轮数。轮数越多，修复时间和耗电越高；平时建议使用 1 轮。"></button></label>
+                <select id="repairCycles">
+                  <option value="1">1 轮</option>
+                  <option value="2">2 轮</option>
+                  <option value="3">3 轮</option>
+                  <option value="5">5 轮</option>
+                  <option value="8">8 轮</option>
+                </select>
+              </div>
+              <div class="field-group">
+                <label class="label-with-info"><span>残影修复方式</span><button type="button" class="info-dot" aria-label="查看残影修复方式说明" aria-controls="featureHelpPopover" aria-expanded="false" data-help="普通全屏翻转适合日常修复；棋盘格/条纹强度更高；强力组合只建议在残影严重时使用。"></button></label>
+                <select id="repairPattern">
+                  <option value="0">普通全屏翻转</option>
+                  <option value="1">棋盘格/条纹图案</option>
+                  <option value="2">强力组合</option>
+                </select>
+              </div>
+                </div>
+            <div class="ui-color-panel" id="uiColorPanel" hidden>
+              <div class="ui-color-head">
+                <div>
+                  <div class="ui-color-title-row"><strong>JD79668 页面配色</strong><button type="button" class="info-dot" aria-label="查看页面配色策略说明" aria-controls="featureHelpPopover" aria-expanded="false" data-help="每个页面可独立选择。平衡：普通信息黑、提醒黄、警告红；暖黄：普通强调也用黄；醒目红：普通强调改用红；黑白：不使用红黄。"></button></div>
+                  <span>黑色为正文，黄色用于提醒，红色用于警告。</span>
+                </div>
+                <div class="ui-color-swatches" aria-label="四色预览">
+                  <i class="sw-white" title="白"></i><i class="sw-black" title="黑"></i>
+                  <i class="sw-red" title="红"></i><i class="sw-yellow" title="黄"></i>
+                </div>
+              </div>
+              <div class="ui-color-grid">
+                <label>欢迎页<select data-ui-color-page="welcome"></select></label>
+                <label>时钟<select data-ui-color-page="clock"></select></label>
+                <label>日历<select data-ui-color-page="calendar"></select></label>
+                <label>天气<select data-ui-color-page="weather"></select></label>
+                <label>课程表<select data-ui-color-page="timetable"></select></label>
+                <label>待办<select data-ui-color-page="todo"></select></label>
+                <label>倒计时<select data-ui-color-page="countdown"></select></label>
+                <label>系统提示<select data-ui-color-page="system"></select></label>
+              </div>
+              <div class="actions ui-color-actions">
+                <button class="btn primary sm" onclick="saveUiColorConfig()">保存页面配色</button>
+                <button class="btn ghost sm" onclick="resetUiColorConfig()">恢复平衡默认</button>
+              </div>
+              <div class="log" id="uiColorLog">加载中…</div>
+            </div>
+            <div class="actions">
+              <button class="btn ghost sm" id="epdClearBtn" onclick="clearEpdScreen()">屏幕刷白</button>
+              <button class="btn ghost sm" id="epdTestBtn" onclick="testEpdRed()">清晰度诊断</button>
+              <button class="btn ghost sm" onclick="testFont()">字库预览</button>
+              <button class="btn ghost sm" id="epdRepairBtn" onclick="repairEpdGhost()">刷屏修复</button>
+            </div>
+            <details id="gray42Lab" hidden><summary>4.2 寸灰阶实验</summary>
+              <p id="gray42Method"></p>
+              <label id="gray61ProfileRow" hidden>灰阶波形<select id="gray61Profile" onchange="updateGray42Mode()"><option value="v2">V2 · 暗部校准试验</option><option value="lift" id="gray61Lift" hidden disabled>黑底提亮 · 颗粒试验</option><option value="v1">V1 · 原版对照</option></select></label>
+              <label id="gray42ModeRow" hidden>试刷模式<select id="gray42Mode" onchange="updateGray42Mode()"><option value="mono">黑白 · 16 档</option><option value="bwr2" id="gray42V2" hidden disabled>三色 V2 · 分档单脉冲</option><option value="bwr">三色 V1 · 原版对照</option></select></label>
+              <div class="actions">
+                <button type="button" class="btn ghost sm" id="gray42Ramp" onclick="runGray42Trial()">刷 16 格灰阶卡</button>
+                <button type="button" class="btn ghost sm" id="gray61Grain" hidden onclick="runGray42Trial(null,true)">颗粒对照卡</button>
+                <button type="button" class="btn ghost sm" id="gray42Photo" onclick="document.getElementById('gray42File').click()">选照片试刷</button>
+                <input id="gray42File" type="file" accept="image/*" hidden onchange="if(this.files[0])runGray42Trial(this.files[0]);this.value=''">
+              </div>
+              <p id="gray42Hint">色卡上下两排方向相反。看最亮和最暗的相邻格能否分开。照片等比居中，仅试刷一次。</p>
+              <div class="log" id="gray42Result" role="status" aria-live="polite"></div>
+            </details>
+            <details id="driverDetails" hidden><summary>驱动详情</summary>
+              <div class="log" id="ac073DriverInfo" hidden aria-live="polite" style="white-space:pre-wrap;overflow-wrap:anywhere"></div>
+            </details>
+              </div>
+            </details>
+            <div class="actions">
+              <button class="btn primary" id="pnSavePanelBtn" onclick="savePanel()">保存并重启</button>
+              <button class="btn ghost sm" id="pnRevertPanelBtn" onclick="revertPanelPending()" style="display:none">改回当前屏幕</button>
+              <button class="btn ghost sm" id="pnRefreshPanelBtn" onclick="loadPanel()">刷新</button>
+            </div>
+            <div class="log" id="pnLog" aria-live="polite">加载中…</div>
+          </div>
+        </article>
+
+        <article class="section" id="welcome">
+          <div class="section-head">
+            <div class="section-title">
+              <span class="section-icon"><svg viewBox="0 0 24 24"><path d="M12 3v3"/><path d="M5.6 5.6l2.1 2.1"/><path d="M3 12h3"/><path d="M18 12h3"/><path d="M16.3 7.7l2.1-2.1"/><path d="M8 17h8"/><path d="M9 21h6"/><path d="M8 13a4 4 0 1 1 8 0c0 1.7-1 2.5-2 3.5H10C9 15.5 8 14.7 8 13z"/></svg></span>
+              <div>
+                <h2 class="heading-with-info">启动欢迎页<button type="button" class="info-dot" aria-label="查看启动欢迎页说明" aria-controls="featureHelpPopover" aria-expanded="false" data-help="该设置对项目支持的所有屏幕生效。正常上电和按键唤醒时先显示欢迎页，再恢复上次页面；慢刷屏也会额外执行一次全刷和约 10 秒停留。"></button></h2>
+                <p>自定义所有屏幕共用的开机标题和欢迎语；保存后下一次正常启动生效。</p>
+              </div>
+            </div>
+            <span class="badge">启动显示</span>
+          </div>
+          <div class="section-body">
+            <label class="switch-row">
+              <span><b>显示欢迎页</b><span id="welcomeEnabledLabel">已开启</span></span>
+              <span class="toggle"><input type="checkbox" id="welcomeEnabled"><span class="sl"></span></span>
+            </label>
+            <details class="more-settings" id="welcomeMoreSettings">
+              <summary>更多设置</summary>
+              <div class="more-settings-body">
+                <div class="form-grid">
+                  <div class="field-group">
+                    <label>欢迎页标题</label>
+                    <input type="text" id="welcomeTitle" maxlength="20" placeholder="喵哎-MiaooAim">
+                  </div>
+                  <div class="field-group">
+                    <label>自定义欢迎语</label>
+                    <input type="text" id="welcomeMessage" maxlength="32" placeholder="例如：今天也要开心阅读">
+                  </div>
+                </div>
+              </div>
+            </details>
+            <div class="actions">
+              <button class="btn primary" onclick="saveWelcomeConfig()">保存欢迎页</button>
+              <button class="btn ghost sm" onclick="loadWelcomeConfig()">刷新</button>
+            </div>
+            <div class="log" id="welcomeLog">加载中…</div>
+          </div>
+        </article>
+
+        <article class="section" id="auth">
+          <div class="section-head">
+            <div class="section-title">
+              <span class="section-icon"><svg viewBox="0 0 24 24"><path d="M7 11V8a5 5 0 0 1 10 0v3"/><rect x="5" y="11" width="14" height="10" rx="2"/></svg></span>
+              <div>
+                <h2>访问密码</h2>
+                <p>设置后，上传、删除、配网等操作需输入密码；留空则关闭认证。</p>
+              </div>
+            </div>
+          </div>
+          <div class="section-body">
+            <div class="form-grid">
+              <div class="field-group"><label>用户名</label><input id="authUser" type="text" placeholder="留空关闭认证"></div>
+              <div class="field-group"><label>密码</label><input id="authPass" type="password" placeholder="留空关闭认证"></div>
+            </div>
+            <div class="actions">
+              <button class="btn primary" onclick="saveAuth()">保存</button>
+              <button class="btn ghost sm" onclick="loadAuth()">刷新</button>
+            </div>
+            <div class="log" id="authLog">加载中…</div>
+          </div>
+        </article>
+      </div>
+
+      <aside class="side-col">
+
+        <section class="side-panel" id="power">
+          <div class="side-head">
+            <div>
+              <h2 class="heading-with-info">低功耗 / 深度睡眠<button type="button" class="info-dot" aria-label="查看低功耗说明" aria-controls="featureHelpPopover" aria-expanded="false" data-help="设备睡眠时网页后台暂时不可用。可按左键或右键唤醒，也可等待定时唤醒。"></button></h2>
+              <p>启用后，设备在闲置超时后自动进入深度睡眠。</p>
+            </div>
+          </div>
+          <div class="side-body">
+            <label class="switch-row">
+              <span><b>睡眠模式</b><span id="pwrLabel">已关闭</span></span>
+              <span class="toggle"><input type="checkbox" id="pwrEnabled"><span class="sl"></span></span>
+            </label>
+            <details class="more-settings" id="powerMoreSettings">
+              <summary>更多设置</summary>
+              <div class="more-settings-body">
+                <div class="field-group">
+                  <label class="label-with-info"><span>定时唤醒间隔</span><button type="button" class="info-dot" id="pwrIntervalHelp" aria-label="查看定时唤醒间隔说明" aria-controls="featureHelpPopover" aria-expanded="false" data-help="计时方式取决于设备的低功耗策略。刷新设置可查看当前策略。"></button></label>
+                  <select id="pwrInterval">
+                    <option value="5">5 分钟</option>
+                    <option value="10">10 分钟</option>
+                    <option value="15">15 分钟</option>
+                    <option value="30">30 分钟</option>
+                    <option value="60">1 小时</option>
+                    <option value="120">2 小时</option>
+                    <option value="240">4 小时</option>
+                    <option value="480">8 小时</option>
+                    <option value="1440">24 小时</option>
+                  </select>
+                </div>
+                <div class="field-group">
+                  <label class="label-with-info"><span>闲置超时</span><button type="button" class="info-dot" aria-label="查看闲置超时说明" aria-controls="featureHelpPopover" aria-expanded="false" data-help="保存设置、按键或提交显示任务后会重新计算闲置时间。仅查看状态不会延长等待时间。设备会等待正在执行的任务完成。"></button></label>
+                  <select id="pwrIdle">
+                    <option value="60">1 分钟</option>
+                    <option value="120">2 分钟</option>
+                    <option value="300">5 分钟</option>
+                    <option value="600">10 分钟</option>
+                  </select>
+                </div>
+              </div>
+            </details>
+            <div class="compact-actions">
+              <button class="btn primary" onclick="savePower()">保存设置</button>
+              <button class="btn ghost sm" onclick="loadPower()">刷新</button>
+            </div>
+            <div class="log" id="pwrLog">加载中…</div>
+          </div>
+        </section>
+
+        <section class="side-panel" id="cpu">
+          <div class="side-head"><div>
+            <h2 class="heading-with-info">CPU 主频<button type="button" class="info-dot" aria-label="查看 CPU 主频说明" aria-controls="featureHelpPopover" aria-expanded="false" data-help="主频影响设备端图片解码和页面绘制。墨水屏的刷新时长主要由面板波形决定。"></button></h2>
+            <p id="cpuActual">正在读取设备主频…</p>
+          </div></div>
+          <div class="side-body">
+            <div class="field-group"><label for="cpuMhz">运行档位</label>
+              <select id="cpuMhz" disabled>
+                <option value="80">80 MHz</option>
+                <option value="160" selected>160 MHz（默认）</option>
+                <option value="240">240 MHz</option>
+              </select>
+            </div>
+            <div class="compact-actions">
+              <button type="button" class="btn primary" onclick="saveCpu()" disabled>保存并应用</button>
+              <button type="button" class="btn ghost sm" id="cpuRefresh" onclick="loadCpu()">刷新</button>
+            </div>
+            <div class="log" id="cpuLog" role="status" aria-live="polite">加载中…</div>
+          </div>
+        </section>
+
+        <section class="side-panel" id="buttonModes">
+          <div class="side-head">
+            <div>
+              <h2>按键切换页面</h2>
+              <p>选择左右按键循环切换时包含的页面。</p>
+            </div>
+          </div>
+          <div class="side-body">
+            <details class="more-settings" id="buttonModesMoreSettings">
+              <summary>更多设置</summary>
+              <div class="more-settings-body switch-list">
+              <label class="switch-row"><b>时钟</b><span class="toggle"><input type="checkbox" data-button-mode="0"><span class="sl"></span></span></label>
+              <label class="switch-row"><b>日历</b><span class="toggle"><input type="checkbox" data-button-mode="1"><span class="sl"></span></span></label>
+              <label class="switch-row"><b>课程表</b><span class="toggle"><input type="checkbox" data-button-mode="2"><span class="sl"></span></span></label>
+              <label class="switch-row"><b>天气</b><span class="toggle"><input type="checkbox" data-button-mode="3"><span class="sl"></span></span></label>
+              <label class="switch-row"><b>轮播图</b><span class="toggle"><input type="checkbox" data-button-mode="4"><span class="sl"></span></span></label>
+              <label class="switch-row"><b>待办事项</b><span class="toggle"><input type="checkbox" data-button-mode="5"><span class="sl"></span></span></label>
+              <label class="switch-row"><b>倒计时</b><span class="toggle"><input type="checkbox" data-button-mode="6"><span class="sl"></span></span></label>
+              </div>
+            </details>
+            <div class="compact-actions" style="margin-top:12px">
+              <button class="btn primary" onclick="saveButtonModes()">保存设置</button>
+              <button class="btn ghost sm" onclick="loadButtonModes()">刷新</button>
+            </div>
+            <div class="log" id="buttonModeLog">加载中…</div>
+          </div>
+        </section>
+
+        <section class="side-panel" id="backup">
+          <div class="side-head">
+            <div>
+              <h2 class="heading-with-info">配置导出/导入<button type="button" class="info-dot" aria-label="查看配置备份说明" aria-controls="featureHelpPopover" aria-expanded="false" data-help="JSON 可包含留言、课表及自定义 API 地址等信息，请妥善保管。更换设备后需重新填写密钥，图片请另行保存。"></button></h2>
+              <p>仅备份常用配置，不含图库图片、画布内容、API 密钥和访问密码。</p>
+            </div>
+          </div>
+          <div class="side-body">
+            <div class="compact-actions">
+              <button class="btn primary" onclick="exportConfig()">导出配置</button>
+              <label class="btn ghost" style="cursor:pointer">
+                导入配置
+                <input type="file" id="importFile" accept=".json" style="display:none" onchange="importConfig(this)">
+              </label>
+            </div>
+            <div class="log" id="bkLog">点击「导出配置」下载备份文件。</div>
+            <div id="galleryBackup">
+              <h3>图库备份</h3>
+              <p class="sub">将全部原图下载为 ZIP，可解压查看。只恢复本页导出的原始 ZIP，跳过同名图片，不刷新屏幕。</p>
+              <div class="compact-actions">
+                <button type="button" class="btn ghost" id="gbExport">备份图库</button>
+                <button type="button" class="btn ghost" id="gbChoose">选择备份</button>
+                <input type="file" hidden id="gbFile" accept=".zip,application/zip">
+              </div>
+              <div class="log" id="gbLog" role="status" aria-live="polite" hidden></div>
+              <div class="compact-actions" id="gbActions" hidden>
+                <button type="button" class="btn ghost sm" id="gbCancel">取消</button>
+                <button type="button" class="btn primary sm" id="gbApply">开始恢复</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="side-panel" id="versionInfo">
+          <div class="side-head">
+            <div>
+              <h2 class="heading-with-info">固件版本<button type="button" class="info-dot" aria-label="查看固件说明" aria-controls="featureHelpPopover" aria-expanded="false" data-help="社区版通过 USB 更新。请先核对分区布局并备份个人内容。"></button></h2>
+              <p>全屏融合社区版 · 通过 USB 更新</p>
+            </div>
+          </div>
+          <div class="side-body">
+            <div class="kv">
+              <div class="k">当前版本</div><div class="v" id="fw_ver">-</div>
+              <div class="k">编译时间</div><div class="v" id="fw_date">-</div>
+              <div class="k">IDF 版本</div><div class="v" id="fw_idf">-</div>
+              <div class="k">当前分区</div><div class="v" id="fw_part">-</div>
+            </div>
+            <div class="compact-actions">
+              <button type="button" class="btn ghost sm" id="versionRefresh" onclick="loadVersion()">刷新版本信息</button>
+            </div>
+            <div id="versionLog" class="log" role="status"></div>
+            <details class="usage-notice">
+              <summary>设备统计说明</summary>
+              <p class="sub">设备正常联网并校时后，每天自动发送一次由 Wi-Fi MAC 生成的固定摘要，用于设备去重。服务器根据网络出口 IP 估算省级地区。统计库只保留去重标识、首次和最近活跃日期及最近的省级地区，不存原始 MAC 或 IP。统计不包含照片、文字、Wi-Fi 名称或定位坐标。</p>
+            </details>
+          </div>
+        </section>
+      </aside>
+    </section>
+
+  </div>
+</main>
+    <footer class="epd-credit" role="contentinfo">由 <strong>喵喵</strong> 设计并开发 · 智能墨水屏终端 · <a href="https://gitee.com/gxp666111/miaomiao" target="_blank" rel="noopener noreferrer">源码仓库</a></footer>
+
+<script>
+
+
+const queuedConfigReads=[];
+let activeConfigReads=0;
+let configPageReads=new AbortController();
+
+function pumpConfigReads(){
+  while(activeConfigReads<2&&queuedConfigReads.length){
+    const {url,options,parse,resolve,reject}=queuedConfigReads.shift();
+    if(options.signal.aborted){reject(new DOMException('读取已取消','AbortError'));continue;}
+    activeConfigReads++;
+    MspAPI.requestJSON(url,options,parse).then(resolve,reject).finally(()=>{
+      activeConfigReads--;
+      pumpConfigReads();
+    });
+  }
+}
+
+function readConfig(url,options={},parse){
+  return new Promise((resolve,reject)=>{
+    queuedConfigReads.push({url,options:{cache:'no-store',signal:configPageReads.signal,...options},parse,resolve,reject});
+    pumpConfigReads();
+  });
+}
+
+function writeConfig(url,value,parse){
+  return MspAPI.requestJSON(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(value)},parse);
+}
+
+function setText(id,text){
+  var el=document.getElementById(id);
+  if(el) el.textContent=text;
+}
+
+function fmtBytes(n){
+  n=Number(n)||0;
+  if(n>=1024*1024) return (n/1024/1024).toFixed(n>=10*1024*1024?1:2).replace(/\.0$/,'')+' MB';
+  if(n>=1024) return (n/1024).toFixed(n>=10*1024?1:2).replace(/\.0$/,'')+' KB';
+  return n+' B';
+}
+
+function renderSavedWifi(list){
+  const saved=Array.isArray(list)?list.filter(Boolean):[];
+  setText('st_saved_wifi',saved.length?saved.join('、'):'-');
+  const el=document.getElementById('savedWifiList');
+  if(!el) return;
+  el.replaceChildren();
+  if(!saved.length){
+    const chip=document.createElement('span');chip.className='wifi-chip empty';chip.textContent='暂无';el.appendChild(chip);
+    return;
+  }
+  saved.forEach((ssid,i)=>{const chip=document.createElement('span');chip.className='wifi-chip';chip.textContent=(i+1)+'. '+String(ssid);el.appendChild(chip);});
+}
+
+function setMeter(id,pct){
+  var el=document.getElementById(id);
+  if(!el) return;
+  var v=Math.max(0,Math.min(100,Number(pct)||0));
+  el.style.width=v.toFixed(0)+'%';
+}
+
+function log(s,cls){const el=document.getElementById('log');el.className='log'+(cls?' '+cls:'');el.textContent=s;}
+
+function signalBars(rssi){
+  if(rssi>=-50) return 4;
+  if(rssi>=-65) return 3;
+  if(rssi>=-75) return 2;
+  return 1;
+}
+
+function authName(a){
+  const m=['Open','WEP','WPA','WPA2','WPA/WPA2','WPA3','WPA2/WPA3','WAPI','OWE'];
+  return m[a]||('Auth:'+a);
+}
+
+function accessIPv4(value){
+  if(typeof value!=='string')return '';
+  const parts=value.trim().split('.');
+  if(parts.length!==4||parts.some(part=>!/^(0|[1-9]\d{0,2})$/.test(part)||Number(part)>255))return '';
+  const first=Number(parts[0]);
+  return first>0&&first!==127&&first<224?parts.join('.'):'';
+}
+
+function accessMdnsHost(value){
+  if(typeof value!=='string')return '';
+  const name=value.trim().toLowerCase();
+  return /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/.test(name)?name:'';
+}
+
+function deviceHotspotName(network){
+  if(typeof network.ap_ssid==='string'&&network.ap_ssid.trim())return network.ap_ssid;
+  const suffix=typeof network.id6==='string'&&/^[0-9a-f]{6}$/i.test(network.id6)?'_'+network.id6.toUpperCase():'';
+  return suffix?'MiaooAim'+suffix:'“MiaooAim”开头的设备热点';
+}
+
+let wifiConnectInFlight=false,wifiGuideActive=false,wifiStatusVersion=0;
+function hideWifiGuide(){
+  wifiGuideActive=false;
+  document.getElementById('wifiNextSteps').hidden=true;
+}
+
+function renderWifiGuide(network){
+  if(network.sta_connected!==true){hideWifiGuide();return;}
+  if(!wifiGuideActive)return;
+  const ip=accessIPv4(network.sta_ip),host=accessMdnsHost(network.mdns_host);
+  document.getElementById('wifiGuideSsid').textContent=network.sta_ssid||'设备已连接的 WiFi';
+  const primary=document.getElementById('wifiGuideIp');primary.hidden=!ip;
+  if(ip){primary.href='http://'+ip+'/';primary.textContent='打开 http://'+ip+'/';}else{primary.removeAttribute('href');primary.textContent='';}
+  document.getElementById('wifiGuideIpPending').hidden=!!ip;
+  const backup=document.getElementById('wifiGuideMdns');document.getElementById('wifiGuideBackup').hidden=!host;
+  if(host){backup.href='http://'+host+'.local/';backup.textContent=host+'.local';}else{backup.removeAttribute('href');backup.textContent='';}
+  document.getElementById('wifiGuideRecovery').textContent='仅在配网或恢复连接时：连接 '+deviceHotspotName(network)+'，再打开 http://192.168.4.1/。';
+  document.getElementById('wifiNextSteps').hidden=false;
+}
+
+// Build the export from an explicit allowlist. Never stringify an API response
+// or copy the status panel, which also contains the user's Wi-Fi information.
+(function deviceHealth(){
+  const el=id=>document.getElementById(id);
+  const box=el('deviceHealth'), summary=el('healthSummary'), rows=el('healthRows');
+  const events=el('healthEvents'), read=el('healthRead'), copy=el('healthCopy'), save=el('healthSave');
+  const hint=el('healthHint'), manual=el('healthManual');
+  const resets=['未知','上电','外部复位','软件重启','程序异常（Panic）','中断看门狗','任务看门狗','看门狗','深睡唤醒','欠压复位','SDIO','USB','JTAG','eFuse 异常','电源波动','CPU 锁死'];
+  const services={epd:'屏幕',scheduler:'轮播',clock:'时钟',message:'文字留言',canvas:'画布',calendar:'日历',timetable:'课表',todo:'待办',countdown:'倒计时',weather:'天气',button:'按键',battery:'电池'};
+  const stages={refresh:'刷新',poweron:'上电',poweroff:'关电',reset:'复位',init:'初始化'};
+  const boot={starting:'启动中',checking:'正在自检',normal:'启动已完成',confirmed:'升级自检通过',verify_failed:'自检未通过',state_error:'启动分区异常',diagnostic:'恢复模式'};
+  const wake={timer:'定时唤醒',button:'按键唤醒',other:'其他唤醒'};
+  const value=(obj,key,other='未知')=>typeof key==='string'&&Object.hasOwn(obj,key)?obj[key]:other;
+  const num=n=>Number.isSafeInteger(n)?n:'—';
+  const reset=n=>resets[num(n)]||'未知';
+  const seconds=n=>Number.isSafeInteger(n)&&n>=0?[Math.floor(n/3600)+' 时',Math.floor(n%3600/60)+' 分',n%60+' 秒'].join(' '):'—';
+  const size=n=>Number.isSafeInteger(n)&&n>=0?fmtBytes(n):'—';
+  let report='',busy=false;
+  const describe=d=>{
+    if(d?.ok!==true||d.schema!==1||!Array.isArray(d.abnormal_resets)||!Array.isArray(d.display)||
+       !Array.isArray(d.unavailable)||!Number.isSafeInteger(d.build))throw Error('unsupported');
+    const notes=[], lines=[], warnings=[];
+    const row=(name,info)=>{
+      const div=document.createElement('div'),dt=document.createElement('dt'),dd=document.createElement('dd');
+      dt.textContent=name;dd.textContent=info;
+      div.append(dt,dd);rows.append(div);lines.push(name+'  '+info);
+    };
+    const versionCode=d.build%100000000;
+    const version=[Math.floor(versionCode/1000000),Math.floor(versionCode/10000)%100,Math.floor(versionCode/100)%100].join('.');
+    const slot=d.slot===0?'ota_0':d.slot===1?'ota_1':'未知分区';
+    const starting=['starting','checking'].includes(d.boot);
+    row('固件',version+' · 构建 '+d.build+' · '+slot);
+    row('启动原因',reset(d.reset)+(d.wake==='none'?'':' · '+value(wake,d.wake)));
+    row('启动状态',value(boot,d.boot));
+    row('运行时间',seconds(d.uptime_s)+(d.cpu_mhz>0?' · '+num(d.cpu_mhz)+' MHz':''));
+    if([4,5,6,7,9,13,14,15].includes(d.reset))warnings.push('本次启动有异常复位记录');
+    if(['verify_failed','state_error','diagnostic'].includes(d.boot))warnings.push('启动状态需检查');
+    if(!d.panel_ready&&!starting)warnings.push('屏幕未就绪');
+    row('当前屏幕','ID '+num(d.panel)+' · '+(d.panel_ready?'驱动就绪':starting?'初始化中':'未就绪')+' · BUSY 空闲电平 '+num(d.busy_idle));
+    row('设备网络',d.wifi?'已连接'+(d.rssi<0?' · '+num(d.rssi)+' dBm':''):'未连接路由器');
+    if(!d.wifi)warnings.push('未连接路由器');
+    row('设备时间',d.time_synced?'已校时':'时间待确认');
+    if(!d.time_synced&&!starting)warnings.push('时间未确认');
+    if(!d.fs)warnings.push('文件区不可用');
+    else if(d.used>d.total*.9)warnings.push('文件区已用超过 90%');
+    row('文件区',d.fs?'剩余 '+size(d.total-d.used)+' / 共 '+size(d.total):'不可用，请先保留数据并尝试重新挂载');
+    row('可用内存','内部 '+size(d.internal_free)+' · 最低 '+size(d.internal_min)+' · PSRAM '+size(d.psram_free));
+    row('电池估算',d.battery_pct>=0?num(d.battery_pct)+'% · '+num(d.battery_mv)+' mV'+(d.charging?' · 充电中':''):'暂无有效采样');
+    if(d.battery_pct>=0&&d.battery_pct<=20&&!d.charging)warnings.push('电量较低，请确认供电');
+    row('固件更新','通过 USB 更新');
+    if(d.unavailable.length&&!starting){
+      row('未就绪服务',d.unavailable.slice(0,16).map(k=>value(services,k,'其他')).join('、'));
+      warnings.push('部分服务未就绪');
+    }
+    if(d.disconnects)notes.push('本次开机收到 '+num(d.disconnects)+' 次 Wi-Fi 断开事件，最近原因码 '+num(d.last_reason)+'，发生在启动后 '+seconds(d.disconnect_at_s)+'。包含主动断开和连接重试。');
+    if(!d.history_ok)notes.push('异常复位历史读写受限，仅供参考。');
+    if(d.abnormal_resets.length)notes.push('最近异常复位（新到旧）\n'+d.abnormal_resets.slice(0,6).map(reset).join(' → '));
+    if(d.dump===1)notes.push('检测到崩溃转储，可能来自更早的故障。报告不含转储内容。');
+    notes.push('本次开机的显示任务（新到旧，含排版耗时）');
+    if(!d.display.length)notes.push('暂无任务记录');
+    for(const item of d.display.slice(0,8)){
+      const label=['处理中','完成','已取消','失败'][num(item.state)]||'未知';
+      let line='#'+num(item.epoch)+'  '+label;
+      if(item.state!==0)line+=' · '+num(item.elapsed_ms)+' ms';
+      if(item.state===3){
+        line+=' · 错误码 '+num(item.error);
+        const f=item.busy;
+        if(f)line+='\n'+value(stages,f.stage,'其他阶段')+'等待 '+num(f.wait_ms)+' ms，GPIO'+num(f.pin)+' 读数 '+num(f.level)+'，空闲 '+num(f.idle)+'，'+(f.seen?'已观察到忙态':'未观察到忙态');
+      }
+      notes.push(line);
+    }
+    if(d.display[0]?.state===3)warnings.push('最近一次显示任务失败');
+    if(d.reset===9||d.reset===14)notes.push('请核对供电、电源线和接触情况。电池采样无法判断瞬时压降。');
+    if(starting)warnings.unshift('设备仍在启动，请稍后重新检测');
+    const title=warnings.length?warnings.join('。'):'本次检查未发现明显异常';
+    summary.className='health-summary '+(warnings.length?'warn':'ok');
+    summary.textContent=title;events.textContent=notes.join('\n');events.hidden=false;
+    return ['MSP 设备诊断报告',title,...lines,'',...notes].join('\n');
+  };
+  async function inspect(){
+    if(busy)return;
+    busy=true;report='';manual.value='';manual.hidden=events.hidden=true;rows.replaceChildren();
+    read.disabled=copy.disabled=save.disabled=true;
+    summary.className='health-summary';summary.textContent='正在读取设备记录…';hint.textContent='';
+    try{
+      const d=await readConfig('/diagnostics',{timeoutMs:7000});
+      report=describe(d);
+      copy.disabled=save.disabled=false;
+    }catch(e){
+      rows.replaceChildren();events.hidden=true;
+      summary.className='health-summary warn';
+      summary.textContent=String(e.message).includes('404')?'当前固件没有诊断接口，请升级固件。':'暂时无法读取诊断信息，请检查设备连接后重试。';
+    }finally{read.disabled=false;busy=false}
+  }
+  box.addEventListener('toggle',()=>{if(box.open)inspect()});
+  read.addEventListener('click',inspect);
+  copy.addEventListener('click',async()=>{
+    if(!report)return;
+    const text=report;
+    try{
+      await navigator.clipboard.writeText(text);
+      if(text===report)hint.textContent='已复制诊断报告。';
+    }catch{
+      if(text!==report)return;
+      manual.hidden=false;manual.value=text;manual.focus();manual.select();
+      let copied=false;
+      try{copied=document.execCommand('copy')}catch{}
+      manual.hidden=copied;
+      hint.textContent=copied?'已复制诊断报告。':'报告已选中，请长按或使用系统复制。';
+    }
+  });
+  save.addEventListener('click',()=>{
+    if(!report)return;
+    const link=document.createElement('a');
+    link.download='MSP-diagnostics.txt';link.href=URL.createObjectURL(new Blob(['\uFEFF',report],{type:'text/plain;charset=utf-8'}));
+    link.click();setTimeout(()=>URL.revokeObjectURL(link.href),10000);
+  });
+})();
+
+let configStatusRead;
+async function loadStatus(silent){
+  configStatusRead?.abort();
+  const controller=new AbortController();
+  configStatusRead=controller;
+  const version=++wifiStatusVersion;
+  try{
+    const options={signal:controller.signal};
+    const [j,st]=await Promise.all([readConfig('/wifi_status',options),readConfig('/status',options).catch(()=>({}))]);
+    if(controller.signal.aborted||version!==wifiStatusVersion)return;
+    renderAc073Driver(st.epd_driver);
+    const modeMap={0:'未初始化',1:'AP 模式',2:'STA 模式',3:'AP+STA 模式'};
+    document.getElementById('st_mode').textContent=modeMap[j.mode]||j.mode;
+    const sta=document.getElementById('st_sta');
+    if(j.sta_connected){sta.textContent='已连接';sta.className='v ok';}
+    else{sta.textContent='未连接';sta.className='v warn';}
+    document.getElementById('st_ssid').textContent=j.sta_connected===true?(j.sta_ssid||'-'):'-';
+    renderSavedWifi(j.saved_wifi);
+    const staIp=j.sta_connected===true?accessIPv4(j.sta_ip):'';
+    const accessIp=staIp||'192.168.4.1';
+    document.getElementById('st_ip').textContent=staIp||'-';
+    document.getElementById('st_ap_ssid').textContent=j.ap_ssid||'-';
+    document.getElementById('st_id6').textContent=j.id6||'-';
+    setText('topStatusNetworkLabel',j.sta_connected?'已联网':'热点模式');
+    setText('topStatusIp',accessIp);
+    setText('ov_conn',j.sta_connected?'已联网':'AP 模式');
+    const access=document.getElementById('st_mdns');
+    const link=document.createElement('a');
+    link.href='http://'+accessIp+'/';link.style.color='var(--ac)';link.textContent='http://'+accessIp+'/';
+    link.target='_blank';link.rel='noopener noreferrer';
+    access.replaceChildren(link);
+    const host=j.sta_connected===true?accessMdnsHost(j.mdns_host):'';
+    const backup=document.getElementById('st_mdns_backup');backup.replaceChildren();backup.hidden=!host;
+    document.getElementById('st_mdns_backup_label').hidden=!host;
+    if(host){const fallback=document.createElement('a');fallback.href='http://'+host+'.local/';fallback.textContent=host+'.local';fallback.target='_blank';fallback.rel='noopener noreferrer';backup.appendChild(fallback);}
+    renderWifiGuide(j);
+    const bat=document.getElementById('st_battery');
+    if(bat){
+      if(st.battery_valid){
+        const mv=Number(st.battery_mv||0);
+        const pct=Number(st.battery_pct||0);
+        const adc=Number(st.battery_adc||0);
+        bat.textContent=pct+'%  '+(mv/1000).toFixed(2)+'V  ADC '+adc+(st.charging?'  充电中':'');
+        bat.className=pct<=20?'v warn':'v ok';
+      }else{
+        bat.textContent='未检测到';
+        bat.className='v warn';
+      }
+    }
+    const fs=document.getElementById('st_spiffs');
+    if(fs){
+      if(st.spiffs_ok===false){fs.textContent='异常：已进入诊断模式';fs.className='v bad';}
+      else if(st.spiffs_total>0){
+        const used=Number(st.spiffs_used)||0;
+        const total=Number(st.spiffs_total)||0;
+        const free=Math.max(total-used,0);
+        const usedPct=total>0?(used/total*100):0;
+        fs.textContent='已用 '+fmtBytes(used)+'（'+usedPct.toFixed(1)+'%），剩余 '+fmtBytes(free)+' / 总 '+fmtBytes(total);
+        fs.className='v ok';
+      }else{fs.textContent='未知';fs.className='v warn';}
+    }
+    // ── live overview meters + extra live rows (bound to real /status data) ──
+    setMeter('ovm_conn', j.sta_connected?100:32);
+    setMeter('ovm_panel', st.epd_ready?100:48);
+    if(st.spiffs_total>0){
+      const used=Number(st.spiffs_used)||0;
+      const total=Number(st.spiffs_total)||0;
+      const free=Math.max(total-used,0);
+      const usedPct=total>0?(used/total*100):0;
+      setText('ov_spiffs','剩余 '+fmtBytes(free)+' · 已用 '+usedPct.toFixed(1)+'%');
+      setMeter('ovm_spiffs', Math.max(usedPct,3));
+    }else{
+      setText('ov_spiffs',st.spiffs_ok===false?'异常':'未知');
+      setMeter('ovm_spiffs',0);
+    }
+    if(st.internal_free!==undefined){
+      const intFree=Number(st.internal_free)||0;
+      setText('ov_mem', Math.round(intFree/1024)+' KB 空闲');
+      setMeter('ovm_mem', (1-intFree/327680)*100);
+    }
+    if(st.time){
+      const tp=String(st.time).split(' ');
+      setText('ov_time', (tp[1]||st.time)+(st.time_synced?'':' 未同步'));
+    }
+    return !!st.version||typeof st.spiffs_ok==='boolean';
+  }catch(e){ if(!controller.signal.aborted&&version===wifiStatusVersion&&!silent) log('获取状态失败: '+e,'bad'); return false; }
+  finally{controller.abort();if(configStatusRead===controller)configStatusRead=null;}
+}
+
+let maintenanceBusy=false;
+function maintenanceLog(text,cls=''){
+  const row=document.getElementById('maintenanceResult');
+  row.className=cls;row.textContent=text;
+}
+function lockMaintenance(busy){
+  maintenanceBusy=busy;
+  for(const id of ['retryFsBtn','forgetWifiBtn','spiffsFormatBtn','statusRead'])
+    document.getElementById(id).disabled=busy;
+}
+async function refreshCurrentStatus(){
+  if(maintenanceBusy||wifiConnectInFlight)return;
+  lockMaintenance(true);
+  maintenanceLog('正在读取设备状态…');
+  try{
+    const ok=await loadStatus(true);
+    maintenanceLog(ok?'设备状态已更新。':'未获取完整状态，请检查连接后重试。',ok?'ok':'warn');
+  }finally{lockMaintenance(false);}
+}
+async function retrySpiffs(){
+  if(maintenanceBusy)return;
+  if(!confirm('将尝试重新挂载 SPIFFS，不会格式化或删除数据。继续吗？'))return;
+  lockMaintenance(true);
+  maintenanceLog('正在重新挂载文件区…');
+  try{
+    const r=await fetch('/spiffs_remount',epdFetchOpts({method:'POST'}));
+    const j=await epdReadJSON(r);
+    maintenanceLog(j.ok?'文件系统重新挂载成功，建议重启设备恢复完整显示服务。':'重试失败：'+(j.err||r.status),j.ok?'ok':'bad');
+    await loadStatus(true);
+  }catch(e){maintenanceLog('重试文件系统失败: '+e,'bad');}
+  finally{lockMaintenance(false);}
+}
+
+async function formatSpiffs(){
+  if(maintenanceBusy)return;
+  if(!confirm('是否确认格式化 SPIFFS？这会清空图库、画布素材和缓存。')){
+    maintenanceLog('已取消格式化。','warn');
+    return;
+  }
+  lockMaintenance(true);
+  const btn=document.getElementById('spiffsFormatBtn');
+  const oldText=btn?btn.textContent:'';
+  let rebooting=false;
+  if(btn){btn.disabled=true;btn.textContent='格式化中…';}
+  maintenanceLog('正在格式化 SPIFFS，可能需要 30-60 秒，请不要断电。','warn');
+  try{
+    const r=await fetch('/spiffs_format',epdFetchOpts({method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({confirm:'FORMAT_SPIFFS'})}));
+    const j=await epdReadJSON(r);
+    if(j.ok){
+      rebooting=!!j.reboot_required;
+      maintenanceLog(rebooting?'SPIFFS 已格式化，设备即将自动重启。请等待 20-30 秒后刷新页面。':'SPIFFS 已格式化并重新挂载。','ok');
+      if(!rebooting) await loadStatus(true);
+    }else{
+      maintenanceLog('格式化失败：'+(j.err||r.status),'bad');
+      await loadStatus(true);
+    }
+  }catch(e){
+    maintenanceLog('格式化请求中断：'+e+'。如果设备正在重启，请等待 20-30 秒后刷新页面。','warn');
+  }finally{
+    if(!rebooting){lockMaintenance(false);if(btn)btn.textContent=oldText;}
+  }
+}
+
+async function scanWifi(){
+  const btn=document.getElementById('scanBtn');
+  btn.disabled=true;
+  document.getElementById('scanHint').textContent='扫描中…约需 3-5 秒';
+  document.getElementById('apList').innerHTML='<div class="empty">扫描中…</div>';
+  try{
+    const j=await readConfig('/scan');
+    const list=document.getElementById('apList');
+    if(!j.aps||j.aps.length===0){list.innerHTML='<div class="empty">未发现任何 WiFi 热点。</div>';return;}
+    list.replaceChildren();
+    j.aps.forEach(a=>{
+      const bars=signalBars(a.rssi);
+      const item=document.createElement('li');item.className='ap-item';
+      item.addEventListener('click',()=>selectAP(item,String(a.ssid||'')));
+      const lock=document.createElement('span');lock.className='ap-lock';lock.textContent=a.auth>0?'🔒':'';
+      const ssid=document.createElement('span');ssid.className='ap-ssid';ssid.textContent=String(a.ssid||'');
+      const signal=document.createElement('span');signal.className='signal';
+      [3,6,9,12].forEach((h,bi)=>{const bar=document.createElement('span');bar.style.height=h+'px';if(bi<bars)bar.style.background='var(--ac)';signal.appendChild(bar);});
+      const rssi=document.createElement('span');rssi.className='ap-rssi';rssi.textContent=String(a.rssi)+' dBm';
+      item.append(lock,ssid,signal,rssi);list.appendChild(item);
+    });
+    document.getElementById('scanHint').textContent='发现 '+j.aps.length+' 个热点';
+  }catch(e){
+    document.getElementById('apList').innerHTML='<div class="empty bad">扫描失败</div>';
+    document.getElementById('scanHint').textContent='';
+    log('扫描失败: '+e,'bad');
+  }
+  btn.disabled=false;
+}
+
+function selectAP(el,ssid){
+  document.querySelectorAll('.ap-item').forEach(e=>e.classList.remove('selected'));
+  el.classList.add('selected');
+  document.getElementById('inSSID').value=ssid;
+  document.getElementById('inPass').focus();
+}
+
+async function connectWifi(){
+  if(wifiConnectInFlight)return;
+  const ssid=document.getElementById('inSSID').value.trim();
+  const pass=document.getElementById('inPass').value;
+  if(!ssid){log('请输入或选择 SSID。','bad');return;}
+  const btn=document.getElementById('connBtn');
+  wifiConnectInFlight=true;wifiStatusVersion++;configStatusRead?.abort();hideWifiGuide();
+  btn.disabled=true;
+  log('正在连接 "'+ssid+'"，请稍候（约 10 秒）…');
+  try{
+    const r=await fetch('/wifi_connect',epdFetchOpts({
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({ssid,password:pass})
+    }));
+    const j=await epdReadJSON(r);
+    if(j.ok){
+      const ip=accessIPv4(j.sta_ip);
+      log('设备已连接 WiFi。请按下方步骤切回同一网络，再'+(ip?'打开 http://'+ip+'/':'刷新查看设备 IP')+'。','ok');
+      wifiGuideActive=true;renderWifiGuide({...j,sta_connected:true,sta_ssid:ssid});
+    }else{
+      log('连接失败：'+j.msg+'\n请检查密码是否正确，或 WiFi 是否在范围内。','bad');
+    }
+    await loadStatus();
+  }catch(e){hideWifiGuide();log('请求失败: '+e+'\n\n如果设备已切换网络，请连接“MiaooAim”开头的设备热点后刷新页面。','bad');}
+  finally{wifiConnectInFlight=false;btn.disabled=false;}
+}
+
+async function forgetWifi(){
+  if(maintenanceBusy||wifiConnectInFlight)return;
+  if(!confirm('确定清空所有已保存 WiFi？设备会保留本机热点，之后需要重新配网。')) return;
+  lockMaintenance(true);
+  maintenanceLog("正在清空已保存的网络…");
+  try{
+    const r=await fetch('/wifi_forget',epdFetchOpts({method:'POST'}));
+    const j=await epdReadJSON(r);
+    maintenanceLog(j.ok?'已清空保存的 WiFi。':'操作失败: '+j.msg, j.ok?'ok':'bad');
+    await loadStatus(true);
+  }catch(e){maintenanceLog('请求中断，请重新连接设备并核对已保存的网络。','warn');}
+  finally{lockMaintenance(false);}
+}
+
+let configVersionLoaded=false;
+async function loadVersion(){
+  const button=document.getElementById('versionRefresh');
+  button.disabled=true;
+  try{
+    const j=await readConfig('/version',{timeoutMs:6000});
+    if(!j||!j.version)throw Error('版本信息不完整');
+    setText('fw_ver',j.version+(j.build?' · '+j.build:''));
+    setText('fw_date',[j.date,j.time].filter(Boolean).join(' ')||'-');
+    setText('fw_idf',j.idf||'-');
+    setText('fw_part',j.running||'-');
+    setText('topStatusFw','v'+String(j.version).replace(/^v/i,''));
+    setText('ov_fw',j.version);
+    setText('versionLog','');
+    configVersionLoaded=true;
+  }catch(e){
+    if(!configPageReads.signal.aborted)setText('versionLog','无法读取版本，请稍后重试。');
+  }finally{button.disabled=false;}
+}
+
+function pnLog(s,cls){const el=document.getElementById('pnLog');el.className='log'+(cls?' '+cls:'');el.textContent=s;}
+let pnActivePanel=0;
+let pnActiveBusy=0;
+let pnPendingPanel=0;
+let pnActiveAc073Driver=null;
+let pnPendingAc073Driver=null;
+let pnAc073DriverOptions=[];
+let pnAc073DriverReady=false;
+let pnActiveAc057Driver=null;
+let pnPendingAc057Driver=null;
+let pnAc057DriverOptions=[];
+let pnAc057DriverReady=false;
+let pnConfigurationBusy=false;
+let pnPanelSaveBusy=false;
+let pnPanelLoadVersion=0;
+let pnPanelRead;
+let pnPanelEditVersion=0;
+let pnPanelLoaded=false;
+let pnEdition=null;
+let pnPanelRecoveryRequired=false;
+let pnSmartValue=null;
+let pnSmartSaving=false;
+const pnRefreshMode=document.getElementById('pnRefreshMode');
+const pnRotation=document.getElementById('pnRotation');
+let pnActiveRotation=null;
+const rotationText=deg=>deg===180?'倒置 180°':'正常 0°';
+
+function pnRefreshNote(text='切换即保存，无需重启',cls=''){
+  const el=document.getElementById('pnRefreshNote');
+  el.className='sub '+cls;
+  el.textContent=text;
+}
+
+const pnRotatableIds=new Set([0,26,27,35,36,37,38,40,41]);
+const canRotatePanel=id=>pnRotatableIds.has(normalizePanelId(id));
+
+function updateRefreshMode(){
+  pnRotation.hidden=pnActiveRotation===null||!canRotatePanel(document.getElementById('pnPanel').value)||!pnPanelLoaded||pnPanelRecoveryRequired;
+  pnRotation.disabled=pnRotation.hidden||pnConfigurationBusy||pnPanelSaveBusy||!!pnPanelRead;
+  const visible=pnSmartValue!==null&&pnPanelLoaded&&!pnPanelRecoveryRequired&&
+    pnActivePanel===37&&pnPendingPanel===37&&document.getElementById('pnPanel').value==='37'&&
+    document.getElementById('pnBusy').value===String(pnActiveBusy);
+  pnRefreshMode.hidden=!visible;
+  pnRefreshMode.disabled=!visible||pnConfigurationBusy||pnPanelSaveBusy||!!pnPanelRead;
+  if(visible&&!pnSmartSaving){
+    pnRefreshMode.querySelector(pnSmartValue?'input[value=smart]':'input[value=full]').checked=true;
+  }
+}
+
+pnRefreshMode.addEventListener('change',async event=>{
+  if(pnRefreshMode.hidden||pnRefreshMode.disabled||!event.target.checked)return;
+  const enabled=event.target.value==='smart';
+  if(enabled===pnSmartValue)return;
+  pnSmartSaving=true;
+  setPanelSaveBusy(true);
+  const version=pnPanelLoadVersion;
+  pnRefreshNote('保存中…');
+  try{
+    const result=await postPanelConfig({jd37_smart:enabled});
+    if(version!==pnPanelLoadVersion)return;
+    if(result.jd37_smart!==enabled){pnRefreshNote('设备未确认，请刷新屏幕配置','bad');return;}
+    pnSmartValue=enabled;
+    pnRefreshNote('已保存，无需重启','ok');
+  }catch(e){
+    if(version===pnPanelLoadVersion)pnRefreshNote(e.panelResultUnknown?'保存结果未知，请刷新屏幕配置':'未保存，请重试或刷新屏幕配置','bad');
+  }finally{
+    if(version===pnPanelLoadVersion){
+      pnSmartSaving=false;
+      setPanelSaveBusy(false);
+    }
+  }
+});
+
+function ac073DriverLabel(id){
+  const option=pnAc073DriverOptions.find(option=>option.id===id);
+  return option?option.name+' ['+id+']':(id||'暂不可用');
+}
+
+function ac057DriverLabel(id){
+  const option=pnAc057DriverOptions.find(option=>option.id===id);
+  return option?option.name+' ['+id+']':(id||'暂不可用');
+}
+
+function loadAc057DriverConfig(config){
+  pnActiveAc057Driver=typeof config.active_ac057_driver==='string'?config.active_ac057_driver:null;
+  pnPendingAc057Driver=typeof config.pending_ac057_driver==='string'?config.pending_ac057_driver:null;
+  const ids=new Set();
+  pnAc057DriverOptions=Array.isArray(config.ac057_driver_options)?config.ac057_driver_options.filter(option=>{
+    if(!option||!['ac057-waveshare-v3','ac057-zephyr-init-v1'].includes(option.id)||typeof option.name!=='string'||!option.name||ids.has(option.id))return false;
+    ids.add(option.id);return true;
+  }):[];
+  pnAc057DriverReady=ids.has(pnActiveAc057Driver)&&ids.has(pnPendingAc057Driver);
+  const select=document.getElementById('pnAc057Driver');select.replaceChildren();
+  if(pnAc057DriverReady){
+    pnAc057DriverOptions.forEach(option=>{const el=document.createElement('option');el.value=option.id;el.textContent=option.name+(option.experimental?'（试验）':'');select.appendChild(el);});
+    select.value=pnPendingAc057Driver;
+  }else{
+    const el=document.createElement('option');el.value='';el.textContent='驱动方案暂不可用';select.appendChild(el);
+  }
+}
+
+function updateAc073DriverVisibility(){
+  updateRefreshMode();
+  const field=document.getElementById('pnAc073DriverField');
+  const select=document.getElementById('pnAc073Driver');
+  field.hidden=normalizePanelId(document.getElementById('pnPanel').value)!==55;
+  select.disabled=!pnAc073DriverReady||pnConfigurationBusy||pnPanelSaveBusy;
+  document.getElementById('pn_ac073_current').textContent=pnAc073DriverReady
+    ? '当前运行：'+(pnActivePanel===55?ac073DriverLabel(pnActiveAc073Driver):'未启用 ID55')+'；待生效驱动：'+ac073DriverLabel(pnPendingAc073Driver)+(pnConfigurationBusy?'；设备刷新中，暂不可修改。':'')
+    : '驱动方案暂不可用，请刷新重试；屏幕型号和 BUSY 仍可保存。';
+  document.getElementById('pnSavePanelBtn').disabled=pnConfigurationBusy||pnPanelSaveBusy;
+  document.getElementById('pnRevertPanelBtn').disabled=pnConfigurationBusy||pnPanelSaveBusy;
+  document.getElementById('pnRefreshPanelBtn').disabled=pnPanelSaveBusy;
+  document.getElementById('pnPanel').disabled=pnPanelSaveBusy||!pnEdition;
+  document.getElementById('pnFinder').disabled=pnPanelSaveBusy||pnEdition!=='all';
+  const panelOption=document.getElementById('pnPanel').selectedOptions[0];
+  const fixedBusy=['e6','e7'].includes(panelOption?.dataset.ink);
+  const busy=document.getElementById('pnBusy');
+  if(fixedBusy)busy.value=panelOption.dataset.busyIdle;
+  busy.disabled=pnPanelSaveBusy||fixedBusy;
+  document.getElementById('pnBusyFixedHint').hidden=!fixedBusy;
+  document.getElementById('pnSavePanelBtn').textContent=pnPanelSaveBusy&&!pnSmartSaving?'保存中…':pnPanelRecoveryRequired?'恢复并重启':'保存并重启';
+  const ac057Field=document.getElementById('pnAc057DriverField');
+  ac057Field.hidden=normalizePanelId(document.getElementById('pnPanel').value)!==58;
+  document.getElementById('pnAc057Driver').disabled=!pnAc057DriverReady||pnConfigurationBusy||pnPanelSaveBusy;
+  document.getElementById('pn_ac057_current').textContent=pnAc057DriverReady
+    ? '当前运行：'+(pnActivePanel===58?ac057DriverLabel(pnActiveAc057Driver):'未启用 ID58')+'；待生效：'+ac057DriverLabel(pnPendingAc057Driver)+(pnConfigurationBusy?'；设备刷新中。':'')
+    : 'AC057驱动信息尚未加载；当前固件可能不支持方案切换。';
+}
+
+function loadAc073DriverConfig(config){
+  pnActiveAc073Driver=typeof config.active_ac073_driver==='string'?config.active_ac073_driver:null;
+  pnPendingAc073Driver=typeof config.pending_ac073_driver==='string'?config.pending_ac073_driver:null;
+  const ids=new Set();
+  pnAc073DriverOptions=Array.isArray(config.ac073_driver_options)?config.ac073_driver_options.filter(option=>{
+    if(!option||typeof option.id!=='string'||!option.id||typeof option.name!=='string'||!option.name||ids.has(option.id))return false;
+    ids.add(option.id);return true;
+  }):[];
+  pnAc073DriverReady=ids.has(pnActiveAc073Driver)&&ids.has(pnPendingAc073Driver);
+  pnConfigurationBusy=config.configuration_read_only_busy===true;
+  const select=document.getElementById('pnAc073Driver');
+  select.replaceChildren();
+  if(pnAc073DriverReady){
+    pnAc073DriverOptions.forEach(option=>{
+      const el=document.createElement('option');
+      el.value=option.id;el.textContent=option.name+(option.experimental?'（实验版）':'');
+      select.appendChild(el);
+    });
+    select.value=pnPendingAc073Driver;
+  }else{
+    const option=document.createElement('option');
+    option.value='';option.textContent='驱动方案暂不可用';select.appendChild(option);
+  }
+  loadAc057DriverConfig(config);
+  updateAc073DriverVisibility();
+}
+
+function panelConfigLabel(panel,busy,driver){
+  return (panelNames[panel]||panel)+'，BUSY='+busy+(driver&&[55,58].includes(panel)?'，驱动方案：'+(panel===58?ac057DriverLabel(driver):ac073DriverLabel(driver)):'');
+}
+
+async function readPanelResponse(response,requireOk=false){
+  const text=await response.text();
+  let config;try{config=JSON.parse(text);}catch(_){}
+  if(!response.ok||!config||typeof config!=='object'||Array.isArray(config)||config.ok===false||(requireOk&&config.ok!==true)){
+    const detail=[config?.msg,config?.error].filter(value=>typeof value==='string'&&value.trim()).join(' · ');
+    const error=new Error(detail||text.trim()||'HTTP '+response.status);
+    error.panelResultUnknown=requireOk&&(response.status===504||config?.error==='ESP_ERR_TIMEOUT');
+    throw error;
+  }
+  return config;
+}
+
+function setPanelSaveBusy(busy){
+  pnPanelSaveBusy=busy;
+  if(busy){pnPanelLoadVersion++;pnPanelRead?.abort();}
+  updateAc073DriverVisibility();
+}
+
+async function postPanelConfig(payload){
+  try{
+    return await writeConfig('/panel_config',payload,response=>readPanelResponse(response,true));
+  }catch(error){
+    if(error.name==='TimeoutError'||error instanceof TypeError){
+      const uncertain=new Error(error.name==='TimeoutError'?'等待设备响应超时，请刷新读取配置后再决定是否重试。':'设备连接中断，请重新连接并刷新读取配置后再决定是否重试。');
+      uncertain.panelResultUnknown=true;
+      throw uncertain;
+    }
+    throw error;
+  }
+}
+
+const uiColorProfiles=[
+  ['balanced','平衡'],['warm','暖黄'],['vivid','醒目红'],['mono','黑白']
+];
+
+function uiColorLog(s,cls){
+  const el=document.getElementById('uiColorLog');
+  if(!el)return;
+  el.className='log'+(cls?' '+cls:'');el.textContent=s;
+}
+
+function initUiColorSelects(){
+  document.querySelectorAll('[data-ui-color-page]').forEach(function(el){
+    if(el.options.length)return;
+    uiColorProfiles.forEach(function(p){
+      var o=document.createElement('option');o.value=p[0];o.textContent=p[1];el.appendChild(o);
+    });
+  });
+}
+
+function updateUiColorVisibility(){
+  const panel=document.getElementById('uiColorPanel');
+  if(!panel)return;
+  const selected=normalizePanelId(document.getElementById('pnPanel').value);
+  const visible=pnActivePanel===37||pnPendingPanel===37||selected===37;
+  panel.hidden=!visible;
+  if(visible)loadUiColorConfig();
+}
+
+let linkedPanelId=new URLSearchParams(location.search).get('select_panel');
+function setupPanelFinder(){
+  const byId=id=>document.getElementById(id);
+  const panel=byId('pnPanel'), search=byId('pnSearch'), more=byId('pnMore');
+  const driver=byId('pnDriverFilter'), size=byId('pnSizeFilter'), ink=byId('pnInkFilter');
+  const count=byId('pnSearchCount'), matches=byId('pnMatches'), clear=byId('pnClearFilters');
+  const colors={bw:'黑白',bwr:'黑白红',bwy:'黑白黄',bwry:'黑白红黄',e6:'六色',e7:'七色'};
+  const inkTerms={bw:['黑白','双色','2色'],bwr:['黑白红','三色','3色'],bwy:['黑白黄','三色','3色'],bwry:['黑白红黄','四色','4色'],e6:['六色','6色'],e7:['七色','7色']};
+  const knownInkTerms=new Set(Object.values(inkTerms).flat());
+  const normalize=text=>text.normalize('NFKC').toLowerCase().replace(/[×＊*]/g,'x').replace(/[\s_－–—-]/g,'');
+  const groups=Array.from(panel.children,group=>({group,label:group.label,options:[...group.children]}));
+  const catalog=Array.from(panel.options,option=>{
+    const info=JSON.parse(option.dataset.panelInfo);
+    const drivers=option.dataset.drivers.split(','), sizes=option.dataset.sizes.split(',').map(Number);
+    const family=option.dataset.ink;
+    const keys=[option.textContent,...info.aliases,...drivers,family].map(normalize);
+    return {option,id:Number(option.value),drivers,sizes,family,keys,label:option.textContent};
+  });
+  // Preserve the actual controls (including their handlers and saved values) when moving them.
+  const compactNames={
+    0:'黑白红 · SSD1619（默认）',26:'黑白 · 威峰 WFH0420CZ35',27:'黑白红 · UC 系列',
+    35:'黑白 · SSD1619A',36:'黑白红 · SSD1619（参考）',37:'黑白红黄 · JD79668',
+    38:'黑白红 · SSD1683',40:'黑白 · SSD1683',41:'黑白红 · FPC-194'
+  };
+  const finder=byId('pnFinder'), grid=byId('pnSelectionGrid');
+  const advanced=byId('panelMoreSettings').querySelector('.more-settings-body');
+  const runtime=byId('pnRuntime'), busyGroup=byId('pnBusyGroup');
+  const busyHelp=busyGroup.querySelector('[data-help]'), fullBusyHelp=busyHelp.dataset.help;
+  const heading=byId('panel').querySelector('.section-title h2');
+  const panelTitle=heading.textContent;
+  const hint=heading.nextElementSibling, fullHint=hint.textContent;
+  function setLayout(compact){
+    finder.hidden=compact;
+    byId('pnPanelDetails').hidden=compact;
+    grid.classList.toggle('single-panel',compact);
+    heading.textContent=compact?'4.2 寸屏幕':panelTitle;
+    hint.textContent=compact?'按型号和墨色选择，保存后自动重启。':fullHint;
+    busyHelp.dataset.help=compact?'根据屏幕型号自动设置。仅在已确认空闲电平不符时手动修改。':fullBusyHelp;
+    if(compact){
+      advanced.prepend(runtime,busyGroup);
+      grid.after(pnRotation,pnRefreshMode);
+    }else{
+      finder.before(runtime,pnRotation,pnRefreshMode);
+      grid.append(busyGroup);
+    }
+    grid.hidden=false;
+    catalog.forEach(m=>{
+      m.option.textContent=compact&&compactNames[m.id]||m.label;
+      m.option.hidden=false;
+    });
+  }
+  /* Reset stale filters when changing the reported edition. */
+  function resetFilters(){
+    search.value=driver.value=size.value=ink.value='';
+    more.checked=browseAll=filtering=false;
+    matches.hidden=true;
+    matches.replaceChildren();
+    count.textContent='';
+  }
+  let models=catalog;
+  const ids=new Set();
+  function fill(select,values,format){
+    select.length=1;
+    for(const value of values)select.add(new Option(format(value),String(value)));
+  }
+  function setEdition(edition){
+    const next=edition==='msp42'?'msp42':'all';
+    if(next===pnEdition)return;
+    const compact=next==='msp42';
+    resetFilters();
+    setLayout(compact);
+    // The first size is the exact panel size. Search aliases never grant support.
+    models=compact?catalog.filter(m=>m.sizes[0]===420):catalog;
+    ids.clear();
+    for(const m of models)ids.add(m.id);
+    for(const {group,label,options} of groups){
+      group.replaceChildren(...options.filter(option=>ids.has(Number(option.value))));
+      group.label=compact?'4.2 寸':label;
+      group.hidden=false;
+    }
+    panel.replaceChildren(...groups.map(g=>g.group).filter(group=>group.children.length));
+    fill(driver,[...new Set(models.flatMap(m=>m.drivers))].sort((a,b)=>a.localeCompare(b,'zh-CN',{numeric:true})),String);
+    fill(size,compact?[420]:[...new Set(models.flatMap(m=>m.sizes))].sort((a,b)=>a-b),v=>(v/100)+' 寸');
+    fill(ink,Object.keys(colors).filter(k=>models.some(m=>m.family===k)),k=>colors[k]);
+    byId('pnEdition').textContent=compact?'4.2 寸版':edition==='all'?'全屏版':'驱动配置';
+    pnEdition=next;
+  }
+
+  function matchTerm(m,t){
+    const id=/^(?:id|#)(\d+)$/.exec(t);
+    if(id)return m.id===normalizePanelId(id[1]);
+    if(/^\d+$/.test(t)&&ids.has(normalizePanelId(t)))return m.id===normalizePanelId(t);
+    const inches=/^(\d+(?:\.\d+)?)(?:寸|")$/.exec(t)||/^(\d+\.\d+)$/.exec(t);
+    if(inches)return m.sizes.includes(Math.round(Number(inches[1])*100));
+    if(Object.hasOwn(colors,t))return m.family===t;
+    if(knownInkTerms.has(t))return inkTerms[m.family].includes(t);
+    return m.keys.some(key=>key.includes(t));
+  }
+  let filtering=false,browseAll=more.checked;
+  function render(){
+    if(pnEdition==='msp42')return;
+    const query=search.value.normalize('NFKC').trim().toLowerCase()
+      .replace(/(\d)\s*[x×＊*]\s*(\d)/g,'$1x$2')
+      .replace(/(\d)\s*(?:英寸|吋|寸|inches\b|inch\b|in\b|″|")/g,'$1寸')
+      .replace(/(?:\bid\s*[:#]?\s*|#\s*)(\d+)/g,'id$1');
+    const terms=query.split(/\s+/).filter(Boolean).map(normalize);
+    const active=Boolean(terms.length||driver.value||size.value||ink.value);
+    if(active!==filtering){more.checked=active||browseAll;filtering=active}
+    const found=[];
+    for(const m of models){
+      const keep=m.option.selected||m.id===pnActivePanel||m.id===pnPendingPanel;
+      const inScope=more.checked||m.option.hasAttribute('data-retail')||keep;
+      const hit=inScope&&(!driver.value||m.drivers.includes(driver.value))
+        &&(!size.value||m.sizes.includes(Number(size.value)))&&(!ink.value||m.family===ink.value)
+        &&terms.every(t=>matchTerm(m,t));
+      m.option.hidden=!hit&&!keep;
+      if(hit)found.push(m);
+    }
+    for(const group of panel.querySelectorAll('optgroup'))group.hidden=![...group.children].some(o=>!o.hidden);
+    clear.disabled=!active;
+    count.textContent=active?(found.length?'匹配 '+found.length+' 款屏幕':'没有匹配的屏幕，可调整或清除筛选。'):'可选 '+found.length+' 款屏幕';
+    matches.hidden=!active||!found.length;
+    const fragment=document.createDocumentFragment();
+    if(active)for(const m of found){
+      const button=document.createElement('button');
+      button.type='button';button.dataset.panelId=m.option.value;
+      button.setAttribute('aria-pressed',String(m.option.selected));
+      const title=document.createElement('span');title.textContent=m.option.textContent;
+      const meta=document.createElement('small');meta.textContent='ID '+m.id+' · '+m.drivers.join(' / ');
+      button.append(title,meta);fragment.append(button);
+    }
+    matches.replaceChildren(fragment);
+  }
+  search.addEventListener('input',render);
+  for(const field of [driver,size,ink])field.addEventListener('change',render);
+  more.addEventListener('change',()=>{browseAll=more.checked;render()});
+  clear.addEventListener('click',()=>{
+    search.value=driver.value=size.value=ink.value='';
+    render();search.focus();
+  });
+  matches.addEventListener('click',e=>{
+    const button=e.target.closest('button[data-panel-id]');
+    if(!button||panel.disabled||pnPanelSaveBusy||panel.value===button.dataset.panelId)return;
+    panel.value=button.dataset.panelId;
+    panel.dispatchEvent(new Event('change',{bubbles:true}));
+    // Keep the candidate list available, including for a second comparison.
+    matches.querySelector('[aria-pressed="true"]')?.focus({preventScroll:true});
+  });
+  return {render,setEdition};
+}
+
+const {render:filterPanelOptions,setEdition:setPanelEdition}=setupPanelFinder();
+
+function applyPanelBusyDefault(){
+  filterPanelOptions();
+  const option=document.getElementById('pnPanel').selectedOptions[0];
+  if(option&&['0','1'].includes(option.dataset.busyIdle))document.getElementById('pnBusy').value=option.dataset.busyIdle;
+  updatePanelDetails();
+  updateAc073DriverVisibility();
+  updateUiColorVisibility();
+}
+
+function panelBusySummary(panel, idle, modelDefault){
+  const label = value => value === 1 ? '高（1）' : '低（0）';
+  if (modelDefault !== 0 && modelDefault !== 1) {
+    const entry = document.querySelector('#pnPanel option[value="'+panel+'"]');
+    if (entry && ['0','1'].includes(entry.dataset.busyIdle)) modelDefault = Number(entry.dataset.busyIdle);
+  }
+  const actual = 'ID'+panel+' 空闲'+label(idle);
+  if (modelDefault !== 0 && modelDefault !== 1) return actual;
+  return actual+'，型号默认'+label(modelDefault)+(idle !== modelDefault ? '（当前配置与默认值不同）' : '');
+}
+
+function updatePanelDetails(){
+  const option=document.getElementById('pnPanel').selectedOptions[0];
+  const target=document.getElementById('pnPanelDetails');
+  if(!target)return;
+  if(pnEdition==='msp42'){target.textContent='';return;}
+  try{
+    const info=JSON.parse(option?.dataset.panelInfo||'null');
+    const aliases=info?.aliases.filter((name,i,all)=>!all.some((other,j)=>j!==i&&other.length>name.length&&other.includes(name)));
+    target.textContent=info?'固定 ID：'+info.id+'\n驱动：'+option.dataset.drivers.split(',').join(' / ')+'\n型号与别名：'+aliases.join(' / ')+'\n适配说明：'+info.note+'\n资料记录：'+info.sources.map(s=>s.split('/').pop()).join('、'):'';
+  }catch{target.textContent='型号说明暂时不可用';}
+}
+
+async function loadUiColorConfig(){
+  const panel=document.getElementById('uiColorPanel');
+  if(!panel||panel.hidden)return;
+  initUiColorSelects();
+  try{
+    const load=MspAPI.beginLoad('config-ui-colors');
+    const j=await readConfig('/ui_color_config');
+    if(!load.current()||panel.hidden)return;
+    Object.keys(j.profiles||{}).forEach(function(key){
+      const el=document.querySelector('[data-ui-color-page="'+key+'"]');
+      if(el)el.value=j.profiles[key];
+    });
+    uiColorLog(j.applicable?'配色已生效，下一次切换或刷新页面即可看到变化。':'已保存预设；JD79668 重启生效后将使用这些配色。','ok');
+  }catch(e){uiColorLog('配色加载失败: '+e,'bad');}
+}
+
+async function saveUiColorConfig(){
+  const profiles={};
+  document.querySelectorAll('[data-ui-color-page]').forEach(function(el){
+    profiles[el.dataset.uiColorPage]=el.value;
+  });
+  uiColorLog('保存中…');
+  try{
+    const r=await fetch('/ui_color_config',epdFetchOpts({method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({profiles:profiles})}));
+    if(!r.ok)throw new Error('HTTP '+r.status);
+    await epdReadJSON(r);
+    uiColorLog('已保存，下一次切换或刷新页面时生效。','ok');
+  }catch(e){uiColorLog('配色保存失败: '+e,'bad');}
+}
+
+async function resetUiColorConfig(){
+  if(!confirm('将所有页面恢复为平衡配色？'))return;
+  uiColorLog('正在恢复…');
+  try{
+    const r=await fetch('/ui_color_config',epdFetchOpts({method:'POST',headers:{'Content-Type':'application/json'},body:'{"reset":true}'}));
+    if(!r.ok)throw new Error('HTTP '+r.status);
+    await epdReadJSON(r);
+    await loadUiColorConfig();
+  }catch(e){uiColorLog('恢复失败: '+e,'bad');}
+}
+
+function normalizePanelId(panel){
+  return Number(panel)===39 ? 38 : Number(panel);
+}
+
+const panelNames={};
+document.querySelectorAll('#pnPanel option').forEach(option=>{
+  panelNames[Number(option.value)]=option.textContent.trim();
+});
+
+async function loadPanel(allowWhileSaving=false){
+  if(pnPanelSaveBusy&&!allowWhileSaving)return false;
+  const version=++pnPanelLoadVersion;
+  const editVersion=pnPanelEditVersion;
+  pnPanelRead?.abort();
+  const controller=new AbortController();
+  pnPanelRead=controller;
+  updateAc073DriverVisibility();
+  try{
+    const j=await readConfig('/panel_config',{signal:controller.signal,timeoutMs:10000},readPanelResponse);
+    if(version!==pnPanelLoadVersion||controller.signal.aborted||editVersion!==pnPanelEditVersion)return false;
+    setPanelEdition(j.edition);
+    const pendingRaw=(j.pending_panel!==undefined)?j.pending_panel:j.panel;
+    const activeRaw=(j.active_panel!==undefined)?j.active_panel:j.panel;
+    const pending=normalizePanelId(pendingRaw);
+    const active=normalizePanelId(activeRaw);
+    const pendingBusy=(j.pending_busy_idle!==undefined)?j.pending_busy_idle:j.busy_idle;
+    pnActivePanel=active;
+    const lab=document.getElementById('gray42Lab');
+    const methods={'uc8176-exposure':'UC8176 分段曝光','ssd1619-exposure':'SSD1619 脉宽实验','ssd1683-exposure':'SSD1683 脉宽实验','jd79668-history':'JD79668 黑白转场实验'};
+    const hink=active===61&&j.gray61_trial===true;
+    lab.hidden=!hink&&!Object.hasOwn(methods,j.gray42_trial);
+    lab.querySelector('summary').textContent=hink?'5.83 寸灰阶实验':'4.2 寸灰阶实验';
+    lab.dataset.hink=hink?'1':'0';
+    document.getElementById('gray61Grain').hidden=!hink||j.gray61_grain_card!==true;
+    const liftOption=document.getElementById('gray61Lift');
+    liftOption.hidden=liftOption.disabled=!hink||j.gray61_lift!==true;
+    if(liftOption.disabled&&document.getElementById('gray61Profile').value==='lift')document.getElementById('gray61Profile').value='v2';
+    document.getElementById('gray61ProfileRow').hidden=!hink||j.gray61_trial_version!==2;
+    const modeRow=document.getElementById('gray42ModeRow');
+    modeRow.hidden=hink || j.bwr42_trial!==true || lab.hidden;
+    const v2=document.getElementById('gray42V2'), mode=document.getElementById('gray42Mode');
+    v2.disabled=v2.hidden=modeRow.hidden||j.bwr42_trial_version!==2;
+    if(v2.disabled&&mode.value==='bwr2')mode.value=modeRow.hidden?'mono':'bwr';
+    if(lab.dataset.panel!==String(activeRaw)||modeRow.hidden)mode.value=modeRow.hidden?'mono':'bwr';
+    if(lab.dataset.panel!==String(activeRaw))document.getElementById('gray42Result').textContent='';
+    lab.dataset.panel=String(activeRaw);
+    lab.dataset.monoMethod=hink?'当前 ID61 · UC8179 单脉冲试刷。两端为原厂黑白，中间 14 格用于观察实际灰阶。':
+      lab.hidden?'':'当前 ID'+activeRaw+' · '+methods[j.gray42_trial]+'。'+(j.gray42_trial==='jd79668-history'?'比较 16 种转场，可能只看到黑白两档。':'输入为 16 档，实际层次数以屏幕为准。');
+    updateGray42Mode(false);
+    pnPendingPanel=pending;
+    pnActiveBusy=j.busy_idle;
+    document.getElementById('pnPanel').value=pending;
+    pnPanelRecoveryRequired=j.configuration_recovery_required===true;
+    pnActiveRotation=[0,180].includes(j.rotation)&&[0,180].includes(j.pending_rotation)?j.rotation:null;
+    if(pnActiveRotation!==null){
+      pnRotation.querySelector('input[value="'+j.pending_rotation+'"]').checked=true;
+      document.getElementById('pnRotationNote').textContent=j.pending_rotation!==j.rotation?'当前'+rotationText(j.rotation)+'，重启后切换':'保存并重启后生效';
+    }
+    pnSmartValue=j.jd37_smart_supported===true&&typeof j.jd37_smart==='boolean'&&
+      !j.reboot_required&&!j.reboot_scheduled&&pendingBusy===j.busy_idle?j.jd37_smart:null;
+    if(j.configuration_read_only_busy===true)pnRefreshNote('设备正忙，请稍后刷新配置');
+    else pnRefreshNote();
+    updatePanelDetails();
+    document.getElementById('pnBusy').value=(pendingBusy===1)?'1':'0';
+    loadAc073DriverConfig(j);
+    const revertBtn=document.getElementById('pnRevertPanelBtn');
+    if(revertBtn) revertBtn.style.display=j.reboot_required&&!pnPanelRecoveryRequired?'':'none';
+    document.getElementById('pn_current').textContent=pnPanelRecoveryRequired?'配置待恢复':panelNames[active]||'未知';
+    document.getElementById('pn_res').textContent=j.width+'×'+j.height+([55,58].includes(active)?' (七色)':j.has_yellow?' (BW+R+Y)':(j.has_red?' (BW+R)':' (BW)'));
+    const activeBusyText = panelBusySummary(active, j.busy_idle, j.default_busy_idle);
+    const savedBusyText = active === pending && j.busy_idle === pendingBusy ? '与运行值一致' :
+      panelBusySummary(pending, pendingBusy, j.pending_default_busy_idle);
+    document.getElementById('pn_busy_current').textContent=pnPanelRecoveryRequired?'恢复后生效':'运行中 '+activeBusyText+'；已保存 '+savedBusyText;
+    setText('topStatusPanel',j.width+'×'+j.height);
+    setText('ov_panel',j.width+'×'+j.height);
+    if(pnPanelRecoveryRequired) pnLog(pnEdition==='msp42'?'原屏幕配置不可用。请核对实际连接的 4.2 寸屏幕型号，再点击「恢复并重启」。':'屏幕配置损坏。请选择实际连接的屏幕，再点击「恢复并重启」。','bad');
+    else if(j.reboot_required&&pnActiveRotation!==null&&j.pending_rotation!==pnActiveRotation&&active===pending&&pnActiveBusy===pendingBusy)
+      pnLog('当前方向为'+rotationText(pnActiveRotation)+'，重启后切换为'+rotationText(j.pending_rotation)+'。如需取消，请点「改回当前屏幕」。','warn');
+    else if(j.reboot_required) pnLog('注意：下次重启会切到 '+panelConfigLabel(pending,pendingBusy,pending===58?pnPendingAc057Driver:pnPendingAc073Driver)+'；当前仍在运行 '+panelConfigLabel(active,pnActiveBusy,active===58?pnActiveAc057Driver:pnActiveAc073Driver)+'。如果这是误选，请点“改回当前屏幕”。','bad');
+    else pnLog(pnEdition==='msp42'?'':'已加载当前屏幕配置。');
+    updateUiColorVisibility();
+    pnPanelLoaded=true;
+    if(linkedPanelId!==null){
+      const id=/^\d+$/.test(linkedPanelId)?normalizePanelId(Number(linkedPanelId)):-1;
+      linkedPanelId=null;
+      const sel=document.getElementById('pnPanel');
+      if([...sel.options].some(o=>Number(o.value)===id)){
+        sel.value=String(id);sel.dispatchEvent(new Event('change',{bubbles:true}));
+        pnLog('已选中屏幕型号，请核对后点击「'+(pnPanelRecoveryRequired?'恢复并重启':'保存并重启')+'」。');
+      }
+    }
+    filterPanelOptions();
+    return true;
+  }catch(e){
+    if(version!==pnPanelLoadVersion||controller.signal.aborted)return false;
+    pnConfigurationBusy=false;
+    pnSmartValue=null;
+    if(pnPanelRecoveryRequired)pnPanelLoaded=false;
+    pnPanelRecoveryRequired=false;
+    pnAc073DriverReady=false;
+    pnAc057DriverReady=false;
+    updateAc073DriverVisibility();
+    pnLog(e.name==='TimeoutError'?'读取屏幕配置超时，请检查连接后刷新重试。':'加载失败: '+e,'bad');
+    return false;
+  }finally{if(pnPanelRead===controller){pnPanelRead=null;updateRefreshMode();}}
+}
+
+async function savePanel(){
+  if(pnPanelSaveBusy)return;
+  if(!pnPanelLoaded){pnLog('请先刷新读取屏幕配置。','bad');return;}
+  const selected=document.getElementById('pnPanel').selectedOptions[0];
+  if(!selected||(pnEdition==='msp42'&&selected.dataset.sizes?.split(',')[0]!=='420')){
+    pnLog('请选择本版支持的屏幕型号。','bad');return;
+  }
+  const panel=normalizePanelId(selected.value);
+  const busy_idle=parseInt(document.getElementById('pnBusy').value);
+  if(pnConfigurationBusy){pnLog('设备正在刷新，暂不能修改屏幕配置，请稍后刷新重试。','bad');return;}
+  const recovering=pnPanelRecoveryRequired;
+  const payload={panel,busy_idle};
+  if(recovering)payload.recover=true;
+  else if(pnActiveRotation!==null&&canRotatePanel(panel))payload.rotation=Number(pnRotation.querySelector('input:checked').value);
+  const driver=document.getElementById('pnAc073Driver').value;
+  if(panel===55&&pnAc073DriverReady&&pnAc073DriverOptions.some(option=>option.id===driver))payload.ac073_driver=driver;
+  const ac057Driver=document.getElementById('pnAc057Driver').value;
+  if(panel===58&&pnAc057DriverReady&&pnAc057DriverOptions.some(option=>option.id===ac057Driver))payload.ac057_driver=ac057Driver;
+  const label=panelConfigLabel(panel,busy_idle,payload.ac057_driver||payload.ac073_driver)+
+    (payload.rotation===undefined?'':' · '+rotationText(payload.rotation));
+  const experimental=panel===58&&pnAc057DriverOptions.some(option=>option.id===payload.ac057_driver&&option.experimental);
+  const prompt=recovering?'确定恢复屏幕配置为 '+label+'？此操作只替换损坏的屏幕设置，WiFi 与图库会保留。':
+    '确定保存屏幕配置：'+label+'？保存成功后设备会按需自动重启。';
+  if(!confirm(prompt+(experimental?' 此初始化方案为试验项，实屏效果待验证。':''))) return;
+  const edits=pnPanelEditVersion;
+  setPanelSaveBusy(true);
+  pnLog('保存中…');
+  try{
+    const j=await postPanelConfig(payload);
+    if(j.ok){
+      pnPanelRecoveryRequired=false;
+      pnPendingPanel=panel;
+      if(j.reboot_required||j.reboot_scheduled)pnSmartValue=null;
+      if(payload.ac073_driver)pnPendingAc073Driver=payload.ac073_driver;
+      if(payload.ac057_driver)pnPendingAc057Driver=payload.ac057_driver;
+      document.getElementById('pnRevertPanelBtn').style.display=j.reboot_required||j.reboot_scheduled?'':'none';
+      updateAc073DriverVisibility();
+      if(j.reboot_scheduled){
+        const onlyRotation=payload.rotation!==undefined&&payload.rotation!==pnActiveRotation&&panel===pnActivePanel&&busy_idle===pnActiveBusy;
+        pnLog(onlyRotation?'方向已保存，当前刷新结束后设备将自动重启，切换为'+rotationText(payload.rotation)+'。':
+          recovering?'屏幕配置已恢复，设备将自动重启并使用 '+label+'。':
+          '已保存，当前刷新结束后设备将自动重启，切换到 '+label+'；当前仍在运行 '+panelConfigLabel(pnActivePanel,pnActiveBusy,pnActivePanel===58?pnActiveAc057Driver:pnActiveAc073Driver)+'。','ok');
+        if(edits===pnPanelEditVersion)setTimeout(function(){if(edits===pnPanelEditVersion)location.reload();},4500);
+        return;
+      }
+      if(j.reboot_required){
+        pnLog('屏幕配置已保存：'+label+'。自动重启任务启动失败，请手动重启设备使配置生效。','bad');
+        return;
+      }
+      if(edits!==pnPanelEditVersion){pnLog('已保存提交时的屏幕配置，后续编辑尚未保存。','warn');return;}
+      if(await loadPanel(true))pnLog('设置已保存，无需重启。（'+label+'）','ok');
+      else pnLog('配置已保存，但重新读取失败，请点“刷新”确认当前配置。','bad');
+    }
+  }catch(e){pnLog((e.panelResultUnknown?'保存结果尚未确认：':'保存失败: ')+(e.message||String(e)),'bad');}
+  finally{setPanelSaveBusy(false);}
+}
+
+async function revertPanelPending(){
+  if(pnPanelSaveBusy)return;
+  if(!pnPanelLoaded){pnLog('请先刷新读取屏幕配置。','bad');return;}
+  const panel=normalizePanelId(pnActivePanel);
+  const busy_idle=pnActiveBusy;
+  if(pnConfigurationBusy){pnLog('设备正在刷新，暂不能修改屏幕配置，请稍后刷新重试。','bad');return;}
+  const payload={panel,busy_idle};
+  if(pnActiveRotation!==null&&canRotatePanel(panel))payload.rotation=pnActiveRotation;
+  if(panel===55&&pnAc073DriverReady)payload.ac073_driver=pnActiveAc073Driver;
+  if(panel===58&&pnAc057DriverReady)payload.ac057_driver=pnActiveAc057Driver;
+  const edits=pnPanelEditVersion;
+  setPanelSaveBusy(true);
+  pnLog('正在把待生效屏幕改回当前运行配置…');
+  try{
+    const j=await postPanelConfig(payload);
+    if(j.ok){
+      if(edits!==pnPanelEditVersion){pnLog('已改回设备配置，后续编辑尚未保存。','warn');return;}
+      if(await loadPanel(true))pnLog('已改回当前运行屏幕：'+panelConfigLabel(panel,busy_idle,payload.ac057_driver||payload.ac073_driver)+'。','ok');
+      else pnLog('已改回当前屏幕配置，但重新读取失败，请点“刷新”确认。','bad');
+    }
+  }catch(e){pnLog((e.panelResultUnknown?'改回结果尚未确认：':'改回失败: ')+(e.message||String(e)),'bad');}
+  finally{setPanelSaveBusy(false);}
+}
+
+let epdTestBusy=false;
+function updateGray42Mode(clear=true){
+  const el=id=>document.getElementById(id),mode=el('gray42Mode').value,bwr=mode!=='mono'&&!el('gray42ModeRow').hidden;
+  const lab=el('gray42Lab');
+  el('gray42Method').textContent=bwr?'当前 ID'+lab.dataset.panel+' · '+(mode==='bwr2'?'黑灰与红色分别设置脉冲时长。':'SSD1619 原版三色减淡实验。'):lab.dataset.monoMethod||'';
+  el('gray42Ramp').textContent=bwr?'刷三色色阶卡':'刷 16 格灰阶卡';
+  el('gray42Hint').textContent=bwr?'上排白到黑，下排白到红，每排 8 格。每排最右一格是原厂实色参照。照片等比居中，仅试刷一次。':'色卡上下两排方向相反。看最亮和最暗的相邻格能否分开。照片等比居中，仅试刷一次。';
+  if(clear)el('gray42Result').textContent='';
+}
+async function runGray42Trial(file,grainCard=false){
+  const el=id=>document.getElementById(id),lab=el('gray42Lab'),panel=lab.dataset.panel;
+  if(epdTestBusy||lab.hidden||!panel)return;
+  const hink=lab.dataset.hink==='1';
+  if(grainCard&&(!hink||file||el('gray61Grain').hidden))return;
+  const a51v2=hink&&!el('gray61ProfileRow').hidden&&el('gray61Profile').value==='v2';
+  const lift=hink&&!el('gray61Lift').disabled&&el('gray61Profile').value==='lift';
+  const mode=el('gray42Mode').value,bwr=!el('gray42ModeRow').hidden&&mode!=='mono';
+  const v2=bwr&&mode==='bwr2';
+  const result=el('gray42Result');
+  epdTestBusy=true;el('gray61Grain').disabled=el('gray61Profile').disabled=el('gray42Mode').disabled=el('gray42Photo').disabled=el('gray42Ramp').disabled=true;
+  try{
+    let data;
+    if(file){
+      result.textContent='正在转换照片…';
+      await import('/image_processor.js');
+      const bmp=await createImageBitmap(file);
+      try{
+        const canvas=document.createElement('canvas'),width=hink?648:400,height=hink?480:300;
+        canvas.width=width;canvas.height=height;
+        const ctx=canvas.getContext('2d'),scale=Math.min(width/bmp.width,height/bmp.height);
+        const w=bmp.width*scale,h=bmp.height*scale;
+        ctx.fillStyle='#fff';ctx.fillRect(0,0,width,height);ctx.drawImage(bmp,(width-w)/2,(height-h)/2,w,h);
+        const image=ctx.getImageData(0,0,width,height);
+        data=hink?window.ImageProcessor.gray61PhotoBytes(image):bwr?window.ImageProcessor.bwr42PhotoBytes(image):window.ImageProcessor.gray42PhotoBytes(image,Number(panel));
+      }finally{bmp.close();}
+    }
+    if(lab.hidden||lab.dataset.panel!==panel||(a51v2&&el('gray61ProfileRow').hidden)||(lift&&el('gray61Lift').disabled))throw Error('当前屏幕或波形已切换，请重新选择');
+    result.textContent='ID'+panel+' 正在多次刷新，请等待完成…';
+    const prefix=lift?'a51-lift-':a51v2?'a51-gray16-v2-':hink?'a51-gray16-':v2?'bwr42-v2-':bwr?'bwr42-':'gray42-';
+    const command=grainCard?'a51-grain-card':prefix+(file?'photo':'ramp');
+    const r=await fetch('/epd_test?mode='+command+'&panel='+encodeURIComponent(panel),
+      epdFetchOpts({method:'POST',...(data?{body:data,headers:{'Content-Type':'application/octet-stream'}}:{})}));
+    const j=await r.json();
+    const method=grainCard?'a51-grain-card':lift?'a51-lift-v1':a51v2?'a51-gray16-v2':'a51-gray16-v1';
+    if(!r.ok||j.ok!==true||String(j.panel)!==panel||(hink&&j.method!==method)||(bwr&&j.method!==(v2?'ssd1619-bwr-single-v2':'ssd1619-bwr-fade')))throw Error(j.error||'设备未确认试刷完成');
+    result.textContent='ID'+panel+' 试刷完成。'+(grainCard?'黑端朝左，上排从白底压暗，下排从黑底提亮。请挑亮度接近的两格比颗粒。':bwr?'请分别观察黑灰和红色能区分几档。':file?'请观察照片的高光和阴影。':'请记录能区分的格数，以及合并或偏色的位置。');
+  }catch(e){result.textContent='灰阶试刷未确认完成：'+e.message;}
+  finally{epdTestBusy=false;el('gray61Grain').disabled=el('gray61Profile').disabled=el('gray42Mode').disabled=el('gray42Photo').disabled=el('gray42Ramp').disabled=false;}
+}
+function renderAc073Driver(driver){
+  const el=document.getElementById('ac073DriverInfo');
+  if(!el)return;
+  if(!driver||typeof driver.id!=='string'){
+    el.closest('details').hidden=true;el.hidden=true;el.textContent='';return;
+  }
+  const lines=['七色驱动：'+driver.id.slice(0,120)+(driver.experimental?' · 实验版，未完成实屏验证':' · 基线版')];
+  if(typeof driver.transport==='string'&&driver.transport)lines.push('传输：'+driver.transport.slice(0,120));
+  if(Number.isInteger(driver.spi_hz)&&driver.spi_hz>0)lines.push('SPI 配置时钟：'+driver.spi_hz+' Hz');
+  const f=driver.last_frame;
+  if(f&&Number.isInteger(f.sequence)&&f.sequence>0){
+    lines.push('最近记录 #'+f.sequence+'：'+String(f.result||'未知'));
+    lines.push('SPI 帧：'+String(f.bytes)+' / 192000 字节 · '+(f.frame_complete?'完整':'不完整'));
+    lines.push('CRC32：'+String(f.crc32||'-')+'（软件打包数据）');
+    const labels={black:'黑',white:'白',red:'红',yellow:'黄',blue:'蓝',green:'绿',orange:'橙'};
+    if(f.inks)lines.push('墨色像素：'+Object.keys(labels).map(k=>labels[k]+' '+String(f.inks[k]??'-')).join(' · '));
+    const times=f.timings_us;
+    if(times){
+      const ms=k=>Number.isFinite(times[k])?(times[k]/1000).toFixed(1)+' ms':'-';
+      lines.push('初始化 '+ms('init')+' · 打包 '+ms('pack')+' · 传输 '+ms('spi'));
+      lines.push('上电 '+ms('power_on')+' · 刷新 '+ms('refresh')+' · 关电 '+ms('power_off'));
+    }
+  }else lines.push('帧记录：暂不可用');
+  el.closest('details').hidden=false;
+  el.textContent=lines.join('\n');
+  el.className='log'+(driver.experimental?' warn':'');
+  el.hidden=false;
+}
+async function testEpdRed(){
+  if(epdTestBusy)return;
+  const fourColor=pnActivePanel===37;
+  const a0Map=pnActivePanel===53;
+  const sevenColor=[55,58].includes(pnActivePanel);
+  const prompt=a0Map
+    ? '将对华为 A0 刷出一次 768×600 行映射图：六段黑条依次变长，右侧有红黄标记。完成后请拍整屏，若超时或花屏就停止重复刷新。继续？'
+    : sevenColor?'将执行一次全刷，显示黑、白、红、黄、蓝、绿、橙七色色条。请等待刷新停止后观察原生蓝色与绿色。继续？'
+    : fourColor?'将刷出 JD79668 四色诊断图，用来检查黑、白、红、黄、细线和颜色覆盖。继续？':'将刷出一张清晰度诊断图，用来观察四角、边缘、中心细线和红色通道。继续？';
+  if(!confirm(prompt)) return;
+  epdTestBusy=true;
+  const btn=document.getElementById('epdTestBtn');
+  if(btn)btn.disabled=true;
+  pnLog(a0Map?'正在显示 A0 行映射图，请等待一次完整刷新…':sevenColor?'正在显示七色色条，请等待一次完整刷新…':'正在显示清晰度诊断图…请等待屏幕刷新完成。');
+  try{
+    const r=await fetch('/epd_test',epdFetchOpts({method:'POST'}));
+    const text=await r.text();
+    let j;try{j=JSON.parse(text);}catch(_){}
+    if(j?.epd_driver)renderAc073Driver(j.epd_driver);
+    if(!r.ok||!j||j.ok!==true){
+      const detail=[j?.error,j?.msg,text].find(v=>typeof v==='string'&&v.trim())||'响应无效';
+      const reason=detail.trim().slice(0,240);
+      throw new Error('HTTP '+r.status+' · '+reason+(reason==='ESP_ERR_NO_MEM'?'（诊断图内存分配失败）':''));
+    }
+    pnLog(a0Map
+      ? 'A0 行映射指令完成；请拍整屏，观察六段黑条的长短顺序及中线两侧的方向。软件回执不代表画面正确。'
+      : sevenColor?'七色色条指令完成：请检查 BLUE、GREEN、WHITE、BLACK 及橙色色条。软件回执不能证明实屏颜色准确，请在刷新停止后拍整屏。'
+      : fourColor?'四色诊断图已显示：请检查黄色是否误成红色、四色文字和细线是否完整，以及红→黄→黑→白覆盖区是否清除了旧颜色。':'清晰度诊断图已显示：请对比四角、边缘和中心的 1-8px 线条、棋盘格、黑块和红色块。拍照后可以判断是边缘驱动力/波形问题还是屏体状态问题。','ok');
+  }catch(e){pnLog('诊断失败：'+(e.message||String(e)),'bad');}
+  finally{epdTestBusy=false;if(btn)btn.disabled=false;}
+}
+
+async function clearEpdScreen(){
+  const a0FullRam=pnActivePanel===53;
+  const prompt=a0FullRam
+    ? '将对华为 A0 执行一次 768×600 整块 RAM 白场诊断。命令完成不代表中线已刷白，请观察实屏；出现异常就停止重复刷新。继续？'
+    : pnActivePanel===61?'将先刷整屏黑，再刷整屏白以清理残影。完成后停在白屏。继续？'
+    : '将执行一次全屏刷新，把当前画面全部刷成白色。后续显示请求会覆盖白屏。继续？';
+  if(!confirm(prompt))return;
+  const btn=document.getElementById('epdClearBtn');
+  const oldText=btn?btn.textContent:'';
+  if(btn){btn.disabled=true;btn.textContent='刷白中…';}
+  pnLog('正在把屏幕刷成白色，请等待全屏刷新完成…','warn');
+  try{
+    const r=await fetch('/epd_test?mode=clear',epdFetchOpts({method:'POST'}));
+    const text=await r.text();
+    let j={};try{j=JSON.parse(text);}catch(_){j={msg:text};}
+    if(!r.ok||!j.ok)throw new Error(j.error||j.msg||('HTTP '+r.status));
+    pnLog(a0FullRam
+      ? 'A0 整块 RAM 白场指令已完成，请检查中线旧图是否消失；软件回执不能证明实屏全白。'
+      : '屏幕已刷成白色。下一次手动显示页面或图片时会覆盖当前白屏。','ok');
+  }catch(e){
+    pnLog('屏幕刷白失败：'+e.message,'bad');
+  }finally{
+    if(btn){btn.disabled=false;btn.textContent=oldText;}
+  }
+}
+
+async function testFont(){
+  if(!confirm('将刷出一张字库预览页，用来判断内置 16px 清晰小字和外置 24/32px 常用字库是否生效。继续？')) return;
+  pnLog('正在显示字库预览页…请等待屏幕刷新完成。');
+  try{
+    const r=await fetch('/font_test',epdFetchOpts({method:'POST'}));
+    const j=await epdReadJSON(r);
+    if(j.ok){
+      const f16=j.font16Builtin?'16px 内置':'16px 缺失';
+      const f24=j.font24?'24px OK':'24px 缺失';
+      const f32=j.font32?'32px OK':'32px 缺失';
+      pnLog('字库预览页已显示：'+f16+'，'+f24+'，'+f32+'。屏幕上会显示内置小字和 24/32px 外置样张。','ok');
+    }else{
+      pnLog('字库预览失败','bad');
+    }
+  }catch(e){pnLog('字库预览请求失败: '+e,'bad');}
+}
+
+async function repairEpdGhost(){
+  const cycles=Math.max(1,Math.min(8,parseInt(document.getElementById('repairCycles').value||'1',10)));
+  const pattern=Math.max(0,Math.min(2,parseInt(document.getElementById('repairPattern').value||'0',10)));
+  const names=['普通全屏翻转','棋盘格/条纹图案','强力组合'];
+  let tip='将执行 '+names[pattern]+'，共 '+cycles+' 轮。屏幕会连续闪烁，完成后停在白屏。';
+  if(cycles>=5||pattern===2) tip+='\\n\\n当前属于强力修复，耗时更久，不建议频繁使用。';
+  if(!confirm(tip+'\\n\\n继续？')) return;
+  const btn=document.getElementById('epdRepairBtn');
+  const oldText=btn?btn.textContent:'';
+  if(btn){btn.disabled=true;btn.textContent='修复中…';}
+  pnLog('刷屏修复已启动：'+names[pattern]+'，'+cycles+' 轮。屏幕会继续刷新到结束。','warn');
+  try{
+    const r=await fetch('/epd_repair',epdFetchOpts({method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({cycles,pattern})}));
+    const j=await epdReadJSON(r);
+    if(j.ok){
+      pnLog('刷屏修复已开始：'+names[j.pattern||0]+'，'+j.cycles+' 轮。完成后屏幕会停在白屏。','ok');
+    }else if(j.busy){
+      pnLog('已有刷屏修复正在运行，请等待屏幕完成。','warn');
+    }else{
+      pnLog('刷屏修复启动失败：'+(j.msg||r.status),'bad');
+    }
+  }catch(e){
+    pnLog('刷屏修复请求失败: '+e,'bad');
+  }finally{
+    setTimeout(function(){if(btn){btn.disabled=false;btn.textContent=oldText;}},8000);
+  }
+}
+
+window.loadPanel=loadPanel;
+window.savePanel=savePanel;
+window.revertPanelPending=revertPanelPending;
+window.clearEpdScreen=clearEpdScreen;
+window.testEpdRed=testEpdRed;
+window.repairEpdGhost=repairEpdGhost;
+window.loadUiColorConfig=loadUiColorConfig;
+window.saveUiColorConfig=saveUiColorConfig;
+window.resetUiColorConfig=resetUiColorConfig;
+
+(function(){
+  var panel=document.getElementById('pnPanel');
+  if(panel)panel.addEventListener('change',applyPanelBusyDefault);
+  document.getElementById('pnBusy').addEventListener('change',updateRefreshMode);
+  for(const id of ['pnPanel','pnBusy','pnAc073Driver','pnAc057Driver','pnRotation']){
+    document.getElementById(id)?.addEventListener('change',()=>{pnPanelEditVersion++;});
+  }
+  initUiColorSelects();
+})();
+
+(function(){
+  ['wEnabled','wApiKey','wApiHost','wLocation','wCity','wRefresh'].forEach(function(id){
+    var el=document.getElementById(id);
+    if(!el) return;
+    var ev=(el.tagName==='SELECT'||el.type==='checkbox')?'change':'input';
+    el.addEventListener(ev,function(){scheduleWeatherAutoSave();});
+  });
+})();
+
+(function(){
+  var ss=document.getElementById('ssEnabled');
+  var we=document.getElementById('wEnabled');
+  var ce=document.getElementById('ckEnabled');
+  var cw=document.getElementById('ckWeather');
+  if(ss) ss.addEventListener('change',function(e){
+    document.getElementById('ssLabel').textContent=e.target.checked?'已开启':'已关闭';
+    syncOtherSectionsFromDevice('ss');
+  });
+  if(we) we.addEventListener('change',function(e){
+    document.getElementById('wLabel').textContent=e.target.checked?'已开启':'已关闭';
+    syncOtherSectionsFromDevice('w');
+  });
+  if(ce) ce.addEventListener('change',function(e){
+    document.getElementById('ckLabel').textContent=e.target.checked?'已开启':'已关闭';
+    syncOtherSectionsFromDevice('ck');
+  });
+  if(cw) cw.addEventListener('change',function(){ syncOtherSectionsFromDevice('cwk'); });
+})();
+
+function welcomeLog(s,cls){var el=document.getElementById('welcomeLog');el.className='log'+(cls?' '+cls:'');el.textContent=s;}
+const configSections=new Map();
+function sectionState(id){
+  if(!configSections.has(id)){
+    const element=document.getElementById(id);
+    const controls=[...element.querySelectorAll('input,select,textarea,button[onclick^="save"]')];
+    controls.forEach(control=>{control.disabled=true;});
+    const state={edits:0,loaded:false,pending:null,controls};
+    // Track each section independently. Never keep a copy of a typed password.
+    const values=()=>JSON.stringify(controls.filter(c=>c.tagName!=='BUTTON').map(c=>
+      c.type==='checkbox'||c.type==='radio'?c.checked:c.type==='password'?Boolean(c.value):c.value));
+    const flag=dirty=>{
+      element.classList.toggle('has-edits',dirty);
+      window.MspUI?.setDirty?.('config-'+id,dirty);
+    };
+    state.accept=()=>{state.baseline=values();flag(false);};
+    const edited=()=>{
+      ++state.edits;
+      if(state.loaded)flag(state.baseline!==values());
+    };
+    element.addEventListener('input',edited);
+    element.addEventListener('change',edited);
+    configSections.set(id,state);
+  }
+  return configSections.get(id);
+}
+
+function loadSection(id,url,fields,apply,report){
+  const state=sectionState(id);
+  const edits=state.edits;
+  const signal=configPageReads.signal;
+  if(state.pending&&state.pendingEdits===edits&&state.pendingSignal===signal)return state.pending;
+  state.pendingEdits=edits;
+  state.pendingSignal=signal;
+  const pending=readConfig(url,{signal}).then(j=>{
+    MspAPI.expectFields(j,fields);
+    if(signal.aborted||edits!==state.edits)return false;
+    apply(j);
+    state.accept();
+    if(!state.loaded){
+      state.loaded=true;
+      state.controls.forEach(control=>{control.disabled=false;});
+    }
+    return true;
+  }).catch(error=>{
+    if(!signal.aborted&&edits===state.edits)report('加载失败: '+error,'bad');
+    return false;
+  }).finally(()=>{if(state.pending===pending)state.pending=null;});
+  state.pending=pending;
+  return pending;
+}
+
+function loadWelcomeConfig(){
+  return loadSection('welcome','/welcome_config',{enabled:'boolean'},j=>{
+    document.getElementById('welcomeEnabled').checked=!!j.enabled;
+    document.getElementById('welcomeEnabledLabel').textContent=j.enabled?'已开启':'已关闭';
+    document.getElementById('welcomeTitle').value=j.title||'';
+    document.getElementById('welcomeMessage').value=j.message||'';
+    welcomeLog(j.enabled?'已加载；欢迎页会在所有屏幕上显示。':'已加载；所有屏幕都会跳过欢迎页。');
+  },welcomeLog);
+}
+async function saveWelcomeConfig(){
+  const state=sectionState('welcome');
+  if(!state.loaded){welcomeLog('请先刷新读取欢迎页设置。','bad');return;}
+  const edits=++state.edits;
+  var cfg={enabled:document.getElementById('welcomeEnabled').checked,
+    title:document.getElementById('welcomeTitle').value.trim(),
+    message:document.getElementById('welcomeMessage').value.trim()};
+  welcomeLog('保存中…');
+  try{
+    await writeConfig('/welcome_config',cfg);
+    if(edits===state.edits)await loadWelcomeConfig();
+    if(edits===state.edits)welcomeLog('已保存，下一次正常启动生效。','ok');
+    else welcomeLog('已保存提交时的设置，后续编辑尚未保存。','warn');
+  }catch(e){welcomeLog('保存失败: '+e,'bad');}
+}
+(function(){var el=document.getElementById('welcomeEnabled');if(el)el.addEventListener('change',function(){document.getElementById('welcomeEnabledLabel').textContent=el.checked?'已开启':'已关闭';});})();
+
+function authLog(m,t){const el=document.getElementById('authLog');el.className='log'+(t?' '+t:'');el.textContent=m;}
+function loadAuth(){
+  return loadSection('auth','/auth_config',{enabled:'boolean'},j=>{
+    document.getElementById('authUser').value=j.user||'';
+    document.getElementById('authPass').value='';
+    authLog(j.enabled?'认证已开启（用户: '+j.user+'）':'认证未开启（任何人可操作）');
+  },authLog);
+}
+async function saveAuth(){
+  const state=sectionState('auth');
+  if(!state.loaded){authLog('请先刷新读取访问密码设置。','bad');return;}
+  const edits=++state.edits;
+  const user=document.getElementById('authUser').value.trim();
+  const pass=document.getElementById('authPass').value;
+  authLog('保存中…');
+  try{
+    const j=await writeConfig('/auth_config',{user,pass});
+    if(j.ok){
+      if(user&&pass){localStorage.setItem('epd_auth_u',user);localStorage.setItem('epd_auth_p',pass);}
+      else{localStorage.removeItem('epd_auth_u');localStorage.removeItem('epd_auth_p');}
+      if(edits===state.edits){document.getElementById('authPass').value='';state.accept();}
+      authLog(user&&pass?'认证已设置（本页已将凭据保存在本机浏览器，仅限用于后续请求）':'认证已关闭','ok');
+    }else authLog('保存失败','bad');
+  }catch(e){authLog('请求失败: '+e,'bad');}
+}
+
+function pwrLog(s,cls){const el=document.getElementById('pwrLog');el.className='log'+(cls?' '+cls:'');el.textContent=s;}
+
+function cpuLog(text,kind){
+  const el=document.getElementById('cpuLog');
+  el.className='log'+(kind?' '+kind:'');el.textContent=text;
+}
+function cpuReadback(j){
+  if(j?.ok!==true||![80,160,240].includes(j.current_mhz)||![80,160,240].includes(j.saved_mhz))
+    throw Error('设备返回的主频档位无效');
+  setText('cpuActual','当前运行 '+j.current_mhz+' MHz · 已保存 '+j.saved_mhz+' MHz');
+}
+function loadCpu(){
+  const state=sectionState('cpu');
+  if(state.saving)return;
+  return loadSection('cpu','/cpu_config',{current_mhz:'number',saved_mhz:'number'},j=>{
+    cpuReadback(j);document.getElementById('cpuMhz').value=String(j.saved_mhz);
+    cpuLog('更改档位后，点击「保存并应用」生效。');
+  },(text,kind)=>{setText('cpuActual','当前主频待确认');cpuLog(text,kind);});
+}
+async function saveCpu(){
+  const state=sectionState('cpu'),select=document.getElementById('cpuMhz');
+  if(!state.loaded||state.saving)return;
+  state.saving=true;++state.edits;
+  const mhz=Number(select.value),refresh=document.getElementById('cpuRefresh');
+  state.controls.forEach(el=>{el.disabled=true;});refresh.disabled=true;
+  cpuLog('正在保存并应用…');
+  try{
+    const j=await writeConfig('/cpu_config',{mhz});
+    cpuReadback(j);
+    if(j.saved_mhz!==mhz||j.current_mhz!==mhz)throw Error('设备未确认所选档位');
+    state.accept();
+    cpuLog('已保存并应用 '+mhz+' MHz。','ok');
+  }catch(error){
+    try{
+      const j=await readConfig('/cpu_config');
+      cpuReadback(j);
+      if(j.saved_mhz===mhz && j.current_mhz===mhz){state.accept();cpuLog('已核对设备，所选档位已生效并保存。','ok');}
+      else cpuLog('所选档位尚未生效：'+error.message,'bad');
+    }catch(_){
+      setText('cpuActual','当前主频待确认');cpuLog('保存结果待确认，请刷新读取设备主频。','warn');
+    }
+  }finally{
+    state.saving=false;state.controls.forEach(el=>{el.disabled=false;});refresh.disabled=false;
+  }
+}
+
+function powerMinutes(minutes){
+  const hours=Math.floor(minutes/60),rest=minutes%60;
+  return [hours&&hours+' 小时',rest&&rest+' 分钟'].filter(Boolean).join(' ');
+}
+
+function wakeIntervalHelp(origin){
+  if(origin==='wake')return '从本次开机或唤醒起算，清醒时间计入周期。设备到点仍未入睡时，顺延到下个周期。日历也按此周期唤醒。';
+  if(origin==='sleep')return '从入睡开始计时。日历成功显示且时间可信时，改在入睡后的次日 00:00:05 唤醒。';
+  return '当前固件未提供计时起点，请以设备实际唤醒时间为准。';
+}
+
+function powerStatusText(j){
+  let text='睡眠模式已关闭，设备保持运行。';
+  if(j.enabled){
+    const idle=j.idle%60===0?powerMinutes(j.idle/60):j.idle+' 秒';
+    const interval=powerMinutes(j.interval);
+    text='闲置 '+idle+' 后准备入睡。';
+    if(j.wake_policy==='pending')text+='显示尚未完成，完成后重新确定唤醒策略。';
+    else if(j.wake_policy==='calendar_midnight')text+='日历在入睡后的次日 00:00:05 唤醒，不使用 '+interval+' 间隔。';
+    else if(j.wake_policy==='interval'&&j.interval_origin==='wake'){
+      text+='从本次开机或唤醒起，每 '+interval+' 唤醒一次。';
+      if(j.time_trusted===true&&j.cycle_boundary)text+='\n下个周期点约为 '+j.cycle_boundary+'（设备时间）。';
+      else if(Number.isInteger(j.sleep_seconds)&&j.sleep_seconds>=0){
+        const left=j.sleep_seconds<60?'不足 1 分钟':'约 '+powerMinutes(Math.ceil(j.sleep_seconds/60));
+        text+='\n读取时距下个周期点'+left+'。';
+      }
+      if(j.time_trusted===false)text+='设备时间尚未确认。';
+      text+='届时仍清醒则顺延。';
+    }else if(j.wake_policy==='interval'&&j.interval_origin==='sleep'){
+      text+='入睡后 '+interval+'唤醒。'+(j.time_trusted===false?'时间尚未确认，暂不使用日历零点策略。':'');
+    }else text+='配置间隔为 '+interval+'，当前固件未提供实际策略或计时起点。';
+  }
+  if(j.mode_save_ok===false)text+=' 当前页面的恢复偏好保存失败，重启可能恢复旧页面。';
+  return text;
+}
+
+function selectPowerValue(id,value,label){
+  const select=document.getElementById(id);
+  select.querySelector('option[data-saved]')?.remove();
+  if(!Array.from(select.options).some(option=>option.value===String(value))){
+    const option=new Option(label,String(value));
+    option.dataset.saved='true';
+    select.add(option);
+  }
+  select.value=String(value);
+}
+
+function loadPower(){
+  return loadSection('power','/power_config',{enabled:'boolean'},value=>{
+    const j={...value,interval:value.interval??value.interval_min,idle:value.idle??value.idle_timeout_s};
+    MspAPI.expectFields(j,{interval:'integer',idle:'integer'});
+    document.getElementById('pwrEnabled').checked=j.enabled;
+    document.getElementById('pwrLabel').textContent=j.enabled?'已开启':'已关闭';
+    document.getElementById('pwrIntervalHelp').dataset.help=wakeIntervalHelp(j.interval_origin);
+    selectPowerValue('pwrInterval',j.interval,powerMinutes(j.interval));
+    selectPowerValue('pwrIdle',j.idle,j.idle+' 秒');
+    pwrLog(powerStatusText(j),j.mode_save_ok===false?'bad':'');
+  },pwrLog);
+}
+
+async function savePower(){
+  const state=sectionState('power');
+  if(!state.loaded){pwrLog('请先刷新读取低功耗设置。','bad');return;}
+  const edits=++state.edits;
+  const cfg={
+    enabled:document.getElementById('pwrEnabled').checked,
+    interval:parseInt(document.getElementById('pwrInterval').value),
+    idle:parseInt(document.getElementById('pwrIdle').value)
+  };
+  pwrLog('保存中…');
+  try{
+    const j=await writeConfig('/power_config',cfg);
+    if(j.ok){
+      pwrLog(cfg.enabled?'已保存！设备将在闲置 '+cfg.idle+' 秒后进入深度睡眠。':'已保存，睡眠模式已关闭。','ok');
+      if(edits===state.edits)await loadPower();
+      else pwrLog('已保存提交时的设置，后续编辑尚未保存。','warn');
+    }else pwrLog('保存失败','bad');
+  }catch(e){pwrLog('请求失败: '+e,'bad');}
+}
+
+(function(){
+  var pe=document.getElementById('pwrEnabled');
+  if(pe) pe.addEventListener('change',function(e){
+    document.getElementById('pwrLabel').textContent=e.target.checked?'已开启':'已关闭';
+  });
+})();
+
+function buttonModeLog(s,cls){var el=document.getElementById('buttonModeLog');el.className='log'+(cls?' '+cls:'');el.textContent=s;}
+
+function loadButtonModes(){
+  return loadSection('buttonModes','/button_modes',{mask:'integer'},j=>{
+    var enabled=0;
+    document.querySelectorAll('[data-button-mode]').forEach(function(el){
+      var bit=1<<parseInt(el.dataset.buttonMode,10);
+      el.checked=(j.mask&bit)!==0;
+      if(el.checked)enabled++;
+    });
+    buttonModeLog('当前已选择 '+enabled+' 个按键页面。');
+  },buttonModeLog);
+}
+
+async function saveButtonModes(){
+  const state=sectionState('buttonModes');
+  if(!state.loaded){buttonModeLog('请先刷新读取按键页面设置。','bad');return;}
+  var mask=0;
+  document.querySelectorAll('[data-button-mode]').forEach(function(el){
+    if(el.checked)mask|=1<<parseInt(el.dataset.buttonMode,10);
+  });
+  if(!mask){var d=document.getElementById('buttonModesMoreSettings');if(window.epdExpandMoreSettings)window.epdExpandMoreSettings(d);else if(d)d.open=true;buttonModeLog('请至少选择一个页面。','bad');return;}
+  const edits=++state.edits;
+  buttonModeLog('保存中…');
+  try{
+    var j=await writeConfig('/button_modes',{mask:mask});
+    if(!j.ok)throw new Error('保存失败');
+    if(edits!==state.edits){buttonModeLog('已保存提交时的设置，后续修改尚未保存。','warn');return;}
+    state.accept();
+    buttonModeLog('已保存，左右按键将按新顺序跳过未选择页面。','ok');
+  }catch(e){buttonModeLog('保存失败: '+e,'bad');}
+}
+
+function bkLog(s,cls){var el=document.getElementById('bkLog');el.className='log'+(cls?' '+cls:'');el.textContent=s;}
+
+// Local gallery archive. Standard ZIP STORE entries keep the original bytes.
+// CRC32 works on the device's HTTP LAN origin without WebCrypto or external libraries.
+(function(){
+  const el=id=>document.getElementById(id);
+  if(!el('galleryBackup'))return;
+  const maxArchive=16*1024*1024, maxEntries=8192, reserved=16384;
+  const crcTable=Uint32Array.from({length:256},(_,n)=>{
+    for(let k=0;k<8;k++)n=(n>>>1)^((n&1)?0xedb88320:0);
+    return n>>>0;
+  });
+  function crc32(bytes){
+    let c=0xffffffff;
+    for(let i=0;i<bytes.length;i++)c=(c>>>8)^crcTable[(c^bytes[i])&255];
+    return (c^0xffffffff)>>>0;
+  }
+  function hex(n){return n.toString(16).padStart(8,'0');}
+  function requireOk(ok,msg='备份损坏、已被修改或版本不支持，请选择本页导出的原始 ZIP。'){
+    if(!ok)throw Error(msg);
+  }
+  function validName(name){
+    return typeof name==='string'&&/^[a-zA-Z0-9_-][a-zA-Z0-9._-]{0,59}$/.test(name)&&!/\.(tmp|bak)$/i.test(name);
+  }
+  function validSize(n){return Number.isSafeInteger(n)&&n>0&&n<=2097152}
+  function log(text,mood=''){
+    const node=el('gbLog');node.hidden=false;node.className='log '+mood;node.textContent=text;
+  }
+  const encoder=new TextEncoder(),decoder=new TextDecoder('utf-8',{fatal:true});
+  function header(length,fields){
+    const bytes=new Uint8Array(length),v=new DataView(bytes.buffer);
+    for(const [offset,value,width] of fields){
+      if(width===4)v.setUint32(offset,value,true);else v.setUint16(offset,value,true);
+    }
+    return bytes;
+  }
+  function archive(entries){
+    const records=[],directories=[];
+    let pos=0;
+    for(const item of entries){
+      const {data,crc}=item,name=encoder.encode(item.name);
+      // Fixed DOS date 1980-01-01. Local and central records share the same fields.
+      const local=header(30,[[0,0x04034b50,4],[4,20],[12,33],[14,crc,4],
+        [18,data.length,4],[22,data.length,4],[26,name.length]]);
+      const central=header(46,[[0,0x02014b50,4],[4,20],[42,pos,4]]);
+      central.set(local.subarray(4),6);
+      records.push(local,name,data);directories.push(central,name);
+      pos+=30+name.length+data.length;
+    }
+    const dir=new Uint8Array(directories.reduce((s,p)=>s+p.length,0));
+    let at=0;for(const bytes of directories){dir.set(bytes,at);at+=bytes.length}
+    const tag=encoder.encode('MSPGAL1:'+hex(crc32(dir)));
+    const end=header(22,[[0,0x06054b50,4],[8,entries.length],[10,entries.length],[12,dir.length,4],[16,pos,4],[20,tag.length]]);
+    return new Blob([...records,dir,end,tag],{type:'application/zip'});
+  }
+  // Only this app's exact single-disk, uncompressed subset is accepted. Reject
+  // extra fields, directories, overlap, duplicate names, truncation and trailing data.
+  function unpack(bytes){
+    const view=new DataView(bytes.buffer,bytes.byteOffset,bytes.length);
+    const u16=i=>view.getUint16(i,true),u32=i=>view.getUint32(i,true);
+    const end=bytes.length-38;
+    requireOk(end>=0&&u32(end)===0x06054b50&&u32(end+4)===0&&u16(end+20)===16);
+    const count=u16(end+10),start=u32(end+16);
+    requireOk(count>0&&count<=maxEntries&&u16(end+8)===count&&start+u32(end+12)===end);
+    requireOk(decoder.decode(bytes.subarray(end+22))==='MSPGAL1:'+hex(crc32(bytes.subarray(start,end))));
+    let local=0,dir=start;
+    const entries=[],names=new Set();
+    for(let i=0;i<count;i++){
+      requireOk(dir+46<=end&&local+30<=start&&u32(dir)===0x02014b50&&u32(local)===0x04034b50);
+      const length=u16(dir+28),size=u32(dir+24),crc=u32(dir+16);
+      requireOk(u32(dir+42)===local&&u32(dir+8)===0&&u32(dir+20)===size&&validSize(size));
+      requireOk(u16(dir+30)===0&&u32(dir+32)===0&&length>0&&length<=60&&dir+46+length<=end);
+      for(let k=0;k<26;k++)requireOk(bytes[local+4+k]===bytes[dir+6+k]);
+      const name=decoder.decode(bytes.subarray(dir+46,dir+46+length));
+      requireOk(validName(name)&&!names.has(name)&&name.length===length);
+      names.add(name);
+      const offset=local+30+length;
+      requireOk(offset+size<=start&&decoder.decode(bytes.subarray(local+30,offset))===name);
+      const data=bytes.subarray(offset,offset+size);
+      requireOk(crc32(data)===crc,'图片校验失败：'+name+'。未写入设备。');
+      entries.push({name,data,crc});local=offset+size;dir+=46+length;
+    }
+    requireOk(local===start&&dir===end);
+    return entries;
+  }
+  async function list(){
+    const j=await readConfig('/images',{redirect:'error'});
+    requireOk(j.storage_available===true&&Array.isArray(j.items)&&j.items.length===j.count&&
+      j.count<=maxEntries&&Number.isSafeInteger(j.free_bytes)&&j.free_bytes>=0,'图库暂不可用，请刷新后再试。');
+    const names=new Set();
+    for(const item of j.items){
+      requireOk(validName(item.name)&&validSize(item.bytes)&&!names.has(item.name),'图库文件信息有误，请检查设备。');
+      names.add(item.name);
+    }
+    return j;
+  }
+  async function original(name,expected){
+    return readConfig('/image?name='+encodeURIComponent(name),{timeoutMs:90000,redirect:'error'},async res=>{
+      requireOk(res.ok,'无法读取 '+name+'（HTTP '+res.status+'）');
+      const data=new Uint8Array(await res.arrayBuffer());
+      requireOk(data.length===expected,'原图长度不符：'+name);
+      return data;
+    });
+  }
+  function total(entries){return entries.reduce((s,e)=>s+e.data.length,0)}
+  function imageType(b){
+    if(b[0]===255&&b[1]===216&&b[2]===255)return 'jpg';
+    if(b[0]===66&&b[1]===77)return 'bmp';
+    if(b.length>=24&&[137,80,78,71,13,10,26,10].every((v,i)=>v===b[i]))return 'png';
+    return '';
+  }
+  async function exportAll(){
+    log('正在读取图库…');
+    const {items}=await list();
+    requireOk(items.length,'图库中没有可备份的图片。');
+    requireOk(items.reduce((n,it)=>n+it.bytes+76+2*it.name.length,38)<=maxArchive,'图库超过单个备份的大小限制。');
+    const entries=[];
+    for(const item of items){
+      log('正在备份 '+(entries.length+1)+' / '+items.length+' · '+item.name);
+      const data=await original(item.name,item.bytes);
+      const type=imageType(data);
+      requireOk(type,'无法识别原图格式：'+item.name);
+      // Older clients may have supplied filenames without a matching extension.
+      const suffix=item.name.split('.').pop().toLowerCase().replace(/^jpeg$/,'jpg');
+      const crc=crc32(data);
+      const name=item.name.includes('.')&&type===suffix?item.name:'r_'+hex(crc)+'_'+entries.length.toString(16)+'.'+type;
+      requireOk(!entries.some(e=>e.name===name),'生成备份文件名冲突，请先检查图库。');
+      entries.push({name,crc,data});
+    }
+    const check=(await list()).items;
+    requireOk(items.length===check.length&&items.every((item,i)=>item.name===check[i].name&&item.bytes===check[i].bytes),
+      '备份期间图库有变化，请重新备份。');
+    const blob=archive(entries),a=document.createElement('a');
+    a.href=URL.createObjectURL(blob);
+    a.download='MSP-gallery-'+new Date().toISOString().slice(0,10)+'.zip';
+    a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000);
+    log('已生成 '+entries.length+' 张原图的备份（'+fmtBytes(blob.size)+'），请保存 ZIP 文件。','ok');
+  }
+  async function validateImages(entries){
+    for(const {name,data} of entries){
+      const type=imageType(data);
+      requireOk(type&&name.split('.').pop().toLowerCase().replace(/^jpeg$/,'jpg')===type,'原图格式与名称不符：'+name);
+      if(type==='png'){
+        const v=new DataView(data.buffer,data.byteOffset,data.length);
+        const w=v.getUint32(16),h=v.getUint32(20);
+        requireOk(data.length<=1048576&&w<=4096&&h<=4096&&w*h<=1000000,'PNG 超出设备支持范围：'+name);
+      }
+      const img=new Image();
+      img.src=URL.createObjectURL(new Blob([data],{type:'image/'+(type==='jpg'?'jpeg':type)}));
+      try{await img.decode()}
+      catch{throw Error('图片解码失败：'+name+'。未写入设备。')}
+      finally{URL.revokeObjectURL(img.src);img.removeAttribute('src')}
+    }
+  }
+  async function plan(entries){
+    const j=await list();
+    requireOk(j.restore_supported===true&&Number.isInteger(j.restore_name_max)&&j.restore_name_max>0,
+      '当前固件不支持图库恢复，请升级设备后重试。');
+    const existing=new Set(j.items.map(i=>i.name));
+    const add=entries.filter(e=>!existing.has(e.name));
+    const long=add.find(e=>e.name.length>j.restore_name_max);
+    requireOk(!long,'文件名超过设备限制：'+long?.name+'。未写入设备。');
+    // SPIFFS uses 256-byte pages with 5-byte data headers. Include space for
+    // the index pages and the same 16 KiB reserve as gallery_store_upload_begin.
+    const need=add.reduce((s,e)=>{
+      const pages=Math.ceil(e.data.length/251);
+      return s+(pages+1+Math.ceil(pages/100))*256;
+    },reserved);
+    const skip=entries.length-add.length;
+    const summary='待恢复 '+add.length+' 张（'+fmtBytes(total(add))+'） · 跳过同名 '+skip+' 张';
+    requireOk(!add.length||need<=j.free_bytes,summary+'\n空间不足，建议再释放 '+Math.ceil((need-j.free_bytes)/1024)+' KB。未写入设备。');
+    return {add,skip,summary};
+  }
+  let busy=false,selection=null;
+  function select(items){
+    selection=items;
+    el('gbActions').hidden=!items;
+  }
+  async function preview(file){
+    log('正在校验备份，请稍候…');
+    requireOk(file.size>0&&file.size<=maxArchive,'请选择不超过 16 MB 的图库备份。');
+    const entries=unpack(new Uint8Array(await file.arrayBuffer()));
+    await validateImages(entries);
+    const {add,summary}=await plan(entries);
+    if(!add.length){log(summary+'\n设备已存在全部同名文件，未写入。');return}
+    select(entries);
+    const sample=add.slice(0,3).map(e=>e.name).join('、');
+    log(summary+'\n'+sample+(add.length>3?' 等':'')+'\n按普通图片加入图库，不覆盖原文件。');
+  }
+  async function restore(entries){
+    const {add,skip,summary}=await plan(entries);
+    if(!add.length){log(summary+'。未写入设备。');return}
+    if(!confirm(summary+'\n逐张导入为普通图片，不会改变当前画面。确认继续？')){
+      log('已取消，未写入设备。');return;
+    }
+    let done=0;
+    // Device publishes newest first, so restore the oldest entry first.
+    for(const {name,data,crc} of add.reverse()){
+      log('正在恢复 '+(done+1)+' / '+add.length+' · '+name);
+      try{
+        const result=await MspAPI.requestJSON('/gallery_save?restore=1&name='+encodeURIComponent(name)+'&crc='+hex(crc),
+          {method:'POST',headers:{'Content-Type':'application/octet-stream'},body:data,
+            timeoutMs:120000,redirect:'error',signal:configPageReads.signal});
+        requireOk(result.ok===true&&result.name===name,'设备未确认保存');
+        const saved=await original(name,data.length);
+        requireOk(crc32(saved)===crc&&saved.every((v,i)=>v===data[i]),'回读文件与备份不同，请单独检查');
+        done++;
+      }catch(err){
+        throw Error('恢复未完成。已核对 '+done+' 张，跳过同名 '+skip+' 张，未尝试 '+(add.length-done-1)+' 张。\n'+
+          name+' 未确认：'+err.message+'。请先检查图库，再重新选择备份。');
+      }
+    }
+    log('恢复完成，已核对 '+done+' 张，跳过同名 '+skip+' 张。','ok');
+  }
+  async function run(fn){
+    if(busy)return;
+    busy=true;select(null);
+    const buttons=['gbChoose','gbExport','gbApply','gbCancel'].map(el);
+    buttons.forEach(b=>b.disabled=true);
+    try{await fn()}
+    catch(e){log(e.message||'操作失败，请刷新重试。','bad')}
+    finally{busy=false;buttons.forEach(b=>b.disabled=false)}
+  }
+  el('gbExport').onclick=()=>run(exportAll);
+  el('gbChoose').onclick=()=>el('gbFile').click();
+  el('gbFile').onchange=e=>{
+    const file=e.target.files[0];e.target.value='';
+    if(file)run(()=>preview(file));
+  };
+  el('gbCancel').onclick=()=>{select(null);log('已取消，未写入设备。')};
+  el('gbApply').onclick=()=>{const items=selection;if(items)run(()=>restore(items))};
+})();
+
+const backupSections={
+  weather:['/weather_config','/weather_config','enabled provider api_host location city_name refresh_min style'],
+  clock:['/clock_config','/clock_config','enabled style show_weather'],
+  calendar:['/calendar_config','/calendar_config','style show_lunar show_terms show_yiji auto_refresh'],
+  message:['/msg_config','/msg_config','text font_size align color x_offset y_offset'],
+  slideshow:['/slideshow','/slideshow','enabled interval_sec mode clock_overlay'],
+  timetable:['/timetable.json','/timetable','enabled show_days semester_start periods grid'],
+  todo:['/todo.json','/todo','enabled items'],
+  countdown:['/countdown_config','/countdown_config','enabled items'],
+  power:['/power_config','/power_config','enabled interval idle'],
+  button_modes:['/button_modes','/button_modes','mask'],
+  ui_color:['/ui_color_config','/ui_color_config','profiles'],
+  welcome:['/welcome_config','/welcome_config','enabled title message']
+};
+function backupPayload(key,value){
+  if(!value || typeof value!=='object' || Array.isArray(value) || value.ok===false)
+    throw new Error(key+' 配置无效');
+  const result={};
+  for(const field of backupSections[key][2].split(' ')){
+    if(Object.prototype.hasOwnProperty.call(value,field))result[field]=value[field];
+  }
+  if(!Object.keys(result).length)throw new Error(key+' 缺少配置字段');
+  if(key==='todo'||key==='countdown')return MspContent.backup(key,result);
+  return result;
+}
+
+async function exportConfig(){
+  bkLog('正在收集所有配置…');
+  try{
+    var backup={_version:2,_date:new Date().toISOString(),_sections:Object.keys(backupSections)};
+    for(const key of backup._sections){
+      const config=await readConfig(backupSections[key][0]);
+      backup[key]=backupPayload(key,config);
+    }
+    var blob=new Blob([JSON.stringify(backup,null,2)],{type:'application/json'});
+    var a=document.createElement('a');
+    a.href=URL.createObjectURL(blob);
+    a.download='epd_config_'+new Date().toISOString().slice(0,10)+'.json';
+    a.click();
+    URL.revokeObjectURL(a.href);
+    bkLog('配置已导出！文件名：'+a.download+'。密钥、访问认证和图片不包含在备份中。','ok');
+  }catch(e){bkLog('导出失败：'+e,'bad');}
+}
+
+function restoreWeatherSelection(config){
+  if(config.provider!=='open_meteo'||!config.location)return;
+  const location=config.location;
+  const parts=typeof location==='string'?location.split(','):[];
+  if(parts.length!==2||!parts.every(n=>/^[+-]?(?:\d+\.?\d*|\.\d+)$/.test(n))||
+     Math.abs(Number(parts[0]))>90||Math.abs(Number(parts[1]))>180){
+    throw new Error('备份中的天气坐标无效，未执行恢复');
+  }
+  // Restoring verified coordinates counts as selecting that exact place.
+  config.location_selected=true;
+}
+
+async function importConfig(input){
+  if(!input.files.length)return;
+  bkLog('正在读取备份文件…');
+  try{
+    var text=await input.files[0].text();
+    var backup=JSON.parse(text);
+    if(!backup || ![1,2].includes(backup._version))throw new Error('不支持的备份格式');
+    // 2.4.6 backups may include the retired page. Never restore its endpoint or color.
+    const legacySection='codex_quota';
+    const skipped=Object.hasOwn(backup,legacySection);
+    const keys=Object.keys(backupSections),payloads={},missing=[];
+    for(const key of keys){
+      if(backup[key]==null){missing.push(key);continue}
+      payloads[key]=backupPayload(key,backup[key]);
+      if(key==='weather')restoreWeatherSelection(payloads[key]);
+      if(key==='ui_color'&&payloads[key].profiles)delete payloads[key].profiles.codex;
+    }
+    if(backup._version===2 && (!Array.isArray(backup._sections) || !backup._sections.length ||
+       new Set(backup._sections).size!==backup._sections.length ||
+       !backup._sections.every(k=>k===legacySection ? skipped : keys.includes(k) && payloads[k]) ||
+       !Object.keys(payloads).every(k=>backup._sections.includes(k))))
+      throw new Error('备份不完整，未执行恢复');
+    if(!Object.keys(payloads).length)throw new Error('备份中没有可恢复配置');
+    // Capture revisions before any restore writes, so a concurrent voice edit cannot be overwritten.
+    for(const key of ['todo','countdown'])if(payloads[key]){
+      const current=await readConfig(backupSections[key][0]);
+      payloads[key]=MspContent.restore(key,payloads[key],current);
+    }
+    var ok=0,failed=[];
+    for(const key of keys){
+      if(!payloads[key])continue;
+      try{
+        var r=await fetch(backupSections[key][1],epdFetchOpts({method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payloads[key])}));
+        if(!r.ok)throw new Error(key+' HTTP '+r.status);
+        var result=await epdReadJSON(r);
+        if(result.ok!==true)throw new Error('设备未确认保存');
+        if((key==='todo'||key==='countdown')&&result.revision!==payloads[key].revision+1)throw new Error('内容保存版本无法确认');
+        ok++;
+      }catch(e){failed.push(key);}
+    }
+    const partial=failed.length || missing.length;
+    bkLog('恢复'+(partial?'未全部完成':'完成')+'：成功 '+ok+' 项。'+
+      (failed.length?'失败：'+failed.join('、')+'。':'')+
+      (missing.length?'备份缺失，未恢复：'+missing.join('、')+'。':'')+
+      (skipped?'已跳过旧版本中停用的页面。':'')+'密钥和访问认证保持不变。',partial?'bad':'ok');
+  }catch(e){bkLog('导入失败：'+e,'bad');}
+  input.value='';
+}
+
+let configInitialRead, configStatusTimer;
+function initConfigPage(){
+  if(!configInitialRead)configInitialRead=Promise.all([loadPanel(),loadStatus(true),loadVersion()]);
+  return configInitialRead;
+}
+
+function scheduleConfigStatus(){
+  clearTimeout(configStatusTimer);
+  if(document.hidden||configPageReads.signal.aborted)return;
+  configStatusTimer=setTimeout(async()=>{
+    if(!document.hidden&&!wifiConnectInFlight&&!configStatusRead)await loadStatus(true);
+    scheduleConfigStatus();
+  },30000);
+}
+
+const configLazySections={welcome:loadWelcomeConfig,auth:loadAuth,power:loadPower,cpu:loadCpu};
+for(const id of [...Object.keys(configLazySections),'buttonModes'])sectionState(id);
+const configObserver=new IntersectionObserver(entries=>{
+  for(const entry of entries){
+    if(!entry.isIntersecting)continue;
+    configObserver.unobserve(entry.target);
+    void configLazySections[entry.target.id]();
+  }
+});
+function observeConfigSections(){
+  for(const id of Object.keys(configLazySections)){
+    if(!sectionState(id).loaded)configObserver.observe(document.getElementById(id));
+  }
+}
+const buttonModeDetails=document.getElementById('buttonModesMoreSettings');
+buttonModeDetails.addEventListener('toggle',()=>{
+  if(buttonModeDetails.open&&!sectionState('buttonModes').loaded)void loadButtonModes();
+});
+MspAPI.guardActions(['saveWelcomeConfig','saveAuth','savePower','saveButtonModes']);
+document.addEventListener('visibilitychange',()=>{
+  if(document.hidden)configStatusRead?.abort();
+  else if(!wifiConnectInFlight)void loadStatus(true);
+  scheduleConfigStatus();
+});
+window.addEventListener('pagehide',()=>{
+  configPageReads.abort();configStatusRead?.abort();pnPanelRead?.abort();
+  if(pnSmartSaving){
+    pnPanelLoadVersion++;pnSmartSaving=false;pnSmartValue=null;pnActiveRotation=null;pnPanelLoaded=false;
+    setPanelSaveBusy(false);
+  }
+  configObserver.disconnect();clearTimeout(configStatusTimer);
+});
+window.addEventListener('pageshow',event=>{
+  if(!event.persisted)return;
+  configPageReads=new AbortController();
+  if(!pnPanelLoaded)void loadPanel();
+  if(!configVersionLoaded)void loadVersion();
+  if(buttonModeDetails.open&&!sectionState('buttonModes').loaded)void loadButtonModes();
+  observeConfigSections();scheduleConfigStatus();
+  if(!document.hidden)void loadStatus(true);
+});
+initConfigPage();observeConfigSections();scheduleConfigStatus();
+</script>
+
+<script src="feature_help.js"></script>
+</body>
+</html>

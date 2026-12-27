@@ -1,0 +1,250 @@
+/* Shared MSP interface. Palette source: 49fb6054 (v2.0.0, 2026-04-07).
+   Keep current navigation/layout and image pixels separate from the theme. */
+:root {
+  --ui-bg:#fff0f5;--ui-surface:#fff;--ui-surface-soft:rgba(255,255,255,.72);
+  --ui-text:#5a3050;--ui-muted:#784664;--ui-accent:#ff9bb3;--ui-accent2:#8cc8f0;
+  --ui-line:rgba(255,155,179,.22);--ui-line-strong:rgba(255,155,179,.45);
+  --ui-selected-bg:#ffe6ee;--ui-hover:#ffd9e5;--ui-focus:#5a3050;--ui-accent-rgb:255,155,179;
+  --ui-field-bg:rgba(255,236,245,.75);
+  --g1:rgba(255,182,203,.32);--g2:rgba(173,216,250,.28);
+  --ui-wash:radial-gradient(1200px 800px at 20% -10%,var(--g1),transparent 60%),radial-gradient(900px 600px at 100% 0%,var(--g2),transparent 55%);
+  --ui-shadow:0 6px 28px rgba(var(--ui-accent-rgb),.13);--ui-shadow-soft:0 6px 20px rgba(var(--ui-accent-rgb),.10);
+  --ui-coral:#ff8d50;--ui-amber:#ffc247;--ui-blue:var(--ui-accent2);--ui-green:#2e9e52;
+  --ui-primary-start:var(--ui-accent);--ui-primary-bg:linear-gradient(135deg,var(--ui-primary-start),var(--ui-accent2));--ui-primary-text:var(--ui-text);
+  --ui-danger:#b32245;--ui-danger-bg:#fff0f3;--ui-warning:#986000;--ui-success:#23713d;
+  --ui-font:'Microsoft YaHei UI','Microsoft YaHei','PingFang SC','Noto Sans CJK SC','Segoe UI',system-ui,sans-serif;
+  /* Compatibility names are aliases, never a second palette. */
+  --bg:var(--ui-bg);--cd:var(--ui-surface);--cb:var(--ui-line);--ch:var(--ui-selected-bg);
+  --cs:var(--ui-shadow-soft);--sf:var(--ui-surface-soft);--sb:var(--ui-line);
+  --tx:var(--ui-text);--t1:var(--ui-text);--t2:var(--ui-muted);--ac:var(--ui-accent);--a2:var(--ui-accent2);
+  --ag:rgba(var(--ui-accent-rgb),.20);--hv:var(--ui-selected-bg);--tg:var(--ui-selected-bg);--bt:var(--ui-text);
+  --ok:var(--ui-success);--er:var(--ui-danger);--error:var(--ui-danger);--wn:var(--ui-warning);
+  --ui-pink:var(--ui-accent);--ui-card:var(--ui-surface);--ui-muted-text:var(--ui-muted);
+  --muted:var(--ui-muted);--line:var(--ui-line);--card:var(--ui-surface);--accent:var(--ui-accent);
+  --nav-text:var(--ui-text);--nav-muted:var(--ui-muted);--wash:var(--ui-wash);
+  --editor-accent:var(--ui-accent);--editor-accent-hover:var(--ui-hover);--editor-accent-light:var(--ui-selected-bg);
+}
+:root[data-theme=kitty]{
+  --ui-bg:#fff8f8;--ui-text:#4a1525;--ui-muted:#823246;--ui-accent:#ff4d6d;--ui-accent2:#ffb347;
+  --ui-line:rgba(255,77,109,.17);--ui-line-strong:rgba(255,77,109,.45);--ui-accent-rgb:255,77,109;
+  --ui-selected-bg:#ffedf1;--ui-hover:#ffdae3;--ui-focus:#4a1525;
+  --ui-field-bg:rgba(255,245,247,.8);--g1:rgba(255,77,109,.18);--g2:rgba(255,215,0,.14);
+}
+:root[data-theme=lotso]{
+  --ui-bg:#fbf0f3;--ui-text:#4a1428;--ui-muted:#782846;--ui-accent:#b74678;--ui-accent2:#e8a0b8;
+  --ui-line:rgba(183,70,120,.17);--ui-line-strong:rgba(183,70,120,.45);--ui-accent-rgb:183,70,120;
+  --ui-selected-bg:#f8e8ef;--ui-hover:#f0d6e2;--ui-focus:#4a1428;
+  --ui-field-bg:rgba(251,238,244,.8);--g1:rgba(183,70,120,.20);--g2:rgba(232,160,184,.18);
+  /* Original berry hue mixed with 25% white keeps dark button labels readable. */
+  --ui-primary-start:#c9749a;
+}
+body.msp-ui{background:var(--ui-wash),var(--ui-bg)!important;background-size:auto!important;color:var(--ui-text)!important;font-family:var(--ui-font)!important}
+body.msp-ui :is(button,input,select,textarea){font-family:inherit}
+body.msp-ui :is(.card,.section-card,.side-panel,.settings-surface,.feature-workspace){background-color:var(--ui-surface)!important;background-image:none!important;border-color:var(--ui-line)!important}
+body.msp-ui :is(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]),select,textarea){background-color:var(--ui-field-bg)!important;background-image:none!important;color:var(--ui-text)!important;border-color:var(--ui-line-strong)!important}
+body.msp-ui :is(input,select,textarea):focus{border-color:var(--ui-accent)!important;box-shadow:0 0 0 3px var(--ag)!important}
+body.msp-ui :is(input,textarea)::placeholder{color:var(--ui-muted)!important;opacity:1!important}
+body.msp-ui :is(button,a,input,select,textarea,summary):focus-visible{outline:2px solid var(--ui-focus)!important;outline-offset:3px}
+body.msp-ui :is(.btn,button.primary){background:var(--ui-primary-bg)!important;color:var(--ui-primary-text)!important;border:1px solid transparent;box-shadow:0 4px 12px var(--ag)!important;text-shadow:none!important}
+body.msp-ui :is(.btn.ghost,.btn.secondary,.btn.sm:not(.primary):not(.danger),button.secondary,.cal-day-button){background:var(--ui-surface)!important;color:var(--ui-text)!important;border:1px solid var(--ui-line-strong)!important;box-shadow:none!important}
+body.msp-ui :is(.btn.danger,.ui-danger){background:var(--ui-danger-bg)!important;color:var(--ui-danger)!important;border-color:var(--ui-danger)!important;box-shadow:none!important}
+body.msp-ui :is(.btn,button.primary):hover:not(:disabled){transform:none!important;filter:brightness(1.06)}
+body.msp-ui :is(.btn:not(.ghost):not(.secondary):not(.danger):not(.sm),.btn.primary,button.primary):hover:not(:disabled){border-color:transparent!important}
+body.msp-ui :is(.log,.feedback){color:var(--ui-text)!important;border-color:var(--ui-line)!important;background:var(--ui-selected-bg)!important}
+body.msp-ui :is(.bad,[data-tone=error]){color:var(--ui-danger)!important}body.msp-ui :is(.ok,[data-tone=ok]){color:var(--ui-success)!important}body.msp-ui .warn{color:var(--ui-warning)!important}
+body.msp-ui :is(.epd-credit a,.route-link,.eyebrow,#topbar h1){color:var(--ui-text)!important}
+body.msp-ui :is(.epd-credit a,.route-link){text-decoration:underline;text-underline-offset:3px}
+/* Desktop keeps every destination on one row; mobile uses visible grid rows. */
+body.msp-ui .ui-nav{position:relative;display:flex;flex-wrap:nowrap;align-items:stretch;gap:4px;width:min(1180px,100%)!important;max-width:1180px!important;min-width:0;margin:0 auto 20px!important;padding:8px;border:1px solid var(--ui-line);border-radius:18px;background:var(--ui-surface-soft);box-shadow:var(--ui-shadow-soft);transform:none!important;overflow:visible;z-index:20}
+body.msp-ui .ui-nav a{position:relative;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;flex:1 0 auto;gap:4px;width:auto;min-width:max-content;max-width:none;height:44px;min-height:44px;margin:0;padding:0 4px;border:1px solid var(--ui-line);border-radius:12px;color:var(--ui-text);background:var(--ui-surface);font:700 14px/1.25 var(--ui-font);text-decoration:none;white-space:nowrap;box-shadow:none;cursor:pointer;transform:none}
+body.msp-ui .ui-nav .ni{display:inline-flex;align-items:center;justify-content:center;flex:0 0 18px;width:18px;height:18px;min-width:18px;font-size:16px;line-height:1}
+body.msp-ui .ui-nav a::before{content:none}
+body.msp-ui .ui-nav :is(a:hover,a.active){color:var(--ui-text);background:var(--ui-selected-bg);border-color:var(--ui-accent);transform:none;box-shadow:none}
+body.msp-ui .ui-nav a.active::after{content:'';position:absolute;bottom:4px;left:calc(50% - 10px);width:20px;height:3px;border-radius:2px;background:var(--ui-accent)}
+@media(min-width:761px) and (max-width:1160px){body.msp-ui .ui-nav{gap:3px}body.msp-ui .ui-nav a{gap:0;padding-inline:3px}body.msp-ui .ui-nav .ni{display:none}}
+@media(max-width:760px){
+  body.msp-ui .ui-nav{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;padding:6px;border-radius:15px}
+  body.msp-ui .ui-nav a{width:100%;min-width:0;gap:3px;padding-inline:1px}
+  /* Keep all thirteen links in reading order and fill each grid row. */
+  body.msp-ui .ui-nav a:last-child{grid-column:span 2}
+}
+@media(min-width:380px) and (max-width:659px){
+  body.msp-ui .ui-nav{grid-template-columns:repeat(4,minmax(0,1fr))}
+  body.msp-ui .ui-nav a:nth-last-child(-n+3){grid-column:span 2}
+}
+@media(min-width:304px) and (max-width:379px){
+  body.msp-ui .ui-nav{grid-template-columns:repeat(3,minmax(0,1fr))}
+  body.msp-ui .ui-nav a:nth-last-child(4){grid-column:span 2}
+}
+@media(max-width:303px){
+  body.msp-ui .ui-nav{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+/* These component selectors also work when ui.css is loaded inside the editor shadow root. */
+.ui-tabs,.ui-segmented{box-sizing:border-box;display:flex;align-items:stretch;gap:4px;min-width:0;margin:0;padding:4px;border:1px solid var(--ui-line);border-radius:12px;background:var(--ui-selected-bg)}
+.ui-tabs{gap:0;padding:0;border:0;border-bottom:1px solid var(--ui-line);border-radius:0;background:transparent}
+.ui-tabs>button,.ui-segmented>button{position:relative;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;flex:1 1 0;gap:6px;min-width:0;min-height:44px;margin:0;padding:8px 12px;border:1px solid transparent;border-radius:8px;background:transparent;color:var(--ui-text);font:600 16px/1.3 var(--ui-font);white-space:nowrap;cursor:pointer;transform:none;box-shadow:none}
+.ui-tabs>button{border-radius:8px 8px 0 0}
+.ui-tabs>button:is(.active,[aria-selected=true],[aria-pressed=true]),.ui-segmented>button:is(.active,[aria-selected=true],[aria-pressed=true]){color:var(--ui-text);font-weight:700;background:var(--ui-surface);border-color:var(--ui-accent);box-shadow:none}
+.ui-tabs>button:is(.active,[aria-selected=true],[aria-pressed=true]){border-color:transparent;background:var(--ui-selected-bg)}
+.ui-tabs>button:is(.active,[aria-selected=true],[aria-pressed=true])::after,.ui-segmented>button:is(.active,[aria-selected=true],[aria-pressed=true])::after{content:'';position:absolute;left:calc(50% - 10px);bottom:3px;width:20px;height:3px;border-radius:2px;background:var(--ui-accent)}
+.ui-tabs>button:hover:not(:disabled),.ui-segmented>button:hover:not(:disabled){background:var(--ui-hover);color:var(--ui-text);transform:none}
+.ui-tabs>button:focus-visible,.ui-segmented>button:focus-visible{outline:2px solid var(--ui-focus);outline-offset:2px;z-index:1}
+.ui-tabs[hidden],.ui-segmented[hidden]{display:none!important}
+body.msp-ui :is(.tsw button,.theme-pill){min-height:44px!important;color:var(--ui-text)!important;border:1px solid var(--ui-line)!important;background:var(--ui-surface)!important;box-shadow:none!important}
+body.msp-ui :is(.tsw button.on,.theme-pill.on,.theme-pill[aria-pressed=true]){border-color:var(--ui-accent)!important;background:var(--ui-selected-bg)!important;box-shadow:inset 0 -3px var(--ui-accent)!important}
+@media(max-width:760px){
+ .ui-tabs>button,.ui-segmented>button{padding-inline:8px}
+}
+body.msp-ui .ui-header .ui-identity #netPill{
+  min-height:0!important;padding:0!important;display:block!important;text-align:left;font-size:12px!important;
+  line-height:1.4;overflow-wrap:anywhere
+}
+body.msp-ui .ui-jump{
+  position:fixed;z-index:35;bottom:calc(14px + env(safe-area-inset-bottom,0px));right:max(12px,calc(50% - 590px));
+  cursor:pointer;border:1px solid var(--ui-line-strong);border-radius:22px;min-height:44px;padding:0 17px;
+  background:var(--ui-surface);color:var(--ui-text);box-shadow:0 5px 20px var(--ag);font:650 14px var(--ui-font)
+}
+body.msp-ui .ui-jump[hidden]{display:none!important}
+body.msp-ui .ui-jump:hover{background:var(--ui-hover)}
+/* All device pages use this rail. The board and the embedded image editor
+   have their own coordinate systems. */
+body.msp-ui:not(.page-board){
+  --ui-pad:16px;--ui-top:20px;--ui-block:18px;--ui-bar:54px;
+  --ui-max:1180px;--ui-edge:16px;--ui-control:10px;
+  --ui-outline:0 0 0 3px var(--ui-selected-bg);
+  overflow-y:scroll;
+}
+body.msp-ui:not(.page-board) > :is(.wrap,.page){
+  width:calc(100% - var(--ui-pad)*2)!important;
+  max-width:var(--ui-max)!important;min-width:0;box-sizing:border-box;
+  margin:0 auto!important;padding:var(--ui-top) 0 calc(30px + env(safe-area-inset-bottom,0px))!important
+}
+body.msp-ui .ui-header:is(.hdr,.topbar){
+  display:flex;align-items:center;justify-content:space-between;
+  gap:12px;width:100%;min-height:var(--ui-bar)!important;box-sizing:border-box;
+  margin:0 0 14px!important;padding:0;flex-wrap:nowrap
+}
+body.msp-ui .ui-header .ui-identity{
+  display:flex;align-items:center;gap:12px;min-width:0;line-height:1.25
+}
+.ui-identity>div{min-width:0}
+body.msp-ui .ui-identity :is(.title,h1){
+  font:750 23px/1.25 var(--ui-font)!important;letter-spacing:.01em;margin:0;color:var(--ui-text)
+}
+body.msp-ui .ui-identity :is(.brand-mark,.brand-mark img,.mascot svg),
+body.msp-ui .ui-identity>img{
+  flex:none;width:48px;height:48px;object-fit:contain
+}
+body.msp-ui .ui-identity :is(.brand-desc,p.brand,#netPill){
+  font:400 13px/1.35 var(--ui-font);margin:3px 0 0;padding:0;border:0;background:none;color:var(--ui-muted)
+}
+body.msp-ui .ui-identity .cal-page-title span{font:500 13px var(--ui-font);color:var(--ui-muted)}
+.ui-header .ui-changed{
+  white-space:nowrap;font:600 12px/1.4 var(--ui-font);color:var(--ui-warning);
+  background:var(--ui-surface);border:1px solid var(--ui-line-strong);padding:4px 8px;border-radius:8px
+}
+.ui-header .ui-changed[hidden]{display:none}
+body.msp-ui .ui-header .theme-caption{display:none}
+body.msp-ui .ui-header .tsw{
+  display:inline-flex;flex:none;gap:3px;background:var(--ui-surface-soft);border:1px solid var(--ui-line);
+  padding:3px;border-radius:14px;box-shadow:var(--ui-shadow-soft)
+}
+body.msp-ui .ui-header .tsw button{
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;min-width:44px;min-height:44px;
+  border-radius:10px;cursor:pointer;white-space:nowrap;padding:0 12px;
+  font:600 14px/1 var(--ui-font);border:1px solid transparent!important;background:transparent!important;
+  transition:background-color .16s,border-color .16s,box-shadow .16s
+}
+body.msp-ui .ui-header .tsw button>span{
+  display:block;flex:none;width:13px;height:13px;border-radius:50%;box-shadow:inset 0 0 0 1px #00000008
+}
+.ui-header [data-t=loopy]>span{background:linear-gradient(135deg,#ff9bb3,#8cc8f0)}
+.ui-header [data-t=kitty]>span{background:linear-gradient(135deg,#ff4d6d,#ffb347)}
+.ui-header [data-t=lotso]>span{background:linear-gradient(135deg,#b74678,#e8a0b8)}
+body.msp-ui .ui-header .tsw button:is(:hover,:focus-visible){background:var(--ui-hover)!important}
+body.msp-ui .ui-header .tsw button[aria-pressed=true]{
+  background:var(--ui-surface)!important;border-color:var(--ui-line-strong)!important;
+  box-shadow:0 2px 6px var(--ag)!important
+}
+body.msp-ui .ui-header .tsw button::after{content:none}
+body.msp-ui .ui-header .tsw button[aria-pressed=true]>span{outline:1px solid var(--ui-muted);outline-offset:2px}
+body.msp-ui .ui-header .tsw button[aria-pressed=true]{font-weight:700}
+body.msp-ui:not(.page-board) :is(.feature-workspace,.settings-surface,.section-card,.side-panel,.section){
+  border:1px solid var(--ui-line);border-radius:var(--ui-edge);box-shadow:var(--ui-shadow-soft);
+  background-color:var(--ui-surface);
+}
+body.msp-ui.feature-compact .feature-workspace{border-radius:var(--ui-edge)}
+body.msp-ui.feature-compact .feature-workspace>.card:first-child{border-radius:var(--ui-edge) var(--ui-edge) 0 0!important}
+body.msp-ui.feature-compact .feature-workspace>.card:last-child{border-bottom-left-radius:var(--ui-edge)!important;border-bottom-right-radius:var(--ui-edge)!important}
+body.msp-ui:not(.page-board) :is(.btn,button.primary,button.secondary){
+  display:inline-flex;align-items:center;justify-content:center;
+  box-sizing:border-box;min-height:42px;line-height:1.35;border-radius:var(--ui-control);
+  font-weight:650;gap:6px;touch-action:manipulation;
+  transition:box-shadow .16s ease,filter .16s ease
+}
+body.msp-ui:not(.page-board) :is(.btn,button.primary,button.secondary)[hidden]{display:none!important}
+body.msp-ui:not(.page-board) .btn.sm{min-height:38px}
+body.msp-ui:not(.page-board) :is(.btn,button.primary,button.secondary):disabled{cursor:not-allowed;opacity:.6}
+body.msp-ui:not(.page-board) :is(.btn,button)[aria-busy=true]{cursor:progress;opacity:.82}
+body.msp-ui:not(.page-board) :is(.btn,button.primary):active:not(:disabled){filter:brightness(.96)}
+body.msp-ui:not(.page-board) :is(input:not([type]),input[type=text],input[type=password],input[type=number],input[type=date],input[type=time],input[type=search],input[type=url],select,textarea){
+  border-radius:var(--ui-control);min-height:42px;box-sizing:border-box;scroll-margin-block:84px;
+  transition:box-shadow .16s
+}
+body.msp-ui:not(.page-board) :is(input[type=checkbox],input[type=radio],input[type=range]){accent-color:var(--ui-accent)}
+body.msp-ui:not(.page-board) :is(.log,.feedback){
+  font-family:var(--ui-font);font-size:13px;line-height:1.55;overflow-wrap:anywhere;border-radius:10px
+}
+body.msp-ui:not(.page-board) :is(.log,.feedback):is(.ok,[data-tone=ok]){background:#eff9f1!important;box-shadow:inset 3px 0 0 var(--ui-success)}
+body.msp-ui:not(.page-board) :is(.log,.feedback):is(.warn,[data-tone=warn]){background:#fff8e9!important;box-shadow:inset 3px 0 0 var(--ui-warning)}
+body.msp-ui:not(.page-board) :is(.log,.feedback):is(.bad,[data-tone=error]){background:var(--ui-danger-bg)!important;box-shadow:inset 3px 0 0 var(--ui-danger)}
+@media(hover:hover){
+  body.msp-ui:not(.page-board) :is(.btn,button.primary):hover:not(:disabled){filter:brightness(1.02);box-shadow:0 3px 12px var(--ag)!important}
+  body.msp-ui:not(.page-board) :is(.btn.ghost,.btn.secondary,.btn.sm:not(.primary):not(.danger),button.secondary):hover:not(:disabled){background:var(--ui-selected-bg)!important;border-color:var(--ui-accent)!important}
+}
+body.msp-ui .ui-nav{margin-bottom:var(--ui-block)!important;isolation:isolate}
+@media(min-width:761px) and (max-width:820px){
+  body.msp-ui .ui-nav{gap:2px;padding-inline:5px}
+  body.msp-ui .ui-nav a{padding-inline:2px}
+}
+body.msp-ui .ui-nav a{transition:background-color .16s,border-color .16s,box-shadow .16s}
+body.msp-ui :is(.ui-nav,#topbar) .ni svg{width:100%;height:100%;display:block;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+body.msp-ui .ui-nav a .ni{color:var(--ui-muted);transition:transform .16s ease}
+body.msp-ui .ui-nav a.active .ni{color:var(--ui-text)}
+body.msp-ui .ui-nav a::after{
+  content:'';position:absolute;left:calc(50% - 10px);bottom:4px;width:20px;height:3px;
+  border-radius:2px;background:var(--ui-accent);transform:scaleX(0);transition:transform .16s ease
+}
+body.msp-ui .ui-nav a:is(.active,:focus-visible)::after{transform:scaleX(1)}
+@media(hover:hover){
+  body.msp-ui .ui-nav a:hover::after{transform:scaleX(1)}
+  body.msp-ui .ui-nav a:hover .ni{transform:translateY(-1px)}
+}
+@media(max-width:760px){
+  body.msp-ui:not(.page-board){--ui-pad:12px;--ui-top:12px;--ui-bar:52px;--ui-block:14px;--ui-edge:14px}
+  body.msp-ui .ui-header:is(.hdr,.topbar){gap:6px;margin-bottom:10px!important}
+  body.msp-ui .ui-header .ui-identity{gap:8px}
+  body.msp-ui .ui-identity :is(h1,.title){font-size:19px!important}
+  body.msp-ui .ui-identity :is(.brand-mark,.brand-mark img,.mascot svg),body.msp-ui .ui-identity>img{width:38px;height:38px}
+  body.msp-ui .ui-identity :is(p.brand,#netPill){font-size:11px;white-space:normal}
+  body.msp-ui .ui-header .tsw{gap:0;border-radius:12px}
+  body.msp-ui .ui-header .tsw button[data-t]{width:44px;min-width:44px;flex:none;gap:0;padding:0!important;font-size:0!important}
+  body.msp-ui .ui-header .tsw button>span{width:19px;height:19px}
+  body.msp-ui .ui-header .tsw button[aria-pressed=true]>span{outline-width:2px;outline-offset:3px}
+  body.msp-ui .ui-header .theme-row,body.msp-ui .ui-header .top-actions,body.msp-ui.page-upload .ui-header>div:last-child{width:auto;flex:none;overflow:visible;padding:0}
+  body.msp-ui .ui-header .ui-changed{font-size:11px;padding:3px 5px}
+  body.msp-ui:not(.page-board) :is(.btn,button.primary,button.secondary,.btn.sm){min-height:44px}
+  body.msp-ui:not(.page-board) :is(input:not([type]),input[type=text],input[type=password],input[type=number],input[type=date],input[type=time],input[type=search],input[type=url],select,textarea){min-height:44px;font-size:16px}
+}
+@media(max-width:560px){
+  body.msp-ui .ui-identity :is(.brand-desc,.cal-page-title span){display:none}
+  body.msp-ui .ui-header .ui-identity:has(.ui-changed:not([hidden])){flex-wrap:wrap;row-gap:2px}
+}
+@media(max-width:360px){
+  body.msp-ui:not(.page-board){--ui-pad:10px}
+  body.msp-ui .ui-header .ui-identity{gap:5px}
+  body.msp-ui .ui-identity :is(.brand-mark,.brand-mark img,.mascot svg),body.msp-ui .ui-identity>img{width:29px;height:29px}
+  body.msp-ui .ui-identity :is(h1,.title){font-size:16px!important}
+  body.msp-ui .ui-header .ui-identity #netPill{font-size:10px!important}
+}
+@media(prefers-reduced-motion:reduce){body.msp-ui *,body.msp-ui *::before,body.msp-ui *::after, .ui-tabs>button,.ui-segmented>button{transition:none!important;scroll-behavior:auto!important}}

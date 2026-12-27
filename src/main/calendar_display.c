@@ -1,0 +1,1577 @@
+/**
+ * @file calendar_display.c
+ *
+ * 月历视图：参考常见电子纸日历（如 InkyDash / Inkycal 类项目）的极简层次 —
+ * 高对比标题条、星期行、规整网格、当日高亮与农历/节日辅信息。
+ *
+ * 默认布局为 6×7；5.7 寸 EL057TR1/ED057TC1 按实际周数排版，日格由公历索引推导。
+ */
+
+#include "calendar_display.h"
+#include "calendar_marks.h"
+#include "lunar.h"
+#include "fb_render.h"
+#include "font_ext.h"
+#include "ui_theme.h"
+#include "epd.h"
+#include "display_policy.h"
+#include "display_mode.h"
+#include "time_sync.h"
+#include "weather.h"
+#include "weather_layout.h"
+#include "ui_miaoyue.h"
+#include "battery_mon.h"
+#include "todo.h"
+
+#include <stdio.h>
+#include <stdint.h>
+#include <stdatomic.h>
+#include <stdlib.h>
+#include <string.h>
+#include <time.h>
+
+#include "freertos/FreeRTOS.h"
+#include "freertos/semphr.h"
+#include "freertos/task.h"
+#include "esp_err.h"
+#include "esp_log.h"
+#include "nvs_flash.h"
+#include "nvs_utils.h"
+
+/* -------------------------------------------------------------------------- */
+/* 配置                                                                       */
+/* -------------------------------------------------------------------------- */
+
+static const char *TAG = "calendar";
+static const char *NVS_NS = "calendar";
+static const char *NVS_KEY_STYLE = "style";
+
+static calendar_config_t s_cfg = {CAL_STYLE_CLASSIC,{true,true,true},true};
+static int s_last_year;
+static int s_last_month;
+static int s_last_day;
+static portMUX_TYPE s_state_mux = portMUX_INITIALIZER_UNLOCKED;
+
+enum {
+    CAL_GRID_ROWS = 6,
+    CAL_GRID_COLS = 7,
+    CAL_GRID_CELLS = CAL_GRID_ROWS * CAL_GRID_COLS,
+    CAL_YEAR_MIN = 1900,
+    CAL_YEAR_MAX = 2100,
+};
+
+/* -------------------------------------------------------------------------- */
+/* 并发：单月历渲染互斥（HTTP 可早于 init 调 show，故惰性建 mutex）              */
+/* -------------------------------------------------------------------------- */
+
+static SemaphoreHandle_t s_mutex;
+static atomic_int s_render_result = ATOMIC_VAR_INIT(ESP_ERR_INVALID_STATE);
+static const char *s_last_source="local";
+
+const char *calendar_display_last_source(void)
+{
+    portENTER_CRITICAL(&s_state_mux);
+    const char *source=s_last_source;
+    portEXIT_CRITICAL(&s_state_mux);
+    return source;
+}
+
+static void cal_style_load_nvs(void)
+{
+    calendar_config_t saved;
+    esp_err_t result=nvs_config_load(NVS_NS,&saved,sizeof(saved));
+    if(result==ESP_OK && saved.style<CAL_STYLE_COUNT) {
+        s_cfg=saved;
+        return;
+    }
+    if(result!=ESP_ERR_NVS_NOT_FOUND) return;
+    nvs_handle_t h;
+    if (nvs_open(NVS_NS, NVS_READONLY, &h) != ESP_OK)
+        return;
+
+    uint8_t style = 0;
+    if (nvs_get_u8(h, NVS_KEY_STYLE, &style) == ESP_OK && style < CAL_STYLE_COUNT) {
+        portENTER_CRITICAL(&s_state_mux);
+        s_cfg.style = style;
+        portEXIT_CRITICAL(&s_state_mux);
+        ESP_LOGI(TAG, "NVS style loaded: %u", (unsigned)style);
+    }
+    nvs_close(h);
+}
+
+void calendar_display_get_config(calendar_config_t *out)
+{
+    if(!out)return;
+    portENTER_CRITICAL(&s_state_mux);
+    *out=s_cfg;
+    portEXIT_CRITICAL(&s_state_mux);
+    /* Keep the saved preference when temporarily switching to another panel,
+     * while presenting its compatible effective style to all consumers. */
+    if(!calendar_display_style_supported(out->style))out->style=CAL_STYLE_CLASSIC;
+}
+
+bool calendar_display_style_supported(unsigned style)
+{
+    return style<CAL_STYLE_AGENDA ||
+        (style==CAL_STYLE_AGENDA && ui426_panel_supported(epd_get_panel(),epd_width(),epd_height()));
+}
+
+esp_err_t calendar_display_set_config(const calendar_config_t *cfg)
+{
+    if(!cfg || !calendar_display_style_supported(cfg->style))return ESP_ERR_INVALID_ARG;
+    esp_err_t err=nvs_config_lock();
+    if(err!=ESP_OK)return err;
+    err=nvs_config_save(NVS_NS,cfg,sizeof(*cfg));
+    if(err==ESP_OK) {
+        portENTER_CRITICAL(&s_state_mux);
+        s_cfg=*cfg;
+        portEXIT_CRITICAL(&s_state_mux);
+    }
+    nvs_config_unlock();
+    return err;
+}
+
+esp_err_t calendar_display_init(void)
+{
+    s_mutex = xSemaphoreCreateBinary();
+    if (!s_mutex)
+        return ESP_ERR_NO_MEM;
+    xSemaphoreGive(s_mutex);
+    atomic_store(&s_render_result, ESP_ERR_INVALID_STATE);
+    cal_style_load_nvs();
+    return ESP_OK;
+}
+
+/** 与 clock/timetable 一致：优先 SNTP 后的本地时区；未同步则退回系统 localtime */
+static void cal_today_ymd(int *out_y, int *out_m, int *out_d)
+{
+    struct tm loc;
+    if (time_sync_get_local_relaxed(&loc)) {
+        *out_y = loc.tm_year + 1900;
+        *out_m = loc.tm_mon + 1;
+        *out_d = loc.tm_mday;
+        return;
+    }
+    *out_y = 0;
+    *out_m = 0;
+    *out_d = 0;
+}
+
+/* -------------------------------------------------------------------------- */
+/* 公历工具                                                                   */
+/* -------------------------------------------------------------------------- */
+
+static int cal_days_in_month(int y, int m)
+{
+    static const int dm[] = {31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31};
+    if (m == 2 && (y % 4 == 0 && (y % 100 != 0 || y % 400 == 0)))
+        return 29;
+    return dm[m - 1];
+}
+
+/** 0=周日 … 6=周六；mktime 为主，正午规避时区/DST；失败则 Sakamoto */
+static int cal_solar_weekday_sun0(int year, int month, int day)
+{
+    struct tm t;
+    memset(&t, 0, sizeof(t));
+    t.tm_year = year - 1900;
+    t.tm_mon = month - 1;
+    t.tm_mday = day;
+    t.tm_hour = 12;
+    t.tm_isdst = -1;
+    time_t tt = mktime(&t);
+    if (tt != (time_t)-1) {
+        localtime_r(&tt, &t);
+        return t.tm_wday;
+    }
+    static const int s[] = {0, 3, 2, 5, 0, 3, 5, 1, 4, 6, 2, 4};
+    int yy = year;
+    if (month < 3)
+        yy--;
+    return (yy + yy / 4 - yy / 100 + yy / 400 + s[month - 1] + day) % 7;
+}
+
+static inline int cal_day_for_cell(int cell, int dow1, int dim)
+{
+    int d = cell - dow1 + 1;
+    return (d >= 1 && d <= dim) ? d : 0;
+}
+
+/* -------------------------------------------------------------------------- */
+/* 布局（由屏宽一次性算出，避免魔法数散落）                                    */
+/* -------------------------------------------------------------------------- */
+
+typedef struct {
+    int fb_w, fb_h;
+    int sc;
+    int title_h;
+    int wday_h;
+    int footer_h;
+    int grid_x;
+    int grid_w;
+    int grid_top;
+    int grid_h;
+    int row_h;
+    int col_w;
+    int rows;
+    bool native_57;
+    int title_px, day_px, lunar_px;
+} cal_layout_t;
+
+static void cal_layout_build(cal_layout_t *L, int w, int h, int year, int month)
+{
+    memset(L, 0, sizeof(*L));
+    L->fb_w = w;
+    L->fb_h = h;
+    L->native_57 = (epd_get_panel() == EPD_PANEL_EL057TR1_BWR ||
+                    epd_get_panel() == EPD_PANEL_ED057TC1_BWY ||
+                    epd_get_panel() == EPD_PANEL_AC057TC1_7C) && w == 600 && h == 448;
+    L->rows = CAL_GRID_ROWS;
+    if (L->native_57) {
+        L->rows = (cal_solar_weekday_sun0(year, month, 1) + cal_days_in_month(year, month) + 6) / 7;
+        uint8_t glyph[FONT_EXT_MAX_GLYPH_BYTES];
+        bool has24 = font_ext_glyph_exact('0', 24, glyph, sizeof(glyph), NULL) &&
+                     font_ext_glyph_exact(0x521D, 24, glyph, sizeof(glyph), NULL);
+        bool has32 = font_ext_glyph_exact('0', 32, glyph, sizeof(glyph), NULL) &&
+                     font_ext_glyph_exact(0x5E74, 32, glyph, sizeof(glyph), NULL);
+        /* Use native cells when installed; missing 24px fonts fall back to a
+         * real 16px cell instead of a 32px glyph overflowing a 24px slot. */
+        L->title_px = has32 ? 32 : (has24 ? 24 : 32);
+        L->lunar_px = has24 ? 24 : 16;
+        L->day_px = L->rows == 6 && has24 ? 24 : L->title_px;
+    }
+    const bool is_xl = (w >= 900 && h >= 600);
+    const bool is_583 = (w >= 600 && w < 760 && h >= 430);
+    L->sc = is_xl ? 3 : ((w >= 600) ? 2 : 1);
+    int s = L->sc;
+    int mx = L->native_57 ? 16 : (is_xl ? 36 : (is_583 ? 28 : 12 * s));
+
+    /* Month view is dense by nature. Keep the title readable, but render the
+     * grid text at 1x so the page does not become a wall of heavy pixels. */
+    L->title_h = is_xl ? 92 : (is_583 ? 70 : 28 * s);
+    L->wday_h  = is_xl ? 40 : (is_583 ? 32 : 16 * s);
+    L->footer_h = is_xl ? 58 : (is_583 ? 40 : ((w == 400 && h == 300) ? 34 : 26 * s));
+    if (L->native_57) {
+        L->title_h = 58;
+        L->wday_h = 32;
+        L->footer_h = 32;
+    }
+    L->grid_x = mx;
+    L->grid_w = w - 2 * mx;
+    if (L->grid_w < CAL_GRID_COLS)
+        L->grid_w = CAL_GRID_COLS;
+    L->grid_top = L->title_h + L->wday_h;
+    L->grid_h = h - L->grid_top - L->footer_h;
+    if (L->grid_h < 1)
+        L->grid_h = 1;
+    L->row_h = L->grid_h / L->rows;
+    L->col_w = L->grid_w / CAL_GRID_COLS;
+    if (L->row_h < 1)
+        L->row_h = 1;
+    if (L->col_w < 1)
+        L->col_w = 1;
+}
+
+/* -------------------------------------------------------------------------- */
+/* 文本 / 图形                                                                */
+/* -------------------------------------------------------------------------- */
+
+static int cal_utf8_width_px(const char *str, int ascii_w, int cjk_w)
+{
+    int w = 0;
+    for (const char *p = str; *p;) {
+        if ((*p & 0x80) == 0) {
+            w += ascii_w;
+            p++;
+        } else if ((*p & 0xE0) == 0xC0) {
+            w += cjk_w;
+            p += 2;
+        } else if ((*p & 0xF0) == 0xE0) {
+            w += cjk_w;
+            p += 3;
+        } else {
+            w += cjk_w;
+            p += 4;
+        }
+    }
+    return w;
+}
+
+static void cal_utf8_copy_prefix(char *dst, size_t dst_sz,
+                                 const char *src, int max_chars)
+{
+    size_t di = 0;
+    int copied = 0;
+
+    if (!dst || dst_sz == 0)
+        return;
+    dst[0] = '\0';
+    if (!src || max_chars <= 0)
+        return;
+
+    const unsigned char *p = (const unsigned char *)src;
+    while (*p && copied < max_chars) {
+        size_t len = 1;
+        if ((*p & 0xE0) == 0xC0)
+            len = 2;
+        else if ((*p & 0xF0) == 0xE0)
+            len = 3;
+        else if ((*p & 0xF8) == 0xF0)
+            len = 4;
+
+        if (di + len >= dst_sz)
+            break;
+        memcpy(dst + di, p, len);
+        di += len;
+        p += len;
+        copied++;
+    }
+    dst[di] = '\0';
+}
+
+static int cal_day_of_year(int year, int month, int day)
+{
+    int doy = day;
+    for (int m = 1; m < month; m++)
+        doy += cal_days_in_month(year, m);
+    return doy;
+}
+
+static int cal_iso_weeks_in_year(int year)
+{
+    int jan1 = cal_solar_weekday_sun0(year, 1, 1);
+    int jan1_mon0 = (jan1 + 6) % 7;
+    bool leap = (year % 4 == 0 && (year % 100 != 0 || year % 400 == 0));
+    return (jan1_mon0 == 3 || (jan1_mon0 == 2 && leap)) ? 53 : 52;
+}
+
+static int cal_iso_week_number(int year, int month, int day)
+{
+    int sun0 = cal_solar_weekday_sun0(year, month, day);
+    int iso_wday = ((sun0 + 6) % 7) + 1; /* Monday=1 ... Sunday=7 */
+    int week = (cal_day_of_year(year, month, day) - iso_wday + 10) / 7;
+    if (week < 1)
+        return cal_iso_weeks_in_year(year - 1);
+    if (week > cal_iso_weeks_in_year(year))
+        return 1;
+    return week;
+}
+
+static int cal_isqrt_u32(uint32_t x)
+{
+    if (x == 0)
+        return 0;
+    uint32_t r = x;
+    while (r * r > x)
+        r = (r + x / r) >> 1;
+    return (int)r;
+}
+
+static void cal_draw_circle_outline(fb_t *fb, int cx, int cy, int radius, fb_color_t c)
+{
+    if (radius <= 0)
+        return;
+    uint32_t r2 = (uint32_t)radius * (uint32_t)radius;
+    uint32_t inner_r2 = (uint32_t)(radius - 1) * (uint32_t)(radius - 1);
+    for (int dy = -radius; dy <= radius; dy++) {
+        uint32_t outer = r2 - (uint32_t)(dy * dy);
+        int outer_half = cal_isqrt_u32(outer);
+        int inner_half = -1;
+        if ((uint32_t)(dy * dy) <= inner_r2)
+            inner_half = cal_isqrt_u32(inner_r2 - (uint32_t)(dy * dy));
+
+        if (inner_half < 0) {
+            fb_hline(fb, cx - outer_half, cy + dy, 2 * outer_half + 1, c);
+        } else {
+            int left_w = outer_half - inner_half;
+            int right_x = cx + inner_half + 1;
+            if (left_w > 0) {
+                fb_hline(fb, cx - outer_half, cy + dy, left_w, c);
+                fb_hline(fb, right_x, cy + dy, left_w, c);
+            }
+        }
+    }
+}
+
+static void cal_draw_light_hline(fb_t *fb, int x, int y, int w, fb_color_t c)
+{
+    for (int dx = 0; dx < w; dx += 10) {
+        int len = 1;
+        if (dx + len > w)
+            len = w - dx;
+        fb_hline(fb, x + dx, y, len, c);
+    }
+}
+
+static void cal_draw_light_vline(fb_t *fb, int x, int y, int h, fb_color_t c)
+{
+    for (int dy = 0; dy < h; dy += 10) {
+        int len = 1;
+        if (dy + len > h)
+            len = h - dy;
+        fb_vline(fb, x, y + dy, len, c);
+    }
+}
+
+static void cal_draw_degree_mark(fb_t *fb, int x, int y, fb_color_t c)
+{
+    fb_pixel(fb, x + 1, y, c);
+    fb_hline(fb, x, y + 1, 3, c);
+    fb_pixel(fb, x + 1, y + 2, c);
+}
+
+static const char *cal_lunar_cell_label(int year, int month, int day,
+                                        const lunar_date_t *ld,
+                                        bool *special, bool *named_special,
+                                        char *buf, size_t buf_size)
+{
+    (void)buf;
+    (void)buf_size;
+    const char *festival = lunar_festival(year, month, day, ld);
+    const char *term = lunar_solar_term(year, month, day);
+    if (festival) {
+        *special = true;
+        *named_special = true;
+        return festival;
+    }
+    if (term) {
+        *special = true;
+        *named_special = true;
+        return term;
+    }
+    if (ld->day == 1) {
+        *special = true;
+        return lunar_month_str(ld->month);
+    }
+    return lunar_day_str(ld->day);
+}
+
+static void cal_lunar_date_label(char *buf, size_t buf_size,
+                                 const lunar_date_t *ld)
+{
+    if (!buf || buf_size == 0 || !ld)
+        return;
+    snprintf(buf, buf_size, "%s%s",
+             lunar_month_str(ld->month), lunar_day_str(ld->day));
+}
+
+static int cal_draw_compact_date(fb_t *fb, int x, int y,
+                                 int year, int month, int day)
+{
+    char date[32];
+    snprintf(date, sizeof(date), "%04d年%d月%d日", year, month, day);
+
+    return ui_draw_text_px(fb, x, y + 3, date,
+                           ui_color_resolve(UI_COLOR_PAGE_CALENDAR,
+                                            UI_COLOR_ROLE_WARNING,
+                                            COLOR_RED), 24);
+}
+
+/* -------------------------------------------------------------------------- */
+/* 绘制：标题 / 星期 / 网格线 / 日格                                          */
+/* -------------------------------------------------------------------------- */
+
+static void cal_draw_mark(fb_t *fb, const calendar_mark_t *mark, int x, int y, fb_color_t ink)
+{
+    for (size_t i = 0; i < mark->count; ++i) {
+        const calendar_mark_rect_t *r = &mark->rects[i];
+        fb_fill_rect(fb, x + r->x, y + r->y, r->w, r->h, ink);
+    }
+}
+
+static void cal_draw_title(fb_t *fb, const cal_layout_t *L, int year, int month)
+{
+    int W = L->fb_w;
+    int s = L->sc;
+    bool is_xl = (L->fb_w >= 900 && L->fb_h >= 600);
+    bool is_583 = (L->fb_w >= 600 && L->fb_w < 760 && L->fb_h >= 430);
+
+    char title[40];
+    snprintf(title, sizeof(title), "%d年%d月", year, month);
+    char meta[48] = "";
+
+    lunar_date_t ld;
+    int mid = cal_days_in_month(year, month) / 2;
+    if (lunar_from_solar(year, month, mid, &ld)) {
+        snprintf(meta, sizeof(meta), "%s年[%s]",
+                 lunar_year_gz(ld.year), lunar_year_sx(ld.year));
+    }
+    const bool marks42 = W == 400 && L->fb_h == 300;
+    fb_color_t accent = ui_color_resolve(UI_COLOR_PAGE_CALENDAR, UI_COLOR_ROLE_ACCENT, COLOR_RED);
+    if (marks42)
+        cal_draw_mark(fb, &calendar_page_mark, L->grid_x, 5,
+                      (fb->red && epd_has_red()) ? accent : COLOR_BLACK);
+    else
+        fb_fill_rect(fb, L->grid_x, is_xl ? 24 : (is_583 ? 18 : 8 * s),
+                     2 * s, is_xl ? 30 : (is_583 ? 20 : 12 * s), accent);
+    if (is_xl)
+        ui_draw_text_px(fb, L->grid_x + 24, 18, title, COLOR_BLACK, 40);
+    else if (is_583)
+        ui_draw_text_px(fb, L->grid_x + 18, 14, title, COLOR_BLACK, L->native_57 ? L->title_px : 32);
+    else
+        ui_draw_fixed_text(fb, L->grid_x + (marks42 ? 22 : 8 * s), 5 * s, title,
+                           COLOR_BLACK, s);
+    if (meta[0]) {
+        int meta_px = L->native_57 ? L->lunar_px : (is_xl ? 24 : 16);
+        int tw = ui_text_width_px(fb, meta, meta_px);
+        if (marks42)
+            cal_draw_mark(fb, &calendar_moon_mark, W - L->grid_x - tw - 17, 7, COLOR_BLACK);
+        ui_draw_text_px(fb, W - tw - L->grid_x,
+                        L->native_57 ? 20 : (is_xl ? 30 : (is_583 ? 24 : 5 * s)),
+                        meta, COLOR_BLACK, meta_px);
+    }
+    if (L->native_57)
+        fb_hline(fb, L->grid_x, L->title_h - 8, L->col_w * CAL_GRID_COLS, COLOR_BLACK);
+    else ui_draw_dotted_hline(fb, L->grid_x,
+                         (is_xl || is_583) ? L->title_h - 4 * s : L->title_h - 2 * s,
+                         L->col_w * CAL_GRID_COLS,
+                         COLOR_BLACK, 6);
+}
+
+static void cal_draw_weekday_row(fb_t *fb, const cal_layout_t *L)
+{
+    static const char *const weekdays[] = {
+        "日", "一", "二", "三", "四", "五", "六"
+    };
+    bool is_xl = (L->fb_w >= 900 && L->fb_h >= 600);
+    bool is_583 = (L->fb_w >= 600 && L->fb_w < 760 && L->fb_h >= 430);
+    int glyph_px = L->native_57 ? L->lunar_px : (is_xl ? 28 : (is_583 ? 24 : 16));
+    int y = L->title_h + (L->wday_h - glyph_px) / 2;
+
+    for (int c = 0; c < CAL_GRID_COLS; c++) {
+        const char *label = weekdays[c];
+        int lw = ui_text_width_px(fb, label, glyph_px);
+        int x = L->grid_x + c * L->col_w + (L->col_w - lw) / 2;
+        fb_color_t col = ui_color_theme_applicable()
+                       ? COLOR_BLACK
+                       : ((c == 0 || c == CAL_GRID_COLS - 1)
+                          ? COLOR_RED : COLOR_BLACK);
+        ui_draw_text_px(fb, x, y, label, col, glyph_px);
+    }
+}
+
+/** 先画线再画数字，避免格线与文字争同一像素（常见月历 widget 顺序） */
+static void cal_draw_grid_lines(fb_t *fb, const cal_layout_t *L)
+{
+    int H   = L->fb_h;
+    int top = L->grid_top;
+    int x0  = L->grid_x;
+    int w   = L->col_w * CAL_GRID_COLS;
+    int bottom = top + L->rows * L->row_h;
+    if (bottom > H)
+        bottom = H;
+
+    const bool is_42 = ui_layout_is_42(fb);
+
+    /* 4.2" footer draws its separator at H - 34. Treat that separator as the
+     * calendar grid bottom so the last grid line and footer line do not stack. */
+    if (is_42) {
+        const int footer_line_y = H - 34;
+        if (footer_line_y > top && footer_line_y < bottom)
+            bottom = footer_line_y;
+    }
+
+    /* 横线：每行上边界。1px dotted keeps the page closer to a paper planner. */
+    for (int r = 0; r <= L->rows; r++) {
+        int y = top + r * L->row_h;
+        if (is_42 && y < bottom && bottom - y < 8)
+            continue;
+        if (y <= bottom) {
+            if (L->native_57) fb_hline(fb, x0, y, w, COLOR_BLACK);
+            else ui_draw_dotted_hline(fb, x0, y, w, COLOR_BLACK, 6);
+        }
+    }
+    /* 竖线：仅画内部分隔，不再形成厚重外框 */
+    int actual_gh = bottom - top;
+    if (actual_gh < 1)
+        actual_gh = 1;
+    for (int c = 1; c < CAL_GRID_COLS; c++) {
+        int x = x0 + c * L->col_w;
+        if (x < L->fb_w) {
+            if (L->native_57) fb_vline(fb, x, top, actual_gh, COLOR_BLACK);
+            else ui_draw_dotted_vline(fb, x, top, actual_gh, COLOR_BLACK, 6);
+        }
+    }
+}
+
+static void cal_draw_day_cell(fb_t *fb, const cal_layout_t *L,
+                              int year, int month, int day, int col,
+                              int cell_x, int cell_y,
+                              int today_y, int today_m, int today_d)
+{
+    int cw = L->col_w;
+    bool is_xl = (L->fb_w >= 900 && L->fb_h >= 600);
+    bool is_583 = (L->fb_w >= 600 && L->fb_w < 760 && L->fb_h >= 430);
+    int text_sc = 1;
+
+    bool is_today = (year == today_y && month == today_m && day == today_d);
+    bool weekend  = (col == 0 || col == CAL_GRID_COLS - 1);
+    if (fb->photo_gray16 && (weekend || is_today)) {
+        fb_fill_rect(fb, cell_x+1, cell_y+1, cw-2, L->row_h-2,
+                     fb_ui_gray(fb, is_today ? 11 : 13, COLOR_WHITE));
+        if (is_today) fb_rect(fb,cell_x+1,cell_y+1,cw-2,L->row_h-2,COLOR_BLACK);
+    }
+
+    int day_px = L->native_57 ? L->day_px : (is_xl ? 32 : (is_583 ? 24 : 16 * text_sc));
+    int lunar_px = L->native_57 ? L->lunar_px : (is_xl ? 20 : (is_583 ? 16 : 16 * text_sc));
+    int sub_gap = L->native_57 ? 4 : (is_xl ? 8 : (is_583 ? 5 : 3));
+    int total_h = day_px + sub_gap + lunar_px;
+    int top_pad = (L->row_h - total_h) / 2;
+    int min_pad = L->native_57 ? 1 : 3;
+    if (top_pad < min_pad)
+        top_pad = min_pad;
+
+    if (is_today && !L->native_57 && !fb->photo_gray16) {
+        int ccx    = cell_x + cw / 2;
+        int ccy    = cell_y + top_pad + day_px / 2;
+        int radius = is_xl ? 22 : (is_583 ? 16 : 10);
+        if (radius > cw / 2 - 1)      radius = cw / 2 - 1;
+        if (radius > ccy - cell_y)     radius = ccy - cell_y;  /* 不超出格顶 */
+        if (radius < 4)                radius = 4;
+        cal_draw_circle_outline(fb, ccx, ccy, radius,
+                                ui_color_resolve(UI_COLOR_PAGE_CALENDAR,
+                                                 UI_COLOR_ROLE_WARNING,
+                                                 COLOR_RED));
+    }
+
+    char ds[12];
+    snprintf(ds, sizeof(ds), "%d", day);
+    int dw = ui_text_width_px(fb, ds, day_px);
+    int dx = cell_x + (cw - dw) / 2;
+    int dy = cell_y + top_pad;
+    fb_color_t num_c = ui_color_theme_applicable()
+                     ? COLOR_BLACK
+                     : (weekend ? COLOR_RED : COLOR_BLACK);
+    ui_draw_text_px(fb, dx, dy, ds, num_c, day_px);
+    if (is_today && L->native_57)
+        fb_fill_rect(fb, dx - 4, dy + day_px + 1, dw + 8, 2, COLOR_RED);
+
+    lunar_date_t ld;
+    const char *label  = NULL;
+    char label_buf[16] = "";
+    bool        special = false;
+    bool        named_special = false;
+
+    if (lunar_from_solar(year, month, day, &ld)) {
+        label = cal_lunar_cell_label(year, month, day, &ld,
+                                     &special, &named_special,
+                                     label_buf, sizeof(label_buf));
+    }
+
+    if (!label)
+        return;
+
+    int ly = cell_y + top_pad + day_px + sub_gap;
+    fb_color_t sub_c;
+    if (ui_color_theme_applicable()) {
+        sub_c = named_special
+              ? ui_color_resolve(UI_COLOR_PAGE_CALENDAR,
+                                 UI_COLOR_ROLE_NOTICE, COLOR_RED)
+              : COLOR_BLACK;
+    } else {
+        sub_c = (special || weekend) ? COLOR_RED : COLOR_BLACK;
+    }
+
+    int max_w = cw - (L->native_57 ? 8 : 2);
+    if (max_w < 8) max_w = 8;
+    int lw;
+    lw = ui_text_width_px(fb, label, lunar_px);
+    int lx = (lw <= max_w) ? cell_x + (cw - lw) / 2 : cell_x + (cw - max_w) / 2;
+    if (lx < cell_x + 1)
+        lx = cell_x + 1;
+    ui_draw_text_px_maxw(fb, lx, ly, label, fb_ui_gray(fb,named_special?1:4,sub_c), lunar_px, max_w);
+}
+
+/* -------------------------------------------------------------------------- */
+/* 合成一帧                                                                   */
+/* -------------------------------------------------------------------------- */
+
+static void cal_draw_overview42_weather(fb_t *fb, int px)
+{
+    const int left = 249, right = 389;
+    weather_summary_t weather = {0};
+    weather_get_summary_copy(&weather);
+    if (!weather.valid) {
+        ui_draw_fixed_text(fb, left, 21, "暂无天气数据", COLOR_BLACK, 1);
+        return;
+    }
+
+    const weather_now_t *now = &weather.now;
+    const char *condition = weather_text_localized(now->icon, now->text);
+    const char *direction = now->wind_dir[0]
+        ? weather_wind_dir_localized(now->wind_degree, now->wind_dir) : "风力";
+    char number[16], humidity[24], wind[48];
+    snprintf(number, sizeof(number), "%d", now->temp);
+    if (now->humidity >= 0 && now->humidity <= 100)
+        snprintf(humidity, sizeof(humidity), "湿度%d%%", now->humidity);
+    else
+        snprintf(humidity, sizeof(humidity), "湿度 --");
+    snprintf(wind, sizeof(wind), "%s%d级", direction, now->wind_scale);
+
+    int number_w = ui_text_width_px(fb, number, px);
+    const int condition_w = ui_fixed_text_width(fb, condition, 1);
+    const int humidity_w = ui_fixed_text_width(fb, humidity, 1);
+    const int wind_w = ui_fixed_text_width(fb, wind, 1);
+    /* Keep the unit with the digits. The longer fields can use a third
+     * 16px line within the header without pushing the month grid down. */
+    const int caption_x = 280;
+    int temp_x = right - number_w - 7 - ui_text_width_px(fb, "C", px);
+    if (temp_x > 339) temp_x = 339;
+    const bool wrap = caption_x + condition_w + 4 > temp_x ||
+                      left + humidity_w + 5 + wind_w > right;
+    if (wrap) {
+        px = 16;
+        temp_x = left + WEATHER_ICON_W + 1;
+        number_w = ui_fixed_text_width(fb, number, 1);
+        if (temp_x + number_w + 15 + 3 > right - humidity_w) {
+            strcpy(number, "--");
+            number_w = ui_fixed_text_width(fb, number, 1);
+        }
+    }
+
+    weather_draw_icon(fb, left, wrap ? 3 : 8, now->icon, now->text, WEATHER_ICON_W,
+                      UI_COLOR_PAGE_CALENDAR, COLOR_BLACK);
+    ui_draw_text_px(fb, temp_x, wrap ? 5 : 7, number, COLOR_BLACK, px);
+    cal_draw_degree_mark(fb, temp_x + number_w + 1, wrap ? 7 : 10, COLOR_BLACK);
+    ui_draw_text_px(fb, temp_x + number_w + 7, wrap ? 5 : 7, "C", COLOR_BLACK, px);
+    if (wrap) {
+        ui_draw_fixed_text(fb, right - humidity_w, 6, humidity, COLOR_BLACK, 1);
+        ui_draw_fixed_text_maxw(fb, left, 27, condition, COLOR_BLACK, 1, right - left);
+        ui_draw_fixed_text_maxw(fb, left, 43, wind, COLOR_BLACK, 1, right - left);
+    } else {
+        ui_draw_fixed_text(fb, caption_x, 11, condition, COLOR_BLACK, 1);
+        ui_draw_fixed_text(fb, left, 37, humidity, COLOR_BLACK, 1);
+        ui_draw_fixed_text(fb, right - wind_w, 37, wind, COLOR_BLACK, 1);
+    }
+}
+
+static void cal_draw_overview_weather(fb_t *fb, int x, int y, int max_w,
+                                      bool big)
+{
+    weather_summary_t wd;
+    memset(&wd, 0, sizeof(wd));
+    weather_get_summary_copy(&wd);
+
+    const bool xl = ui_layout_is_xl(fb);
+    const int box_h = xl ? 56 : (big ? 42 : 48);
+    if (max_w < WEATHER_ICON_W + 36)
+        return;
+
+    if (big)
+        fb_rect(fb, x, y, max_w, box_h, COLOR_BLACK);
+
+    if (wd.valid) {
+        int icon_x = x + (big ? 5 : 4);
+        int icon_y = y + (box_h - WEATHER_ICON_H) / 2;
+        weather_draw_icon(fb, icon_x, icon_y, wd.now.icon, wd.now.text,
+                          WEATHER_ICON_W, UI_COLOR_PAGE_CALENDAR,
+                          COLOR_BLACK);
+
+        char l1[48];
+        char temp_num[8];
+        char hum_part[16];
+        char l2[48];
+        char l3[48];
+        snprintf(l1, sizeof(l1), "%s",
+                 weather_text_localized(wd.now.icon, wd.now.text));
+        if (big) {
+            snprintf(l2, sizeof(l2), "%d\xc2\xb0""C %d%%",
+                     wd.now.temp, wd.now.humidity);
+        } else {
+            snprintf(temp_num, sizeof(temp_num), "%d", wd.now.temp);
+            snprintf(hum_part, sizeof(hum_part), "%d%%", wd.now.humidity);
+            snprintf(l2, sizeof(l2), "%dC | %d%%",
+                     wd.now.temp, wd.now.humidity);
+        }
+        snprintf(l3, sizeof(l3), "%s %d级",
+                 weather_wind_dir_localized(wd.now.wind_degree,
+                                            wd.now.wind_dir),
+                 wd.now.wind_scale);
+
+        int tx = icon_x + WEATHER_ICON_W + (big ? 5 : 3);
+        int tw = max_w - (tx - x) - (big ? 4 : 3);
+        if (tw < 32)
+            tw = max_w;
+        if (!big && cal_utf8_width_px(l2, 8, 16) > tw)
+            snprintf(l2, sizeof(l2), "%dC", wd.now.temp);
+        if (!big && cal_utf8_width_px(l3, 8, 16) > tw) {
+            char wind_short[16];
+            cal_utf8_copy_prefix(wind_short, sizeof(wind_short),
+                                 weather_wind_dir_localized(wd.now.wind_degree,
+                                                            wd.now.wind_dir), 2);
+            snprintf(l3, sizeof(l3), "%s %d级",
+                     wind_short[0] ? wind_short : "风",
+                     wd.now.wind_scale);
+            if (cal_utf8_width_px(l3, 8, 16) > tw)
+                snprintf(l3, sizeof(l3), "%d级", wd.now.wind_scale);
+        }
+        if (big) {
+            ui_draw_fixed_text_maxw(fb, tx, y + (xl ? 8 : 4), l1,
+                                    COLOR_BLACK, xl ? 2 : 1, tw);
+            ui_draw_fixed_text_maxw(fb, tx, y + (xl ? 32 : 22), l2,
+                                    COLOR_BLACK, xl ? 1 : 1, tw);
+        } else {
+            ui_draw_fixed_text_maxw(fb, tx, y, l1, COLOR_BLACK, 1, tw);
+            int temp_w = ui_draw_fixed_text_maxw(fb, tx, y + 16, temp_num,
+                                                 COLOR_BLACK, 1, 24);
+            cal_draw_degree_mark(fb, tx + temp_w + 1, y + 18, COLOR_BLACK);
+            ui_draw_fixed_text(fb, tx + temp_w + 6, y + 16, "C",
+                               COLOR_BLACK, 1);
+            ui_draw_fixed_text(fb, tx + 40, y + 16, "|", COLOR_BLACK, 1);
+            ui_draw_fixed_text_maxw(fb, tx + 50, y + 16, hum_part,
+                                    COLOR_BLACK, 1, tw - 50);
+            ui_draw_fixed_text_maxw(fb, tx, y + 32, l3, COLOR_BLACK, 1, tw);
+        }
+    } else {
+        ui_draw_fixed_text_maxw(fb, x + 8, y + (big ? 13 : 9),
+                                "无天气",
+                                COLOR_BLACK, 1, max_w - 16);
+    }
+}
+
+static void cal_draw_overview_cell(fb_t *fb, int x, int y, int w, int h,
+                                   int year, int month, int day, int col,
+                                   int today_y, int today_m, int today_d)
+{
+    bool is_today = (year == today_y && month == today_m && day == today_d);
+    bool weekend = (col == 0 || col == CAL_GRID_COLS - 1);
+    ui_layout_class_t layout = ui_layout_for(fb);
+    bool xl = ui_layout_is_xl(fb);
+    bool is_e6 = ui_layout_is_e6_37(fb);
+    bool is_583 = (layout == UI_LAYOUT_583);
+    bool big = (layout == UI_LAYOUT_LARGE);
+    bool roomy = is_583 || big;
+    int day_px = xl ? 28 : ((is_583 || is_e6) ? 24 : 16);
+    int lunar_px = xl ? 18 : 16;
+    int num_y = xl ? y + 9 : (roomy ? y + 5 : y + 2);
+    int lunar_y = xl ? y + h - 24 : (roomy ? y + h - 19 : y + 18);
+    int max_w = roomy ? w - (xl ? 10 : 6) : w - 2;
+
+    if (fb->photo_gray16 && (weekend || is_today))
+        fb_fill_rect(fb,x+1,y+1,w-2,h-2,fb_ui_gray(fb,is_today?11:13,COLOR_WHITE));
+    if (is_today) {
+        if (roomy) {
+            fb_rect(fb, x + 4, y + 4, w - 8, h - 7,
+                    ui_color_resolve(UI_COLOR_PAGE_CALENDAR,
+                                     UI_COLOR_ROLE_WARNING, COLOR_RED));
+        } else {
+            const int today_w = 38;
+            fb_rect(fb, x + (w - today_w) / 2, y + 0, today_w, 35,
+                    ui_color_resolve(UI_COLOR_PAGE_CALENDAR,
+                                     UI_COLOR_ROLE_WARNING, COLOR_RED));
+        }
+    }
+
+    char ds[12];
+    snprintf(ds, sizeof(ds), "%d", day);
+    int day_w = ui_text_width_px(fb, ds, day_px);
+    int num_x = x + (w - day_w) / 2;
+    if (num_x < x + 1)
+        num_x = x + 1;
+    fb_color_t day_color = ui_color_theme_applicable()
+                         ? COLOR_BLACK
+                         : (weekend ? COLOR_RED : COLOR_BLACK);
+    if (is_e6)
+        day_color = weekend ? COLOR_RED : ui_e6_palette_color(fb, col, COLOR_BLACK);
+    ui_draw_text_px(fb, num_x, num_y, ds, day_color, day_px);
+
+    lunar_date_t ld;
+    const char *label = NULL;
+    char label_buf[16] = "";
+    bool special = false;
+    bool named_special = false;
+    if (lunar_from_solar(year, month, day, &ld)) {
+        label = cal_lunar_cell_label(year, month, day, &ld,
+                                     &special, &named_special,
+                                     label_buf, sizeof(label_buf));
+    }
+
+    if (!label)
+        return;
+
+    if (max_w < 8)
+        max_w = 8;
+    int lw = ui_text_width_px(fb, label, lunar_px);
+    int lx = (lw <= max_w) ? x + (w - lw) / 2 : x + (w - max_w) / 2;
+    if (lx < x + 1)
+        lx = x + 1;
+    fb_color_t lunar_color;
+    if (ui_color_theme_applicable()) {
+        lunar_color = named_special
+                    ? ui_color_resolve(UI_COLOR_PAGE_CALENDAR,
+                                       UI_COLOR_ROLE_NOTICE, COLOR_RED)
+                    : COLOR_BLACK;
+    } else {
+        lunar_color = (special || weekend) ? COLOR_RED : COLOR_BLACK;
+    }
+    if (is_e6)
+        lunar_color = special ? COLOR_RED : (weekend ? COLOR_YELLOW : COLOR_GREEN);
+    ui_draw_text_px_maxw(fb, lx, lunar_y, label, lunar_color, lunar_px, max_w);
+}
+
+static bool cal_overview42_has_font24(void)
+{
+    static const uint32_t glyphs[] = {
+        '0','1','2','3','4','5','6','7','8','9','C','-',0x5e74,0x6708,0x65e5
+    };
+    uint8_t bitmap[FONT_EXT_MAX_GLYPH_BYTES];
+    for (size_t i = 0; i < sizeof(glyphs) / sizeof(glyphs[0]); i++) {
+        if (!font_ext_glyph_exact(glyphs[i], 24, bitmap, sizeof(bitmap), NULL))
+            return false;
+    }
+    return true;
+}
+
+static void cal_overview42_day(fb_t *fb, int cx, int cy, int px, int year, int month,
+                               int day, bool selected, bool weekend, fb_color_t accent,
+                               fb_color_t notice)
+{
+    const int top = cy - (px + 16) / 2;
+    char number[12], label_buf[16];
+    snprintf(number, sizeof(number), "%d", day);
+    const int number_w = ui_text_width_px(fb, number, px);
+    lunar_date_t ld;
+    const char *label = NULL;
+    bool special = false, named = false;
+    if (lunar_from_solar(year, month, day, &ld))
+        label = cal_lunar_cell_label(year, month, day, &ld, &special, &named,
+                                     label_buf, sizeof(label_buf));
+    int label_w = label ? ui_fixed_text_width(fb, label, 1) : 0;
+    if (label_w > 48) label_w = 48;
+
+    if (selected) {
+        int box_w = label_w > number_w ? label_w : number_w;
+        box_w += 4;
+        if (box_w < 38) box_w = 38;
+        fb_rect(fb, cx - box_w / 2, top - 1, box_w, px + 18, accent);
+    }
+    ui_draw_text_px(fb, cx - number_w / 2, top, number, weekend ? accent : COLOR_BLACK, px);
+    if (label)
+        ui_draw_fixed_text_maxw(fb, cx - label_w / 2, top + px, label,
+                                named ? notice : COLOR_BLACK, 1, 48);
+}
+
+static void cal_render_overview42(fb_t *fb, int year, int month, int day)
+{
+    const int grid_x = 11, col_w = 54, grid_top = 78, grid_bottom = 289;
+    const int days = cal_days_in_month(year, month);
+    const int first_col = cal_solar_weekday_sun0(year, month, 1);
+    const int rows = (first_col + days + CAL_GRID_COLS - 1) / CAL_GRID_COLS;
+    const int heading_px = cal_overview42_has_font24() ? 24 : 16;
+    const int day_px = (grid_bottom - grid_top) / rows >= 42 ? heading_px : 16;
+    fb_color_t ink = (fb->red && epd_has_red()) ? COLOR_RED : COLOR_BLACK;
+    fb_color_t accent = ui_color_resolve(UI_COLOR_PAGE_CALENDAR, UI_COLOR_ROLE_WARNING, ink);
+    fb_color_t notice = ui_color_resolve(UI_COLOR_PAGE_CALENDAR, UI_COLOR_ROLE_NOTICE, ink);
+
+    fb_clear(fb);
+    fb_rect(fb, 2, 2, 396, 296, COLOR_BLACK);
+    fb_fill_rect(fb, 2, 2, 42, 2, accent);
+    fb_fill_rect(fb, 2, 2, 2, 40, accent);
+    char heading[32], week[24], lunar[64];
+    snprintf(heading, sizeof(heading), "%04d年%d月%d日", year, month, day);
+    ui_draw_text_px_maxw(fb, 13, 8, heading, accent, heading_px, 230);
+    snprintf(week, sizeof(week), "第%d周", cal_iso_week_number(year, month, day));
+    ui_draw_fixed_text(fb, 13, 37, week, COLOR_BLACK, 1);
+    lunar_date_t ld;
+    if (lunar_from_solar(year, month, day, &ld)) {
+        snprintf(lunar, sizeof(lunar), "%s年 %s %s%s%s", lunar_year_gz(ld.year),
+                 lunar_year_sx(ld.year), ld.is_leap ? "闰" : "",
+                 lunar_month_str(ld.month), lunar_day_str(ld.day));
+        ui_draw_fixed_text_maxw(fb, 76, 37, lunar, COLOR_BLACK, 1, 168);
+    }
+    cal_draw_overview42_weather(fb, heading_px);
+
+    static const char *const weekdays[] = {"日", "一", "二", "三", "四", "五", "六"};
+    fb_fill_rect(fb, grid_x, 61, col_w * CAL_GRID_COLS, 17, COLOR_BLACK);
+    fb_fill_rect(fb, grid_x, 61, col_w, 17, accent);
+    for (int col = 0; col < CAL_GRID_COLS; col++) {
+        int cx = grid_x + col * col_w + col_w / 2;
+        ui_draw_fixed_text(fb, cx - ui_fixed_text_width(fb, weekdays[col], 1) / 2,
+                           62, weekdays[col], COLOR_WHITE, 1);
+    }
+    for (int d = 1; d <= days; d++) {
+        int cell = first_col + d - 1, row = cell / CAL_GRID_COLS, col = cell % CAL_GRID_COLS;
+        int cx = grid_x + col * col_w + col_w / 2;
+        int cy = grid_top + (2 * row + 1) * (grid_bottom - grid_top) / (2 * rows);
+        cal_overview42_day(fb, cx, cy, day_px, year, month, d, d == day,
+                           col == 0 || col == CAL_GRID_COLS - 1, accent, notice);
+    }
+}
+
+static void cal_render_overview(fb_t *fb, int year, int month,
+                                int today_y, int today_m, int today_d)
+{
+    const int W = fb->width;
+    const int H = fb->height;
+    if (W == 400 && H == 300) {
+        cal_render_overview42(fb, today_y, today_m, today_d);
+        return;
+    }
+    const ui_layout_class_t layout = ui_layout_for(fb);
+    const bool xl = ui_layout_is_xl(fb);
+    const bool is_e6 = ui_layout_is_e6_37(fb);
+    const bool is_583 = (layout == UI_LAYOUT_583);
+    const bool big = (layout == UI_LAYOUT_LARGE);
+    const int mx = xl ? 36 : (is_e6 ? 30 : (big ? 24 : (is_583 ? 28 : 14)));
+    const int top = xl ? 24 : (is_e6 ? 18 : (big ? 16 : (is_583 ? 18 : 10)));
+    const int header_h = xl ? 110 : (is_e6 ? 92 : (big ? 84 : (is_583 ? 96 : 56)));
+    const int week_h = xl ? 38 : (big ? 28 : (is_583 ? 34 : 18));
+    const int bottom_gap = xl ? 18 : (is_583 ? 16 : 10);
+    const int grid_x = mx;
+    const int grid_w = W - 2 * mx;
+    const int col_w = grid_w / CAL_GRID_COLS;
+    const int week_y = top + header_h;
+    const int grid_top = week_y + week_h;
+    const int grid_h = H - grid_top - bottom_gap;
+    const int row_h = grid_h / CAL_GRID_ROWS;
+    const int grid_actual_w = col_w * CAL_GRID_COLS;
+    const int grid_actual_h = row_h * CAL_GRID_ROWS;
+
+    fb_clear(fb);
+    ui_draw_page_frame_for(fb, UI_COLOR_PAGE_CALENDAR,
+                           UI_FRAME_RED_ACCENT | UI_FRAME_THIN);
+    if (!big && !is_583)
+        fb_rect(fb, 9, 9, W - 18, H - 18, COLOR_BLACK);
+
+    const int date_x = xl ? mx + 10 : (big ? mx + 8 : (is_583 ? mx + 4 : mx + 1));
+    int date_w = 0;
+    if (big || is_583) {
+        char date_big[32];
+        snprintf(date_big, sizeof(date_big), "%04d.%02d.%02d",
+                 today_y, today_m, today_d);
+        if (xl)
+            date_w = ui_draw_text_px(fb, date_x, top + 2, date_big,
+                                     is_e6 ? COLOR_BLUE : COLOR_RED, 48);
+        else if (is_583)
+            date_w = ui_draw_text_px(fb, date_x, top + 4, date_big,
+                                     ui_color_resolve(UI_COLOR_PAGE_CALENDAR,
+                                                      UI_COLOR_ROLE_WARNING,
+                                                      COLOR_RED), 40);
+        else
+            date_w = ui_draw_fixed_text(fb, date_x, top + 4, date_big,
+                                        is_e6 ? COLOR_BLUE : COLOR_RED, 3);
+    } else {
+        date_w = cal_draw_compact_date(fb, date_x, top + 3,
+                                       today_y, today_m, today_d);
+        char week_line[16];
+        snprintf(week_line, sizeof(week_line), "第%d周",
+                 cal_iso_week_number(today_y, today_m, today_d));
+        ui_draw_fixed_text_maxw(fb, date_x, top + 35, week_line,
+                                ui_color_resolve(UI_COLOR_PAGE_CALENDAR,
+                                                 UI_COLOR_ROLE_ACCENT,
+                                                 COLOR_RED), 1, 80);
+    }
+
+    char lunar_line[80] = "";
+    lunar_date_t today_ld = {0};
+    if (lunar_from_solar(today_y, today_m, today_d, &today_ld)) {
+        snprintf(lunar_line, sizeof(lunar_line), "%s年  %s%s",
+                 lunar_year_gz(today_ld.year),
+                 lunar_month_str(today_ld.month),
+                 lunar_day_str(today_ld.day));
+    }
+    int wday = cal_solar_weekday_sun0(today_y, today_m, today_d);
+    if (wday < 0 || wday > 6)
+        wday = 0;
+
+    const int weather_w = xl ? 260 : (big ? 190 : (is_583 ? 176 : 116));
+    const int weather_x = big ? W - mx - weather_w :
+                          (is_583 ? W - mx - weather_w : W - mx - weather_w - 2);
+    const int weather_y = top + (xl ? 14 : (big ? 9 : (is_583 ? 12 : 6)));
+    cal_draw_overview_weather(fb, weather_x, weather_y, weather_w,
+                              big || is_583);
+
+    if (big || is_583) {
+        const int sub_y = top + (xl ? 76 : (big ? 58 : (is_583 ? 66 : 50)));
+        int sub_max = weather_x - date_x - 10;
+        if (sub_max < 80)
+            sub_max = W / 2;
+        if (is_583) {
+            const int meta_px = 18;
+            int lunar_w = ui_text_width_px(fb, lunar_line, meta_px);
+            int gap_w = 12;
+            int week_x = date_x + lunar_w + gap_w;
+            int week_max = sub_max - lunar_w - gap_w;
+            if (week_max < 32)
+                week_max = 32;
+            ui_draw_text_px_maxw(fb, date_x, sub_y - 1, lunar_line,
+                                 COLOR_BLACK, meta_px, sub_max);
+            static const char *const weekdays_long[] = {
+                "星期日", "星期一", "星期二", "星期三",
+                "星期四", "星期五", "星期六"
+            };
+            ui_draw_text_px_maxw(fb, week_x, sub_y - 1,
+                                 weekdays_long[wday],
+                                 ui_color_resolve(UI_COLOR_PAGE_CALENDAR,
+                                                  UI_COLOR_ROLE_ACCENT,
+                                                  COLOR_RED), meta_px, week_max);
+        } else {
+            int lunar_w = ui_fixed_text_width(fb, lunar_line, 1);
+            int gap_w = 8;
+            int week_x = date_x + lunar_w + gap_w;
+            int week_max = sub_max - lunar_w - gap_w;
+            if (week_max < 32)
+                week_max = 32;
+            ui_draw_fixed_text_maxw(fb, date_x, sub_y, lunar_line,
+                                    is_e6 ? COLOR_GREEN : COLOR_BLACK, 1, sub_max);
+            static const char *const weekdays_long[] = {
+                "星期日", "星期一", "星期二", "星期三",
+                "星期四", "星期五", "星期六"
+            };
+            ui_draw_fixed_text_maxw(fb, week_x, sub_y,
+                                    weekdays_long[wday],
+                                    is_e6 ? COLOR_BLUE :
+                                    ui_color_resolve(UI_COLOR_PAGE_CALENDAR,
+                                                     UI_COLOR_ROLE_ACCENT,
+                                                     COLOR_RED), 1, week_max);
+        }
+    } else {
+        char meta_top[48] = "";
+        char meta_bot[48] = "";
+        if (today_ld.year) {
+            snprintf(meta_top, sizeof(meta_top), "%s年 %s",
+                     lunar_year_gz(today_ld.year), lunar_year_sx(today_ld.year));
+            cal_lunar_date_label(meta_bot, sizeof(meta_bot), &today_ld);
+        }
+        int meta_x = date_x + date_w + 8;
+        int meta_w = weather_x - meta_x - 4;
+        if (meta_w > 24) {
+            ui_draw_fixed_text_maxw(fb, meta_x, top + 6, meta_top,
+                                    COLOR_BLACK, 1, meta_w);
+            ui_draw_fixed_text_maxw(fb, meta_x, top + 24, meta_bot,
+                                    COLOR_BLACK, 1, meta_w);
+        }
+    }
+    if (big || is_583) {
+        cal_draw_light_hline(fb, grid_x, week_y - 7,
+                             grid_actual_w, COLOR_BLACK);
+    }
+
+    fb_fill_rect(fb, grid_x, week_y, grid_actual_w, week_h,
+                 is_e6 ? COLOR_BLUE : COLOR_BLACK);
+    for (int c = 0; c < CAL_GRID_COLS; c++) {
+        int x = grid_x + c * col_w;
+        if (c == 0 && !ui_color_theme_applicable())
+            fb_fill_rect(fb, x, week_y, col_w, week_h, COLOR_RED);
+        else if (is_e6 && c == CAL_GRID_COLS - 1)
+            fb_fill_rect(fb, x, week_y, col_w, week_h, COLOR_RED);
+        else if (is_e6 && (c == 2 || c == 4))
+            fb_fill_rect(fb, x, week_y, col_w, week_h,
+                         c == 2 ? COLOR_GREEN : COLOR_YELLOW);
+        static const char *const weekdays[] = {
+            "日", "一", "二", "三", "四", "五", "六"
+        };
+        const char *weekday = weekdays[c];
+        int weekday_w = ui_fixed_text_width(fb, weekday, 1);
+        ui_draw_fixed_text(fb, x + (col_w - weekday_w) / 2,
+                           week_y + (week_h - 16) / 2,
+                           weekday, COLOR_WHITE, 1);
+    }
+
+    fb_rect(fb, grid_x, grid_top, grid_actual_w, grid_actual_h, COLOR_BLACK);
+    if (big || is_583) {
+        for (int r = 1; r < CAL_GRID_ROWS; r++)
+            cal_draw_light_hline(fb, grid_x, grid_top + r * row_h,
+                                 grid_actual_w, COLOR_BLACK);
+        for (int c = 1; c < CAL_GRID_COLS; c++)
+            cal_draw_light_vline(fb, grid_x + c * col_w, grid_top,
+                                 grid_actual_h, COLOR_BLACK);
+    }
+
+    int dim = cal_days_in_month(year, month);
+    int dow1 = cal_solar_weekday_sun0(year, month, 1);
+    for (int cell = 0; cell < CAL_GRID_CELLS; cell++) {
+        int d = cal_day_for_cell(cell, dow1, dim);
+        if (d == 0)
+            continue;
+
+        int col = cell % CAL_GRID_COLS;
+        int row = cell / CAL_GRID_COLS;
+        cal_draw_overview_cell(fb, grid_x + col * col_w,
+                               grid_top + row * row_h,
+                               col_w, row_h, year, month, d, col,
+                               today_y, today_m, today_d);
+    }
+}
+
+static void cal_render_month(fb_t *fb, int year, int month,
+                             int today_y, int today_m, int today_d)
+{
+    cal_layout_t L;
+    cal_layout_build(&L, fb->width, fb->height, year, month);
+
+    fb_clear(fb);
+    ui_draw_page_frame_for(fb, UI_COLOR_PAGE_CALENDAR,
+                           UI_FRAME_RED_ACCENT | UI_FRAME_THIN);
+
+    cal_draw_title(fb, &L, year, month);
+    cal_draw_weekday_row(fb, &L);
+    cal_draw_grid_lines(fb, &L);
+
+    int dim = cal_days_in_month(year, month);
+    int dow1 = cal_solar_weekday_sun0(year, month, 1);
+
+    for (int cell = 0; cell < CAL_GRID_CELLS; cell++) {
+        int d = cal_day_for_cell(cell, dow1, dim);
+        if (d == 0)
+            continue;
+
+        int col = cell % CAL_GRID_COLS;
+        int row = cell / CAL_GRID_COLS;
+        int cx = L.grid_x + col * L.col_w;
+        int cy = L.grid_top + row * L.row_h;
+
+        cal_draw_day_cell(fb, &L, year, month, d, col, cx, cy,
+                          today_y, today_m, today_d);
+    }
+
+    char today[40];
+    snprintf(today, sizeof(today), "%04d-%02d-%02d", today_y, today_m, today_d);
+    if (L.native_57) {
+        const int y = fb->height - 30, px = L.lunar_px;
+        ui_draw_text_px(fb, L.grid_x, y, "日历", COLOR_BLACK, px);
+        int width = ui_text_width_px(fb, today, px);
+        ui_draw_text_px(fb, fb->width - L.grid_x - width, y, today, COLOR_BLACK, px);
+    } else ui_draw_footer(fb, "日历", today);
+}
+
+#include "calendar_miaoyue.inc"
+
+static void cal_state_note_shown(int year, int month, int day)
+{
+    portENTER_CRITICAL(&s_state_mux);
+    s_last_year = year;
+    s_last_month = month;
+    s_last_day = day;
+    portEXIT_CRITICAL(&s_state_mux);
+}
+
+static calendar_style_t cal_style_snapshot(void)
+{
+    calendar_config_t cfg;
+    calendar_display_get_config(&cfg);
+    return (calendar_style_t)cfg.style;
+}
+
+static esp_err_t cal_run_render(int year, int month, int day,const calendar_config_t *cfg,
+                                unsigned epoch, bool waiting_for_time)
+{
+    calendar_style_t style=(calendar_style_t)cfg->style;
+    const char *source="local";
+    epd_panel_t render_panel=epd_get_panel();
+    fb_t *fb = fb_create_ui();
+    if (!fb) {
+        ESP_LOGE(TAG, "framebuffer alloc failed");
+        return ESP_ERR_NO_MEM;
+    }
+
+    if (waiting_for_time) {
+        if(ui426_is_target(fb)) {
+            fb_clear(fb);
+            ui426_header(fb,"日历","等待校时");
+            ui426_text(fb,184,184,"等待时间同步",48,592,COLOR_BLACK);
+            ui426_text(fb,160,276,"请先在网页配置 WiFi",32,616,COLOR_BLACK);
+            ui426_footer(fb,"日历","未校时");
+        } else {
+        ui_draw_page_frame_for(fb, UI_COLOR_PAGE_CALENDAR,
+                               UI_FRAME_RED_ACCENT | UI_FRAME_THIN);
+        ui_draw_header_for(fb, UI_COLOR_PAGE_CALENDAR,
+                           "日历", "等待校时", true);
+        ui_draw_empty_state_for(fb, UI_COLOR_PAGE_CALENDAR,
+                                "等待时间同步", "请先在网页配置 WiFi",
+                                UI_COLOR_ROLE_NOTICE);
+        ui_draw_footer(fb, "日历", "未校时");
+        }
+        if (!display_policy_epoch_is_current(epoch)) {
+            fb_destroy(fb);
+            return ESP_ERR_INVALID_STATE;
+        }
+        esp_err_t err = epd_display_fb_free_mode_epoch(fb, EPD_REFRESH_FULL, epoch);
+        if (err == ESP_OK && !display_policy_epoch_is_current(epoch))
+            return ESP_ERR_INVALID_STATE;
+        if (err == ESP_OK)
+            cal_state_note_shown(0, 0, 0);
+        return err;
+    }
+
+    int ty=year, tm=month, td=day;
+    if(ui426_is_target(fb)) {
+        source=cal426_render(fb,year,month,day,cfg);
+    } else {
+    /* The 400x300 overview uses the requested date for both the heading and
+     * the selected cell, just as the preview does. */
+    if (!(style == CAL_STYLE_OVERVIEW && fb->width == 400 && fb->height == 300))
+        cal_today_ymd(&ty, &tm, &td);
+    if(style==CAL_STYLE_ALMANAC && (!ty || !tm || !td)) {ty=year;tm=month;td=day;}
+    if (ty == 0 || tm == 0 || td == 0) {
+        ESP_LOGW(TAG, "calendar render aborted: local time is not valid");
+        fb_destroy(fb);
+        return ESP_ERR_INVALID_STATE;
+    }
+
+    if (style == CAL_STYLE_ALMANAC) {
+        source = fb->width == 400 && fb->height == 300 ? "local-native42" : "local";
+        if (almanac_draw(fb, year, month, day, &cfg->content) != ESP_OK) {
+            source = "local-calendar";
+            cal_render_month(fb, year, month, year, month, day);
+        }
+    } else if (style == CAL_STYLE_OVERVIEW)
+        cal_render_overview(fb, year, month, ty, tm, td);
+    else
+        cal_render_month(fb, year, month, ty, tm, td);
+    }
+
+    if (render_panel!=epd_get_panel() || !display_policy_epoch_is_current(epoch)) {
+        fb_destroy(fb);
+        ESP_LOGI(TAG, "skip stale calendar render %d-%02d", year, month);
+        return ESP_ERR_INVALID_STATE;
+    }
+
+    esp_err_t err = epd_display_fb_free_mode_epoch(fb, EPD_REFRESH_FULL, epoch);
+
+    if (err == ESP_OK && !display_policy_epoch_is_current(epoch)) {
+        ESP_LOGI(TAG, "calendar refresh completed but was superseded");
+        return ESP_ERR_INVALID_STATE;
+    }
+    if (err == ESP_OK) {
+        portENTER_CRITICAL(&s_state_mux);s_last_source=source;portEXIT_CRITICAL(&s_state_mux);
+        if(style==CAL_STYLE_ALMANAC || ui426_panel_supported(render_panel,epd_width(),epd_height()))cal_state_note_shown(ty,tm,td);
+        else cal_state_note_shown(year, month,
+                                  (ty == year && tm == month) ? td : 0);
+        ESP_LOGI(TAG, "shown %d-%02d style=%d", year, month, (int)style);
+    } else {
+        ESP_LOGE(TAG, "epd_display_from_buffer: %s", esp_err_to_name(err));
+    }
+    return err;
+}
+
+/* -------------------------------------------------------------------------- */
+/* 任务入口（避免在 HTTP 栈上大块分配 / 长时间刷屏）                           */
+/* -------------------------------------------------------------------------- */
+
+typedef struct {
+    int year;
+    int month;
+    int day;
+    calendar_config_t cfg;
+    unsigned epoch;
+    bool waiting_for_time;
+} cal_task_arg_t;
+
+static void calendar_task(void *arg)
+{
+    cal_task_arg_t *a = (cal_task_arg_t *)arg;
+    esp_err_t result = cal_run_render(a->year, a->month, a->day, &a->cfg, a->epoch,
+                                      a->waiting_for_time);
+    atomic_store(&s_render_result, result);
+    free(a);
+    xSemaphoreGive(s_mutex);
+    vTaskDelete(NULL);
+}
+
+/* -------------------------------------------------------------------------- */
+/* 公开 API                                                                   */
+/* -------------------------------------------------------------------------- */
+
+/* On success the caller owns the calendar semaphore until its render finishes. */
+static esp_err_t cal_begin_date(int year, int month, int day, unsigned epoch, cal_task_arg_t *job)
+{
+    if (!s_mutex)
+        return ESP_ERR_INVALID_STATE;
+
+    if (year == 0 || month == 0) {
+        struct tm t;
+        if (time_sync_get_local_relaxed(&t)) {
+            if (year == 0)
+                year = t.tm_year + 1900;
+            if (month == 0)
+                month = t.tm_mon + 1;
+        } else {
+            ESP_LOGW(TAG, "calendar show rejected: local time is not valid");
+            return ESP_ERR_INVALID_STATE;
+        }
+    }
+
+    if (month < 1 || month > 12 || year < CAL_YEAR_MIN || year > CAL_YEAR_MAX)
+        return ESP_ERR_INVALID_ARG;
+    if(day==0) {
+        int ty,tm,td;cal_today_ymd(&ty,&tm,&td);
+        day=(year==ty && month==tm)?td:1;
+    }
+    if(!almanac_valid_date(year,month,day))return ESP_ERR_INVALID_ARG;
+
+    if (!epd_is_ready()) {
+        ESP_LOGW(TAG, "EPD not ready");
+        return ESP_ERR_INVALID_STATE;
+    }
+
+    if (xSemaphoreTake(s_mutex, 0) != pdTRUE) {
+        ESP_LOGW(TAG, "render already in progress");
+        return ESP_ERR_INVALID_STATE;
+    }
+
+    *job = (cal_task_arg_t){.year = year, .month = month, .day = day, .epoch = epoch};
+    calendar_display_get_config(&job->cfg);
+    atomic_store(&s_render_result, ESP_ERR_INVALID_STATE);
+    return ESP_OK;
+}
+
+esp_err_t calendar_display_show_date(int year, int month, int day)
+{
+    cal_task_arg_t job;
+    esp_err_t err = cal_begin_date(year, month, day, display_mode_render_epoch(), &job);
+    if (err != ESP_OK) return err;
+    cal_task_arg_t *a = malloc(sizeof(*a));
+    if (!a) {
+        xSemaphoreGive(s_mutex);
+        return ESP_ERR_NO_MEM;
+    }
+    *a = job;
+
+    if (xTaskCreate(calendar_task, "cal_render", 8192, a, 5, NULL) != pdPASS) {
+        free(a);
+        xSemaphoreGive(s_mutex);
+        return ESP_FAIL;
+    }
+    return ESP_OK;
+}
+
+esp_err_t calendar_display_render_date_epoch(int year, int month, int day, unsigned epoch,
+                                             const char **source)
+{
+    if (source) *source = NULL;
+    if (!epoch || !display_policy_epoch_is_current(epoch)) return ESP_ERR_INVALID_STATE;
+    cal_task_arg_t job;
+    esp_err_t err = cal_begin_date(year, month, day, epoch, &job);
+    if (err != ESP_OK) return err;
+    err = cal_run_render(job.year, job.month, job.day, &job.cfg, job.epoch, false);
+    if (err == ESP_OK && source) *source = calendar_display_last_source();
+    atomic_store(&s_render_result, err);
+    xSemaphoreGive(s_mutex);
+    return err;
+}
+
+esp_err_t calendar_display_show(int year,int month)
+{
+    return calendar_display_show_date(year,month,0);
+}
+
+esp_err_t calendar_display_preview(int year,int month,int day,
+                                   const calendar_config_t *cfg,fb_t **out,const char **source)
+{
+    if(!out || !source || !cfg || !calendar_display_style_supported(cfg->style) || !almanac_valid_date(year,month,day))
+        return ESP_ERR_INVALID_ARG;
+    *out=NULL;*source="local";
+    bool native=epd_width()==400 && epd_height()==300;
+    fb_t *fb=fb_create_ui();
+    if(!fb)return ESP_ERR_NO_MEM;
+    if(ui426_is_target(fb)) {
+        *source=cal426_render(fb,year,month,day,cfg);*out=fb;return ESP_OK;
+    }
+    if(cfg->style==CAL_STYLE_ALMANAC) {
+        if(native)*source="local-native42";
+        esp_err_t err=almanac_draw(fb,year,month,day,&cfg->content);
+        if(err!=ESP_OK){*source="local-calendar";cal_render_month(fb,year,month,year,month,day);}
+    } else if(cfg->style==CAL_STYLE_OVERVIEW) cal_render_overview(fb,year,month,year,month,day);
+    else cal_render_month(fb,year,month,year,month,day);
+    *out=fb;
+    return ESP_OK;
+}
+
+esp_err_t calendar_display_show_current(void)
+{
+    struct tm tm;
+    if (!time_sync_get_local_relaxed(&tm)) {
+        ESP_LOGW(TAG, "calendar time unavailable, showing setup hint");
+        if (!s_mutex || !epd_is_ready())
+            return ESP_ERR_INVALID_STATE;
+        unsigned epoch = display_mode_render_epoch();
+        if (xSemaphoreTake(s_mutex, 0) != pdTRUE)
+            return ESP_ERR_INVALID_STATE;
+        cal_task_arg_t *a = calloc(1, sizeof(*a));
+        if (!a) {
+            xSemaphoreGive(s_mutex);
+            return ESP_ERR_NO_MEM;
+        }
+        calendar_display_get_config(&a->cfg);
+        a->epoch = epoch;
+        a->waiting_for_time = true;
+        atomic_store(&s_render_result, ESP_ERR_INVALID_STATE);
+        if (xTaskCreate(calendar_task, "cal_render", 8192, a, 5, NULL) != pdPASS) {
+            free(a);
+            xSemaphoreGive(s_mutex);
+            return ESP_FAIL;
+        }
+        return ESP_OK;
+    }
+    return calendar_display_show(tm.tm_year + 1900, tm.tm_mon + 1);
+}
+
+bool calendar_display_style_uses_weather(void)
+{
+    return cal_style_snapshot() == CAL_STYLE_OVERVIEW ||
+        ui426_panel_supported(epd_get_panel(),epd_width(),epd_height());
+}
+
+bool calendar_display_needs_midnight_refresh(void)
+{
+    calendar_config_t cfg;calendar_display_get_config(&cfg);
+    if(!cfg.auto_refresh)return false;
+    struct tm tm;
+    if (!time_sync_get_local_relaxed(&tm))
+        return false;
+
+    portENTER_CRITICAL(&s_state_mux);
+    int ly = s_last_year;
+    int lm = s_last_month;
+    int ld = s_last_day;
+    portEXIT_CRITICAL(&s_state_mux);
+
+    int y = tm.tm_year + 1900;
+    int m = tm.tm_mon + 1;
+    int d = tm.tm_mday;
+    return ly != y || lm != m || ld != d;
+}
+
+esp_err_t calendar_display_toggle_style(void)
+{
+    int year;
+    int month;
+    int day;
+    calendar_style_t style;
+
+    calendar_config_t cfg;
+    calendar_display_get_config(&cfg);
+    cfg.style=(cfg.style+1)%(calendar_display_style_supported(CAL_STYLE_AGENDA)?CAL_STYLE_COUNT:CAL_STYLE_AGENDA);
+    esp_err_t err=calendar_display_set_config(&cfg);
+    if(err!=ESP_OK)return err;
+    style=(calendar_style_t)cfg.style;
+    portENTER_CRITICAL(&s_state_mux);
+    year = s_last_year;
+    month = s_last_month;
+    day = s_last_day;
+    portEXIT_CRITICAL(&s_state_mux);
+
+    if (year == 0 || month == 0 || day == 0) {
+        cal_today_ymd(&year, &month, &day);
+        if (year == 0 || month == 0)
+            return ESP_ERR_INVALID_STATE;
+    }
+
+    ESP_LOGI(TAG, "toggle style -> %d", (int)style);
+    return calendar_display_show_date(year, month, day);
+}
+
+void calendar_display_wait_render_idle(void)
+{
+    if (!s_mutex)
+        return;
+    xSemaphoreTake(s_mutex, portMAX_DELAY);
+    xSemaphoreGive(s_mutex);
+}
+
+esp_err_t calendar_display_wait_render_result(void)
+{
+    calendar_display_wait_render_idle();
+    return (esp_err_t)atomic_load(&s_render_result);
+}

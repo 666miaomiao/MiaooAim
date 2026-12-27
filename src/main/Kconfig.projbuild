@@ -1,0 +1,268 @@
+menu "MiaooAim image decoding"
+    choice MIAOOAIM_PNG_DECODER
+        prompt "PNG decoder"
+        default MIAOOAIM_PNG_OFFICIAL
+        config MIAOOAIM_PNG_OFFICIAL
+            bool "libpng preferred, LodePNG fallback"
+        config MIAOOAIM_PNG_LEGACY
+            bool "LodePNG only (comparison)"
+    endchoice
+    choice MIAOOAIM_JPEG_DECODER
+        prompt "JPEG decoder"
+        default MIAOOAIM_JPEG_OFFICIAL
+        config MIAOOAIM_JPEG_OFFICIAL
+            bool "ESP-New-JPEG preferred, ROM fallback"
+        config MIAOOAIM_JPEG_LEGACY
+            bool "ROM TJpgDec only (comparison)"
+    endchoice
+endmenu
+
+menu "MiaooAim screen defaults"
+
+    choice MIAOOAIM_AC073_DRIVER
+        prompt "Default AC073TC1 / P730010 ID 55 driver (Web override)"
+        default MIAOOAIM_AC073_WAVESHARE
+        help
+            Initial driver when no valid selection is saved in NVS. All three
+            drivers are included; the ID55 device Web page can save an override
+            for the next boot. Does not change panel ID, image profile, palette
+            or partitions. Compare the same PNG and frame CRC32 values.
+
+        config MIAOOAIM_AC073_WAVESHARE
+            bool "Waveshare / PhotoPainter baseline (default)"
+        config MIAOOAIM_AC073_P730010_QC_EXPERIMENTAL
+            bool "P730010 QC V0 reference adapter (recommended comparison, unverified)"
+            help
+                Based on the supplied P730010 / SPD1657A N-color QC source,
+                2022-12-01 V0: PLL 08, booster 6F 1F 16 25, CDI 3F,
+                30/30/30 ms reset and 50 ms post-power-off settling.
+                Uses 250 kHz byte-CS SPI timing, microsecond-safe control
+                waits, bounded BUSY checks and the same seven ink codes.
+                Does not execute fixture current tests or change other panels.
+        config MIAOOAIM_AC073_INKY_EXPERIMENTAL
+            bool "Pimoroni AC073TC1A adapter (experimental, unverified on P730010)"
+            help
+                Different booster, PLL, border and reset settings. These are
+                not an upgrade: Waveshare changed the booster/PLL parameters
+                to fix fading on its panels. Real-panel comparison is required.
+                No automatic fallback or retry with another driver is performed.
+                Use the Web selector to revert; this is only the initial
+                default when no valid driver is saved in NVS.
+    endchoice
+
+    # BEGIN GENERATED PANEL PRESETS
+    choice MIAOOAIM_PANEL_PRESET
+        prompt "Default screen model"
+        default MIAOOAIM_PANEL_0
+        help
+            Fixed IDs match the device Web selector. NVS selection remains authoritative.
+        config MIAOOAIM_PANEL_25
+            bool "1.3 inch SSD / ATC Peghook 144x200 BWR (ID 25)"
+        config MIAOOAIM_PANEL_66
+            bool "1.54 inch HINK-E0154A05 / WFT0154CZ17 样屏 200x200 BW (ID 66)"
+        config MIAOOAIM_PANEL_14
+            bool "1.6 inch SSD1619 / ATC-Solum 200x200 BWR (ID 14)"
+        config MIAOOAIM_PANEL_47
+            bool "2.13 inch SSD16xx 128x250 BW (ID 47)"
+        config MIAOOAIM_PANEL_15
+            bool "2.2 inch ATC/Solum 2.2\" BWR SSD1619 160x296 BWR (ID 15)"
+        config MIAOOAIM_PANEL_16
+            bool "2.6 inch SSD1619 / ATC-Solum 184x360 BWR (ID 16)"
+        config MIAOOAIM_PANEL_50
+            bool "2.66 inch SSD1680 / OPM026AH 152x296 BW (ID 50)"
+        config MIAOOAIM_PANEL_17
+            bool "2.9 inch SSD1619 / HINK-E029A14-A1 128x296 BWR (ID 17)"
+        config MIAOOAIM_PANEL_18
+            bool "2.9 inch UC8151 / ATC-Solum 168x384 BWR (ID 18)"
+        config MIAOOAIM_PANEL_68
+            bool "2.9 inch E029A01-FPCA-V2.0 / SSD1608 旧版 128x296 BW (ID 68)"
+        config MIAOOAIM_PANEL_43
+            bool "3.7 inch E6 792x528 E6 (ID 43)"
+        config MIAOOAIM_PANEL_45
+            bool "3.7 inch UC8253 / GDEY037T03 416x240 BW (ID 45)"
+        config MIAOOAIM_PANEL_49
+            bool "3.7 inch E6 / GDEH037E01 480x720 E6 (ID 49)"
+        config MIAOOAIM_PANEL_65
+            bool "3.7 inch E037A16 / UC8253C 原生竖屏 240x416 BW (ID 65)"
+        config MIAOOAIM_PANEL_67
+            bool "3.7 inch YMS037 三色 / UC8253 参考 240x416 BWR (ID 67)"
+        config MIAOOAIM_PANEL_51
+            bool "3.98 inch 华为 A1 / JD79665 系 768x552 BWRY (ID 51)"
+        config MIAOOAIM_PANEL_52
+            bool "3.98 inch 华为 A1-202511 768x552 BWRY (ID 52)"
+        config MIAOOAIM_PANEL_53
+            bool "3.98 inch 华为 A0 行序修复候选 768x552 BWRY (ID 53)"
+        config MIAOOAIM_PANEL_0
+            bool "4.2 inch SSD1619 / HINK-E042A48-A1（灰阶可用） 400x300 BWR (ID 0)"
+        config MIAOOAIM_PANEL_26
+            bool "4.2 inch UC8176 / 威峰 WFH0420CZ35（灰阶可用） 400x300 BW (ID 26)"
+        config MIAOOAIM_PANEL_27
+            bool "4.2 inch UC 系列 400x300 BWR (ID 27)"
+        config MIAOOAIM_PANEL_35
+            bool "4.2 inch SSD1619A 400x300 BW (ID 35)"
+        config MIAOOAIM_PANEL_36
+            bool "4.2 inch SSD1619 400x300 BWR (ID 36)"
+        config MIAOOAIM_PANEL_37
+            bool "4.2 inch JD79668（红黄独立 2bpp） 400x300 BWRY (ID 37)"
+        config MIAOOAIM_PANEL_38
+            bool "4.2 inch SSD1683 400x300 BWR (ID 38)"
+        config MIAOOAIM_PANEL_40
+            bool "4.2 inch SSD1683 400x300 BW (ID 40)"
+        config MIAOOAIM_PANEL_41
+            bool "4.2 inch SSD1683 / FPC-194 400x300 BWR (ID 41)"
+        config MIAOOAIM_PANEL_8
+            bool "4.26 inch P426010 4.26\" BW 800x480 BW (ID 8)"
+        config MIAOOAIM_PANEL_64
+            bool "4.26 inch 佳显 GDEY0426T82 / SSD1677 800x480 BW (ID 64)"
+        config MIAOOAIM_PANEL_19
+            bool "4.3 inch UC 系列 / ATC-Solum 152x522 BWR (ID 19)"
+        config MIAOOAIM_PANEL_58
+            bool "5.65 inch AC057TC1 / AB1024-EGA 600x448 E7 (ID 58)"
+        config MIAOOAIM_PANEL_56
+            bool "5.7 inch EL057TR1 600x448 BWR (ID 56)"
+        config MIAOOAIM_PANEL_57
+            bool "5.7 inch ED057TC1 600x448 BWY (ID 57)"
+        config MIAOOAIM_PANEL_62
+            bool "5.7 inch EL057TD1C5-ZBY 600x448 BW (ID 62)"
+        config MIAOOAIM_PANEL_1
+            bool "5.83 inch UC8179 648x480 BWR (ID 1)"
+        config MIAOOAIM_PANEL_10
+            bool "5.83 inch Waveshare 5.83\" BWR B V2 648x480 BWR (ID 10)"
+        config MIAOOAIM_PANEL_30
+            bool "5.83 inch Vision Peak EI0583T5PCZ 5.83\" BW 600x448 BW (ID 30)"
+        config MIAOOAIM_PANEL_61
+            bool "5.83 inch HINK-E0583A51 / UC8179（灰阶可用） 648x480 BW (ID 61)"
+        config MIAOOAIM_PANEL_20
+            bool "5.85 inch 双 SSD / ATC-Solum 792x272 BWR (ID 20)"
+        config MIAOOAIM_PANEL_21
+            bool "5.85 inch 双 SSD / ATC-Solum 792x272 BW (ID 21)"
+        config MIAOOAIM_PANEL_22
+            bool "6 inch UC8159 / ATC-Solum 600x448 BWR (ID 22)"
+        config MIAOOAIM_PANEL_54
+            bool "7.3 inch EL073TF1 / ED2208-GCA 800x480 E6 (ID 54)"
+        config MIAOOAIM_PANEL_55
+            bool "7.3 inch AC073TC1 / P730010 800x480 E7 (ID 55)"
+        config MIAOOAIM_PANEL_23
+            bool "7.4 inch UC8179 / ATC-Solum 800x480 BWR (ID 23)"
+        config MIAOOAIM_PANEL_28
+            bool "7.5 inch UC8179 800x480 BW (ID 28)"
+        config MIAOOAIM_PANEL_29
+            bool "7.5 inch UC8179 / GDEY075Z08 800x480 BWR (ID 29)"
+        config MIAOOAIM_PANEL_31
+            bool "7.5 inch UC8159 低分辨率 640x384 BWR (ID 31)"
+        config MIAOOAIM_PANEL_32
+            bool "7.5 inch SSD1677 高清 880x528 BW (ID 32)"
+        config MIAOOAIM_PANEL_33
+            bool "7.5 inch HINK-E075A07-A0 / GDEH075Z90 880x528 BWR (ID 33)"
+        config MIAOOAIM_PANEL_34
+            bool "7.5 inch JD79665（红黄独立 2bpp） 800x480 BWRY (ID 34)"
+        config MIAOOAIM_PANEL_46
+            bool "7.5 inch UC8159 低分辨率 640x384 BW (ID 46)"
+        config MIAOOAIM_PANEL_48
+            bool "7.5 inch GD7965 / UC8179 800x480 BW (ID 48)"
+        config MIAOOAIM_PANEL_59
+            bool "7.5 inch 视峰 WF0750T8 / WF0583CZ09 640x384 BW (ID 59)"
+        config MIAOOAIM_PANEL_60
+            bool "7.5 inch Vision Peak WF0750 / WF0583CZ09 7.5\" 640x384 BWR (reference) 640x384 BWR (ID 60)"
+        config MIAOOAIM_PANEL_63
+            bool "7.5 inch FPC-C001 三色 / UC8179 参考 800x480 BWR (ID 63)"
+        config MIAOOAIM_PANEL_24
+            bool "9.7 inch SSD / ATC-Solum 960x672 BWR (ID 24)"
+        config MIAOOAIM_PANEL_44
+            bool "9.7 inch SSD2677 960x672 BWRY (ID 44)"
+        config MIAOOAIM_PANEL_42
+            bool "10.2 inch SSD1667 960x640 BWR (ID 42)"
+        config MIAOOAIM_PANEL_CUSTOM
+            bool "Other supported panel ID"
+    endchoice
+
+    config MIAOOAIM_CUSTOM_PANEL_ID
+        int "Other panel ID"
+        depends on MIAOOAIM_PANEL_CUSTOM
+        range 0 68
+        default 0
+
+    config MIAOOAIM_DEFAULT_PANEL_ID
+        int
+        default 25 if MIAOOAIM_PANEL_25
+        default 66 if MIAOOAIM_PANEL_66
+        default 14 if MIAOOAIM_PANEL_14
+        default 47 if MIAOOAIM_PANEL_47
+        default 15 if MIAOOAIM_PANEL_15
+        default 16 if MIAOOAIM_PANEL_16
+        default 50 if MIAOOAIM_PANEL_50
+        default 17 if MIAOOAIM_PANEL_17
+        default 18 if MIAOOAIM_PANEL_18
+        default 68 if MIAOOAIM_PANEL_68
+        default 43 if MIAOOAIM_PANEL_43
+        default 45 if MIAOOAIM_PANEL_45
+        default 49 if MIAOOAIM_PANEL_49
+        default 65 if MIAOOAIM_PANEL_65
+        default 67 if MIAOOAIM_PANEL_67
+        default 51 if MIAOOAIM_PANEL_51
+        default 52 if MIAOOAIM_PANEL_52
+        default 53 if MIAOOAIM_PANEL_53
+        default 0 if MIAOOAIM_PANEL_0
+        default 26 if MIAOOAIM_PANEL_26
+        default 27 if MIAOOAIM_PANEL_27
+        default 35 if MIAOOAIM_PANEL_35
+        default 36 if MIAOOAIM_PANEL_36
+        default 37 if MIAOOAIM_PANEL_37
+        default 38 if MIAOOAIM_PANEL_38
+        default 40 if MIAOOAIM_PANEL_40
+        default 41 if MIAOOAIM_PANEL_41
+        default 8 if MIAOOAIM_PANEL_8
+        default 64 if MIAOOAIM_PANEL_64
+        default 19 if MIAOOAIM_PANEL_19
+        default 58 if MIAOOAIM_PANEL_58
+        default 56 if MIAOOAIM_PANEL_56
+        default 57 if MIAOOAIM_PANEL_57
+        default 62 if MIAOOAIM_PANEL_62
+        default 1 if MIAOOAIM_PANEL_1
+        default 10 if MIAOOAIM_PANEL_10
+        default 30 if MIAOOAIM_PANEL_30
+        default 61 if MIAOOAIM_PANEL_61
+        default 20 if MIAOOAIM_PANEL_20
+        default 21 if MIAOOAIM_PANEL_21
+        default 22 if MIAOOAIM_PANEL_22
+        default 54 if MIAOOAIM_PANEL_54
+        default 55 if MIAOOAIM_PANEL_55
+        default 23 if MIAOOAIM_PANEL_23
+        default 28 if MIAOOAIM_PANEL_28
+        default 29 if MIAOOAIM_PANEL_29
+        default 31 if MIAOOAIM_PANEL_31
+        default 32 if MIAOOAIM_PANEL_32
+        default 33 if MIAOOAIM_PANEL_33
+        default 34 if MIAOOAIM_PANEL_34
+        default 46 if MIAOOAIM_PANEL_46
+        default 48 if MIAOOAIM_PANEL_48
+        default 59 if MIAOOAIM_PANEL_59
+        default 60 if MIAOOAIM_PANEL_60
+        default 63 if MIAOOAIM_PANEL_63
+        default 24 if MIAOOAIM_PANEL_24
+        default 44 if MIAOOAIM_PANEL_44
+        default 42 if MIAOOAIM_PANEL_42
+        default MIAOOAIM_CUSTOM_PANEL_ID if MIAOOAIM_PANEL_CUSTOM
+    # END GENERATED PANEL PRESETS
+    choice MIAOOAIM_BUSY_PRESET
+        prompt "Default BUSY idle level"
+        default MIAOOAIM_BUSY_PANEL_DEFAULT
+        help
+            Used only when NVS has no BUSY setting. Some panel drivers
+            enforce a fixed electrical polarity during initialization.
+
+        config MIAOOAIM_BUSY_PANEL_DEFAULT
+            bool "Use selected panel default"
+        config MIAOOAIM_BUSY_IDLE_LOW
+            bool "Idle low (0)"
+        config MIAOOAIM_BUSY_IDLE_HIGH
+            bool "Idle high (1)"
+    endchoice
+
+    config MIAOOAIM_DEFAULT_BUSY_IDLE
+        int
+        default 0 if MIAOOAIM_BUSY_IDLE_LOW
+        default 1 if MIAOOAIM_BUSY_IDLE_HIGH
+        default -1
+
+endmenu

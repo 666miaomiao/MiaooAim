@@ -1,0 +1,39 @@
+{
+  "opendisplay": {
+    "name": "@opendisplay/epaper-dithering",
+    "version": "6.1.1",
+    "gitHead": "778a9638c377894ec417523db2e96b526adbf08b",
+    "license": "MIT",
+    "archive": "opendisplay-epaper-dithering-6.1.1.tgz",
+    "url": "https://registry.npmjs.org/@opendisplay/epaper-dithering/-/epaper-dithering-6.1.1.tgz",
+    "integrity": "sha512-AeWaXgFrGY/1idZQXweEqyszYaD4gL7G0/1+6GHaqVlNJ9ffVuTCldZADKQuUcPEpnRXCwDS5lqCpMziuMjC8g==",
+    "directory": "opendisplay-6.1.1",
+    "commonjs": "dist/index.cjs",
+    "module": "dist/index.js",
+    "supplements": [
+      {
+        "file": "opendisplay-LICENSE",
+        "url": "https://raw.githubusercontent.com/OpenDisplay/epaper-dithering/778a9638c377894ec417523db2e96b526adbf08b/LICENSE",
+        "sha256": "aeca6256c8d4ce31600560756ef85fefa23242652f420967a9ba51625a0acab3"
+      },
+      {
+        "file": "opendisplay-THIRD_PARTY_NOTICES.md",
+        "url": "https://raw.githubusercontent.com/OpenDisplay/epaper-dithering/778a9638c377894ec417523db2e96b526adbf08b/THIRD_PARTY_NOTICES.md",
+        "sha256": "3de9be0a61fcc922ae60b8c9afbcf90189c3072c36c8290addf3ba06a2374e6c"
+      }
+    ]
+  },
+  "epdoptimize": {
+    "name": "epdoptimize",
+    "version": "1.3.0",
+    "gitHead": "cc15cc5fa5541c626b50fd5dd107c692a745fdac",
+    "license": "Apache-2.0",
+    "archive": "epdoptimize-1.3.0.tgz",
+    "url": "https://registry.npmjs.org/epdoptimize/-/epdoptimize-1.3.0.tgz",
+    "integrity": "sha512-yG+z3xToOtd85xvLrOQ9JhgqoWuPtP5GxPEDnwN2SVEksAsaNXdzcoH3gxK0vZomNLTqV3kHtUhB0M1opMj11A==",
+    "directory": "epdoptimize-1.3.0",
+    "commonjs": "dist/index.cjs",
+    "module": "dist/index.mjs",
+    "supplements": []
+  }
+}

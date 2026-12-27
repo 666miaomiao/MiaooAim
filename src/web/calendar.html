@@ -1,0 +1,355 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>万年历</title>
+<script src="/ui.js"></script>
+<link rel="stylesheet" href="/ui.css">
+
+<link rel="stylesheet" href="/ui-shell.css">
+<link rel="stylesheet" href="/ui-mobile.css">
+<style id="calendar-layout">
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh}
+.hdr{display:flex;align-items:center}
+.cal-page-title{display:flex;align-items:baseline;gap:10px;margin:0;font-size:22px;line-height:1.3}
+.cal-page-title span{color:var(--ui-muted);font:600 14px "Segoe UI",sans-serif}
+body.page-calendar main.cal-workspace{
+  --cal-inset:clamp(14px,2vw,24px);
+  min-width:0;background:var(--ui-surface);border:1px solid var(--ui-line);border-radius:14px;
+}
+.cal-toolbar{
+  display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;
+  gap:12px 20px;padding:14px var(--cal-inset);border-bottom:1px solid var(--ui-line);
+}
+.cal-modes.ui-tabs{min-width:0;max-width:100%;border-bottom:0}
+.cal-modes.ui-tabs>button{flex:0 1 auto;padding-inline:14px;font-size:15px}
+.cal-modes button[hidden],.cal-preview-tools [hidden],.cal-image-wrap [hidden]{display:none!important}
+.cal-date-controls,.cal-date-field{display:flex;align-items:center;gap:8px;min-width:0}
+.cal-date-field{font-size:14px;color:var(--ui-muted)}
+.cal-date-field input{
+  box-sizing:border-box;min-width:0;width:9.75rem;min-height:44px;padding:7px 9px;
+  font:inherit;font-variant-numeric:tabular-nums;border:1px solid var(--ui-line-strong);border-radius:8px;
+}
+.cal-workspace .btn{
+  display:inline-flex;align-items:center;justify-content:center;min-height:44px!important;
+  padding:8px 12px;border-radius:8px;font:600 14px/1.35 var(--ui-font);cursor:pointer;touch-action:manipulation;
+}
+.cal-workspace button:disabled,.cal-settings input:disabled{cursor:default;opacity:.55}
+.cal-columns{display:grid;grid-template-columns:minmax(0,1fr) minmax(252px,300px)}
+.cal-preview,.cal-settings{min-width:0;padding:var(--cal-inset)}
+.cal-settings{border-left:1px solid var(--ui-line)}
+.cal-preview-heading,.cal-preview-tools,.cal-source-row,.cal-settings-heading{
+  display:flex;align-items:center;justify-content:space-between;gap:8px 12px;flex-wrap:wrap;
+}
+.cal-preview h2,.cal-settings h2{margin:0;font-size:18px;line-height:1.4}
+#calSize,.cal-source-row,.cal-settings p{color:var(--ui-muted);font-size:13px;line-height:1.55}
+#calSize{font-variant-numeric:tabular-nums}
+.cal-preview-bar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px 14px;margin-bottom:12px}
+.cal-preview-heading{justify-content:flex-start;align-items:baseline}
+.cal-preview-tools{margin-left:auto}
+.cal-preview-modes.ui-segmented>button{font-size:14px}
+#calZoom{margin-left:auto}
+.cal-preview-stage{
+  display:grid;place-items:center;min-width:0;padding:clamp(10px,1.5vw,18px);
+  background:#eceef0;border-radius:10px;
+}
+.cal-image-wrap{
+  display:flex;align-items:center;justify-content:center;
+  width:100%;height:clamp(235px,48vh,455px);min-width:0;min-height:0;
+  overflow:auto;overscroll-behavior:contain;background:#fff;
+  border:1px solid #d4d6d8;text-align:center;
+}
+.cal-image-wrap img,.cal-image-wrap svg{display:block;flex:none;margin:auto}
+.cal-image-wrap img{width:100%;height:100%;object-fit:contain;image-rendering:pixelated}
+.cal-image-wrap.native{display:block}
+.cal-image-wrap.native img{width:auto;height:auto;max-width:none;max-height:none}
+#calPreviewState{margin:auto;padding:16px;font-size:14px;line-height:1.6;overflow-wrap:anywhere}
+.cal-source-row{justify-content:flex-start;margin:8px 0 0;min-width:0;overflow-wrap:anywhere}
+.cal-source-row:empty{display:none}
+.cal-settings-heading{margin-bottom:8px}
+.cal-settings label{display:flex;align-items:center;gap:10px;min-height:44px;font-size:15px;cursor:pointer}
+.cal-settings input[type=checkbox]{flex:none;width:18px;height:18px;margin:0;accent-color:var(--ui-accent)}
+.cal-settings input:disabled+span{color:var(--ui-muted);opacity:.72}
+.cal-auto-row{margin-top:8px;padding:8px 0;border-block:1px solid var(--ui-line)}
+.cal-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.cal-actions .btn{flex:1 1 auto;white-space:nowrap}
+.cal-settings .cal-option-hint{margin:4px 0 8px}
+.cal-settings .cal-preview-note{margin:10px 0 0}
+body.page-calendar #calLog{
+  margin:10px 0 0;min-height:0;padding:0;border:0;background:transparent!important;
+  color:var(--ui-muted);font:14px/1.55 var(--ui-font);overflow-wrap:anywhere;
+}
+.epd-credit{padding-top:12px;border-top:1px solid var(--ui-line);font-size:12px;color:var(--ui-muted);text-align:center}
+@media(max-width:800px){
+  .cal-columns{grid-template-columns:minmax(0,1fr)}
+  .cal-settings{border-left:0;border-top:1px solid var(--ui-line)}
+  .cal-image-wrap{height:clamp(195px,60vw,380px)}
+}
+@media(max-width:620px){
+  .cal-toolbar{align-items:stretch;flex-direction:column}
+  .cal-modes.ui-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+  .native426 .cal-modes.ui-tabs{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .cal-modes.ui-tabs>button{padding-inline:4px}
+  .cal-date-controls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+  .cal-date-field{grid-column:1/-1}
+  .cal-date-field input{flex:1;min-width:0}
+}
+@media(max-width:420px){
+  .cal-preview-modes.ui-segmented>button{padding-inline:6px}
+  .cal-preview-tools{gap:6px}
+  .cal-preview-tools:has(.ui-segmented:not([hidden])){width:100%}
+}
+</style>
+</head>
+<body class="msp-ui page-shell page-panel page-calendar feature-compact">
+<div class="wrap">
+  <div class="hdr"><h1 class="cal-page-title">日历<span>MiaooAim</span></h1></div>
+  <!-- Navigation -->
+  <nav class="nav ui-nav" aria-label="页面导航"></nav>
+
+  <main class="cal-workspace feature-workspace">
+    <div class="cal-toolbar">
+      <div class="cal-modes ui-tabs" role="group" aria-label="日历样式">
+        <button type="button" data-style="0" aria-pressed="true">月历</button>
+        <button type="button" data-style="1" aria-pressed="false">总览</button>
+        <button type="button" data-style="2" aria-pressed="false">老黄历</button>
+        <button type="button" data-style="3" aria-pressed="false" hidden>月历与待办</button>
+      </div>
+      <div class="cal-date-controls" role="group" aria-label="选择预览日期">
+        <label class="cal-date-field">预览日期<input type="date" id="calDate" min="1900-01-31" max="2100-12-31"></label>
+        <button class="btn secondary cal-day-button" type="button" onclick="calStep(-1)">前一天</button>
+        <button class="btn secondary cal-day-button" type="button" onclick="calStep(1)">后一天</button>
+        <button class="btn ghost" type="button" onclick="calToday()">今天</button>
+      </div>
+    </div>
+    <div class="cal-columns">
+      <section class="cal-preview" aria-labelledby="calPreviewTitle">
+        <div class="cal-preview-bar">
+          <div class="cal-preview-heading">
+            <h2 id="calPreviewTitle">日历预览</h2><span id="calSize" aria-label="屏幕分辨率"></span>
+          </div>
+          <div class="cal-preview-tools">
+            <div class="cal-preview-modes ui-segmented" id="calPreviewModes" role="group" aria-label="预览方式" hidden>
+              <button type="button" data-preview="vector" aria-pressed="true" title="查看文字和图形的排版">排版效果</button>
+              <button type="button" data-preview="pixel" aria-pressed="false" title="查看设备最终绘制的像素">实屏点阵</button>
+            </div>
+            <button class="btn ghost sm" id="calZoom" type="button" onclick="toggleCalZoom()">原始尺寸</button>
+          </div>
+        </div>
+        <div class="cal-preview-stage"><div class="cal-image-wrap" id="calImageWrap"><img id="calPreview" alt="日历点阵预览" hidden><svg id="calVector" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" width="400" height="300" role="img" aria-label="黄历 SVG 排版预览，实屏细节请看实屏点阵" hidden></svg><p id="calPreviewState" role="status" aria-live="polite">正在读取设备配置…</p></div></div>
+        <p class="cal-source-row" id="calSource" aria-live="polite"></p>
+      </section>
+      <aside class="cal-settings" aria-labelledby="calSettingsTitle">
+        <div class="cal-settings-heading">
+          <h2 id="calSettingsTitle">显示设置</h2>
+          <button type="button" class="info-dot" aria-label="查看日历设置说明" aria-controls="featureHelpPopover" aria-expanded="false" data-help="可选内容取决于屏幕和日历样式。支持的 4.26 寸屏还可选择月历与待办。宜忌供民俗参考；黄历资源缺失时，设备会改为显示本地月历。"></button>
+        </div>
+        <div id="almanacFields" role="group" aria-label="日历显示内容" aria-describedby="calOptionHint">
+          <label><input id="calLunar" type="checkbox" checked><span>农历与干支</span></label>
+          <label><input id="calTerms" type="checkbox" checked><span>二十四节气</span></label>
+          <label><input id="calYiji" type="checkbox" checked><span>宜忌</span></label>
+        </div>
+        <p class="cal-option-hint" id="calOptionHint" hidden></p>
+        <div class="cal-auto-row"><label><input id="calAuto" type="checkbox" checked><span>每日自动更新</span></label></div>
+        <div class="cal-actions">
+          <button class="btn ghost" type="button" id="calSave" onclick="saveCalendar()">仅保存设置</button>
+          <button class="btn" id="calShow" type="button" onclick="showCalendar()">显示到墨水屏</button>
+        </div>
+        <p class="cal-preview-note">点击“显示到墨水屏”会保存设置，并显示所选日期。</p>
+        <div class="log" id="calLog" role="status" aria-live="polite" aria-atomic="true">正在读取设置…</div>
+      </aside>
+    </div>
+  </main>
+  <footer class="epd-credit" role="contentinfo">由 <strong>喵喵</strong> 设计并开发 · 智能墨水屏终端 · <a href="https://gitee.com/gxp666111/miaomiao" target="_blank" rel="noopener noreferrer">源码仓库</a></footer>
+</div>
+<script>
+
+
+function calLog(s,cls){const el=document.getElementById('calLog');el.className='log'+(cls?' '+cls:'');el.textContent=s;}
+let calStyle=0,calTodayValue='',calPreviewUrl='',calPreviewAbort=null,calPreviewTimer=0,calRequestId=0,calReady=false;
+let calNative=false,cal426=false,calPreviewMode='vector',calFontPromise=null;
+const byId=id=>document.getElementById(id);
+function calConfig(){return {style:calStyle,show_lunar:byId('calLunar').checked,show_terms:byId('calTerms').checked,show_yiji:byId('calYiji').checked,auto_refresh:byId('calAuto').checked}}
+let calSaved='';
+function syncCalendarDraft(saved=false){
+  const current=JSON.stringify(calConfig());
+  if(saved)calSaved=current;
+  window.MspUI?.setDirty?.('calendar',calSaved!==current);
+  if(!saved)calLog(calSaved!==current?'显示设置尚未保存。':'已恢复为设备中的设置。');
+}
+function calDate(){
+  const value=byId('calDate').value;
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(value)||value<'1900-01-31'||value>'2100-12-31')throw Error('请选择支持范围内的日期');
+  const [year,month,day]=value.split('-').map(Number);
+  return {year,month,day};
+}
+function calSetStyle(style){
+  if(!Number.isInteger(style)||style<0||style>(cal426?3:2))return;
+  calStyle=style;
+  document.querySelectorAll('[data-style]').forEach(el=>el.setAttribute('aria-pressed',String(Number(el.dataset.style)===style)));
+  byId('calLunar').disabled=!(cal426||style===2);
+  byId('calTerms').disabled=!(cal426||style===2);
+  byId('calYiji').disabled=style!==2;
+  byId('calPreviewModes').hidden=!(calNative&&style===2);
+  const selected=document.querySelector('.cal-modes [aria-pressed="true"]');
+  byId('calPreviewTitle').textContent=selected.textContent+' · 预览';
+  const hint=byId('calOptionHint');
+  hint.hidden=style===2;
+  hint.textContent=style===2?'':cal426?'选择「中式日签」可设置宜忌。':'选择「老黄历」可设置农历、节气和宜忌。';
+}
+function queueCalendarPreview(){clearTimeout(calPreviewTimer);calPreviewTimer=setTimeout(refreshCalendarPreview,300)}
+function fitCalVector(){
+  const svg=byId('calVector'),stage=byId('calImageWrap');
+  if(svg.hasAttribute('hidden'))return;
+  const css=getComputedStyle(stage),w=stage.clientWidth-parseFloat(css.paddingLeft)-parseFloat(css.paddingRight),h=stage.clientHeight-parseFloat(css.paddingTop)-parseFloat(css.paddingBottom);
+  const scale=stage.classList.contains('native')?1:Math.min(w/400,h/300);
+  svg.style.width=(400*scale)+'px';svg.style.height=(300*scale)+'px';
+}
+async function calendarFont(){
+  if(!calFontPromise)calFontPromise=(async()=>{
+    const responses=await Promise.all([fetch('/calendar_font',epdFetchOpts()),fetch('/calendar_font?metrics=1',epdFetchOpts())]);
+    if(responses.some(r=>!r.ok))throw Error('字体资源未加载');
+    const font=new FontFace('AlmanacPreview',await responses[0].arrayBuffer(),{weight:'700'});
+    await font.load();document.fonts.add(font);
+    const metrics=await responses[1].json();
+    if(metrics.revision!=='native42-v2'||!metrics.glyphs)throw Error('字体资源版本不匹配');
+    return metrics.glyphs;
+  })().catch(error=>{calFontPromise=null;throw error});
+  return calFontPromise;
+}
+function renderCalendarScene(scene,metrics){
+  if(scene.version!==1||scene.revision!=='native42-v2'||scene.width!==400||scene.height!==300||!Array.isArray(scene.commands)||scene.commands.length>48)throw Error('无效黄历场景');
+  const ns='http://www.w3.org/2000/svg',root=byId('calVector'),fragment=document.createDocumentFragment();
+  const inks=['#ffffff','#000000','#c0232a','#f2c523'];
+  const make=(name,attributes)=>{const node=document.createElementNS(ns,name);for(const[key,value]of Object.entries(attributes))node.setAttribute(key,String(value));return node};
+  const definitions=make('defs',{});let clipIndex=0;
+  fragment.appendChild(definitions);fragment.appendChild(make('rect',{width:400,height:300,fill:'#fff'}));
+  for(const command of scene.commands){
+    const c=command;
+    if(![c.x,c.y,c.width,c.height,c.ink,c.stroke].every(Number.isInteger)||c.x<0||c.y<0||c.width<1||c.height<1||c.x+c.width>400||c.y+c.height>300||c.ink<0||c.ink>3||c.stroke<0||c.stroke>2)throw Error('黄历坐标越界');
+    if(c.type==='rect'){if(c.stroke!==0)throw Error('无效黄历图形');fragment.appendChild(make('rect',{x:c.x,y:c.y,width:c.width,height:c.height,fill:inks[c.ink]}));continue}
+    if(c.type!=='text'||![16,24,32,48,84].includes(c.px)||c.height!==c.px||c.stroke>(c.px===84?2:c.px>=24?1:0)||typeof c.text!=='string'||new TextEncoder().encode(c.text).length>=96)throw Error('无效黄历文字');
+    let x=c.x;
+    for(const character of c.text){
+      const metric=metrics[String(c.px)]?.[String(character.codePointAt(0))];
+      if(!Array.isArray(metric)||metric.length!==8||!metric.every(Number.isFinite)||metric[0]<1||metric[0]>c.px||!Number.isInteger(metric[1])||metric[1]<8||metric[1]>256||metric[4]<=0||metric[4]>1||metric[5]<=0||metric[5]>1)throw Error('黄历字形资源缺失');
+      const [advance,em,ox,oy,sx,sy,tx,ty]=metric;
+      if(x+advance>c.x+c.width)throw Error('黄历字宽不匹配');
+      const strokeWidth=2*c.stroke/Math.min(sx,sy);
+      if(!Number.isFinite(strokeWidth))throw Error('黄历字形资源缺失');
+      const clipId='cal-glyph-'+clipIndex++,clip=make('clipPath',{id:clipId,clipPathUnits:'userSpaceOnUse'});
+      clip.appendChild(make('rect',{x,y:c.y,width:advance,height:c.px}));definitions.appendChild(clip);
+      const clipped=make('g',{'clip-path':'url(#'+clipId+')'});
+      const group=make('g',{transform:'translate('+(x+ox)+' '+(c.y+oy)+') scale('+sx+' '+sy+')'});
+      const text=make('text',{x:tx,y:ty,'font-family':'AlmanacPreview','font-size':em,'font-weight':700,fill:inks[c.ink],'paint-order':'stroke fill'});
+      text.style.fontSynthesis='none';
+      if(c.stroke>0){text.setAttribute('stroke',inks[c.ink]);text.setAttribute('stroke-width',strokeWidth);}
+      text.textContent=character;group.appendChild(text);clipped.appendChild(group);fragment.appendChild(clipped);x+=advance;
+    }
+  }
+  root.replaceChildren(fragment);root.dataset.date=scene.date;root.removeAttribute('hidden');fitCalVector();
+}
+async function refreshCalendarPreview(){
+  if(!calReady)return;
+  const request=++calRequestId;
+  if(calPreviewAbort)calPreviewAbort.abort();
+  const controller=new AbortController();calPreviewAbort=controller;
+  const img=byId('calPreview'),svg=byId('calVector'),state=byId('calPreviewState');
+  img.hidden=true;svg.setAttribute('hidden','');state.hidden=false;state.textContent='正在生成预览…';
+  byId('calSize').textContent='';byId('calSource').textContent='';
+  document.querySelectorAll('[data-preview]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.preview===calPreviewMode)));
+  try{
+    const q=new URLSearchParams({...calDate(),style:calStyle,lunar:+byId('calLunar').checked,terms:+byId('calTerms').checked,yiji:+byId('calYiji').checked});
+    if(calNative&&calStyle===2&&calPreviewMode==='vector'){
+      const r=await fetch('/calendar_scene?'+q,epdFetchOpts({signal:controller.signal}));
+      if(!r.ok)throw Error((await r.text()).slice(0,180)||'HTTP '+r.status);
+      const scene=await epdReadJSON(r);
+      let metrics;
+      try{metrics=await calendarFont()}catch(error){
+        if(request!==calRequestId)return;
+        calPreviewMode='pixel';calLog(error.message+'，已切换实屏点阵','warn');return refreshCalendarPreview();
+      }
+      if(request!==calRequestId)return;
+      renderCalendarScene(scene,metrics);byId('calSize').textContent='400 × 300';
+      byId('calSource').textContent='本地字库 · SVG 排版 · 民俗参考';state.hidden=true;return;
+    }
+    const r=await fetch('/calendar_preview?'+q,epdFetchOpts({signal:controller.signal}));
+    if(!r.ok)throw Error((await r.text()).slice(0,160)||'HTTP '+r.status);
+    if(!/^image\/(bmp|png)(;|$)/.test(r.headers.get('content-type')||''))throw Error('设备返回了无效预览');
+    const source=r.headers.get('x-calendar-source')||'local';
+    const blob=await r.blob();if(request!==calRequestId)return;
+    const url=URL.createObjectURL(blob),probe=new Image();probe.src=url;
+    try{await probe.decode()}catch(e){URL.revokeObjectURL(url);throw Error('预览解码失败')}
+    if(request!==calRequestId){URL.revokeObjectURL(url);return}
+    if(calPreviewUrl)URL.revokeObjectURL(calPreviewUrl);calPreviewUrl=url;
+    img.src=url;img.width=probe.naturalWidth;img.height=probe.naturalHeight;
+    byId('calSize').textContent=probe.naturalWidth+' × '+probe.naturalHeight;
+    byId('calSource').textContent=({local:'本地排版','local-native42':'本地字库 · 实屏点阵','local-native426':'4.26 寸本地排版 · 实屏点阵','local-calendar':'资源不可用，已回退本地月历'}[source]||'本地排版')+' · 民俗参考';
+    img.hidden=false;state.hidden=true;
+  }catch(e){if(request===calRequestId&&e.name!=='AbortError'){svg.setAttribute('hidden','');state.textContent=e.message}}
+}
+async function postCalendar(path,body){
+  return MspAPI.requestJSON(path,{method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify(body),timeoutMs:path==='/calendar_show'?300000:15000},
+    response=>epdReadJSON(response,{requireOk:true,display:path==='/calendar_show'}));
+}
+function calBusy(busy){document.querySelectorAll('.cal-workspace button,.cal-workspace input').forEach(e=>e.disabled=busy);if(!busy)calSetStyle(calStyle)}
+async function saveCalendar(){
+  if(!calReady)return;
+  const cfg=calConfig();calBusy(true);calLog('正在保存…');
+  try{await postCalendar('/calendar_config',cfg);syncCalendarDraft(true);calLog('设置已保存','ok')}catch(e){calLog('保存失败：'+e.message,'bad')}finally{calBusy(false)}
+}
+async function showCalendar(){
+  if(!calReady)return;
+  let saved=false;
+  try{
+    const date=calDate(),cfg=calConfig();calBusy(true);calLog('正在保存设置并刷新屏幕…');
+    await postCalendar('/calendar_config',cfg);
+    saved=true;syncCalendarDraft(true);
+    const result=await postCalendar('/calendar_show',date);
+    calLog(byId('calDate').value+(result.source==='local-calendar'?' 资源不可用，已显示本地月历':' 已显示'),result.source==='local-calendar'?'warn':'ok');
+  }catch(e){
+    const unknown=e.name==='TypeError'||e.name==='TimeoutError'||e.name==='AbortError';
+    const stage=saved?'显示':'设置保存';
+    calLog(stage+(unknown?'结果未确认：':'失败：')+(e.name==='TypeError'?'设备连接中断':e.message),'bad');
+  }finally{calBusy(false)}
+}
+function calStep(delta){
+  try{const {year,month,day}=calDate();const next=new Date(Date.UTC(year,month-1,day+delta)).toISOString().slice(0,10);
+    if(next<'1900-01-31'||next>'2100-12-31')return calLog('仅支持 1900-01-31 至 2100-12-31 的日期。','warn');
+    byId('calDate').value=next;queueCalendarPreview()}catch(e){calLog(e.message,'bad')}
+}
+function calToday(){byId('calDate').value=calTodayValue;queueCalendarPreview()}
+function toggleCalZoom(){const native=byId('calImageWrap').classList.toggle('native');byId('calZoom').textContent=native?'适应':'原始尺寸';fitCalVector()}
+async function initCalendar(){
+  calBusy(true);
+  try{
+    const r=await fetch('/calendar_config',epdFetchOpts({}));if(!r.ok)throw Error('HTTP '+r.status);
+    const cfg=await epdReadJSON(r);
+    calNative=cfg.native_almanac===true&&cfg.width===400&&cfg.height===300&&cfg.scene_version===1;
+    cal426=cfg.native_426===true&&cfg.width===800&&cfg.height===480&&cfg.style_count===4;
+    const labels=cal426?['清晰月历','大字日历','中式日签','月历与待办']:['月历','总览','老黄历'];
+    document.querySelectorAll('[data-style]').forEach(el=>{const n=Number(el.dataset.style);el.hidden=n>=labels.length;if(n<labels.length)el.textContent=labels[n]});
+    document.querySelector('.cal-workspace').classList.toggle('native426',cal426);
+    if(!Number.isInteger(cfg.style)||cfg.style<0||cfg.style>(cal426?3:2))throw Error('设备不支持此日历页面');
+    calStyle=cfg.style;byId('calLunar').checked=cfg.show_lunar;byId('calTerms').checked=cfg.show_terms;
+    byId('calYiji').checked=cfg.show_yiji;byId('calAuto').checked=cfg.auto_refresh;
+    const now=new Date();calTodayValue=cfg.today && cfg.today>'1900-01-30'?cfg.today:[now.getFullYear(),String(now.getMonth()+1).padStart(2,'0'),String(now.getDate()).padStart(2,'0')].join('-');
+    byId('calDate').value=calTodayValue;calReady=true;calBusy(false);syncCalendarDraft(true);calLog('设置已加载','ok');await refreshCalendarPreview();
+  }catch(e){byId('calPreviewState').textContent='读取配置失败，请刷新重试';calLog(e.message,'bad')}
+}
+document.querySelectorAll('[data-style]').forEach(el=>el.addEventListener('click',()=>{calSetStyle(Number(el.dataset.style));syncCalendarDraft();queueCalendarPreview()}));
+byId('calDate').addEventListener('change',queueCalendarPreview);
+['calAuto','calLunar','calTerms','calYiji'].forEach(id=>byId(id).addEventListener('change',()=>{
+  syncCalendarDraft();
+  if(id!=='calAuto')queueCalendarPreview();
+}));
+document.querySelectorAll('[data-preview]').forEach(button=>button.addEventListener('click',()=>{calPreviewMode=button.dataset.preview;refreshCalendarPreview()}));
+if(window.ResizeObserver)new ResizeObserver(fitCalVector).observe(byId('calImageWrap'));
+initCalendar();
+</script>
+<script src="feature_help.js"></script>
+</body>
+</html>

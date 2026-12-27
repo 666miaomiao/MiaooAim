@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>倒计时管理</title>
+<script src="/ui.js"></script>
+<link rel="stylesheet" href="/ui.css">
+
+<style>
+*{box-sizing:border-box;transition:background-color .35s,border-color .35s,color .3s}
+body{margin:0;min-height:100vh}
+.wrap{max-width:720px;margin:0 auto;padding:20px 16px}
+.hdr{display:flex;gap:12px;align-items:center;justify-content:space-between;margin-bottom:12px;flex-wrap:wrap}
+.title{font-weight:800;letter-spacing:.2px;font-size:20px}
+.pill{font-size:12px;color:var(--t2);padding:7px 11px;border:1px solid var(--cb);border-radius:999px;background:var(--sf);text-decoration:none}
+.pill:hover{color:var(--ac);border-color:var(--ac)}
+.card{background:var(--cd);border:1px solid var(--cb);border-radius:18px;overflow:hidden;box-shadow:var(--cs);margin-bottom:14px}
+.card .hd{padding:16px;background:linear-gradient(180deg,var(--ch),transparent);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px}
+.card .bd{padding:16px}
+.sub{color:var(--t2);font-size:13px;line-height:1.5}
+.btn{cursor:pointer;border:0;border-radius:12px;padding:10px 14px;font-weight:700;font-size:13px;color:var(--bt);background:linear-gradient(135deg,var(--ac),var(--a2));box-shadow:0 6px 20px var(--ag);transition:filter .2s,transform .15s}
+.btn:hover{filter:brightness(1.06);transform:translateY(-1px)}
+.btn.ghost{background:var(--sf);color:var(--tx);border:1px solid var(--cb);box-shadow:none}
+.btn.ghost:hover{background:var(--hv);border-color:var(--ac)}
+.btn.sm{padding:6px 10px;font-size:12px;border-radius:8px}
+.btn:disabled{opacity:.55;cursor:not-allowed;transform:none;filter:none}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
+.toggle{display:inline-flex;align-items:center;gap:8px;cursor:pointer}
+.toggle input{display:none}
+.toggle .track{width:44px;height:24px;background:var(--sb);border-radius:99px;position:relative;transition:background .3s}
+.toggle .track::after{content:'';position:absolute;width:18px;height:18px;background:#fff;border-radius:50%;top:3px;left:3px;transition:transform .25s;box-shadow:0 2px 4px rgba(0,0,0,.2)}
+.toggle input:checked+.track{background:var(--ac)}
+.toggle input:checked+.track::after{transform:translateX(20px)}
+input[type="text"],input[type="date"]{padding:8px 10px;border:1px solid var(--sb);border-radius:8px;background:var(--sf);color:var(--tx);font-size:13px}
+input:focus{outline:none;border-color:var(--ac)}
+.cd-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:10px 12px;margin-bottom:8px;background:var(--sf);border:1px solid var(--cb);border-radius:12px}
+.cd-row .cd-title{flex:1;min-width:140px}
+.cd-row .cd-date{width:150px}
+.cd-row .cd-lbl{font-size:12px;color:var(--t2);white-space:nowrap}
+.cd-del{cursor:pointer;color:var(--t2);font-size:20px;line-height:1;min-width:40px;min-height:40px;background:none;border:none}
+.cd-options{display:inline-flex;align-items:center;gap:6px;min-height:44px}
+@media(max-width:760px){
+ body.page-countdown .cd-row{display:grid;grid-template-columns:minmax(0,1fr) 44px;gap:10px}
+ body.page-countdown .cd-row .cd-title{min-width:0}
+ body.page-countdown .cd-date-group{display:flex;align-items:center;gap:8px;grid-column:1/-1;min-width:0}
+ body.page-countdown .cd-date-group .cd-date{min-width:0;width:100%;flex:1}
+ body.page-countdown .cd-options{grid-row:3;grid-column:1/-1;justify-self:start}
+ body.page-countdown .cd-del{grid-area:1/2}
+}
+@media(min-width:761px){.cd-date-group{display:inline-flex;align-items:center;gap:8px}}
+.cd-del:hover{opacity:1;color:var(--er)}
+.log{margin-top:12px;padding:10px 12px;border-radius:12px;background:var(--sf);border:1px solid var(--cb);font-size:12px;color:var(--t2);min-height:48px;white-space:pre-wrap}
+.log.ok{color:var(--ok)}
+.log.bad{color:var(--er)}
+.epd-credit{margin-top:20px;padding-top:14px;border-top:1px solid var(--cb);font-size:12px;color:var(--t2);text-align:center;line-height:1.6}
+.epd-credit strong{color:var(--tx);font-weight:700}
+.epd-credit a{color:var(--ac);font-weight:600;text-decoration:none}
+.epd-credit a:hover{text-decoration:underline}
+</style>
+<link rel="stylesheet" href="/ui-shell.css">
+<link rel="stylesheet" href="/ui-mobile.css">
+</head>
+<body class="msp-ui page-shell page-task page-countdown feature-compact">
+<div class="wrap">
+  <div class="hdr">
+    <div class="title">倒计时管理</div>
+    <div style="display:flex;gap:8px;align-items:center">
+      <a class="pill" href="/">首页</a>
+      <a class="pill" href="/config">设置</a>
+    </div>
+  </div>
+  <nav class="nav ui-nav" aria-label="页面导航"></nav>
+
+  <main class="feature-workspace">
+  <div class="card">
+    <div class="hd">
+      <div style="display:flex;gap:14px;align-items:center">
+        <label class="toggle"><input type="checkbox" id="chkEnabled" aria-label="启用倒计时"><span class="track"></span></label>
+        <span class="sub help-heading">启用倒计时功能<button type="button" class="info-dot" aria-label="查看倒计时功能说明" aria-controls="featureHelpPopover" aria-expanded="false" data-help="总开关和条目右侧开关都开启时，该条目才会显示。最多保存 3 条；目标日期按设备本地日期计算剩余天数。"></button></span>
+      </div>
+      <span class="sub" id="cntHint"></span>
+    </div>
+    <div class="bd">
+      <p class="sub" style="margin:0 0 12px">最多 3 条，标题不超过 47 字节（约15个汉字）。仅「启用」的条目会参与显示。</p>
+      <div id="list"></div>
+      <div class="row" style="margin-top:6px;margin-bottom:0">
+        <button type="button" class="btn sm ghost" id="btnAdd" onclick="addItem()">＋ 添加条目</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="row">
+    <button type="button" class="btn" onclick="saveConfig()">保存配置</button>
+    <button type="button" class="btn ghost" onclick="reloadContent()">重新读取</button>
+    <button type="button" class="btn ghost" onclick="showOnEpd()">显示到墨水屏</button>
+  </div>
+  <div class="log" id="logBox" role="status">就绪。</div>
+  </main>
+  <footer class="epd-credit" role="contentinfo">由 <strong>喵喵</strong> 设计并开发 · 智能墨水屏终端 · <a href="https://gitee.com/gxp666111/miaomiao" target="_blank" rel="noopener noreferrer">源码仓库</a></footer>
+</div>
+<script>
+
+const MAX=3;
+let items=[];
+const editor=MspContent.create({domain:'countdown',url:'/countdown_config',build:buildPayload,log});
+document.getElementById('chkEnabled').addEventListener('change',draftEdited);
+async function reloadContent(){if(editor.pending){log('保存仍在进行，请稍后重新读取','bad');return}if(editor.dirty&&!confirm('重新读取会放弃当前页面的未保存草稿，是否继续？'))return;await loadConfig();}
+
+function pad2(n){return String(n).padStart(2,'0')}
+function ymdStr(it){return String(it.year).padStart(4,'0')+'-'+pad2(it.month)+'-'+pad2(it.day)}
+function todayParts(){const d=new Date();return{year:d.getFullYear(),month:d.getMonth()+1,day:d.getDate()}}
+function log(msg,cls){
+  const b=document.getElementById('logBox');
+  b.textContent=msg;
+  b.className='log'+(cls?' '+cls:'');
+}
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;')}
+function updateHint(){
+  document.getElementById('cntHint').textContent=items.length+' / '+MAX+' 条';
+  document.getElementById('btnAdd').disabled=items.length>=MAX;
+}
+function syncDraft(){
+  window.MspUI?.setDirty?.('countdown',editor.dirty);
+}
+function draftEdited(){editor.edit();syncDraft()}
+function renderList(){
+  const el=document.getElementById('list');
+  if(items.length===0){
+    el.innerHTML='<div class="sub">暂无条目，请点击「添加条目」。</div>';
+    updateHint();
+    return;
+  }
+  el.innerHTML=items.map((it,i)=>`
+    <div class="cd-row">
+      <input type="text" class="cd-title" aria-label="第 ${i+1} 项标题" maxlength="47" placeholder="标题" value="${esc(it.title)}"
+        oninput="items[${i}].title=this.value;draftEdited()">
+      <label class="cd-date-group"><span class="cd-lbl">目标日期</span>
+      <input type="date" class="cd-date" value="${esc(ymdStr(it))}" onchange="onDateCh(${i},this.value)"></label>
+      <label class="toggle cd-options"><input type="checkbox" class="cd-act" aria-label="启用第 ${i+1} 项" ${it.active?'checked':''} onchange="items[${i}].active=this.checked;draftEdited()"><span class="track"></span><span class="cd-lbl">启用</span></label>
+      <button type="button" class="cd-del" onclick="removeItem(${i})" aria-label="删除第 ${i+1} 项" title="删除">×</button>
+    </div>`).join('');
+  updateHint();
+}
+function onDateCh(i,s){
+  if(!s){items[i].year=items[i].month=items[i].day=NaN;draftEdited();return;}
+  const p=s.split('-').map(Number);
+  if(p.length===3){items[i].year=p[0];items[i].month=p[1];items[i].day=p[2];draftEdited()}
+}
+function addItem(){
+  if(items.length>=MAX){log('已达上限（'+MAX+' 条）','bad');return}
+  const t=todayParts();
+  items.push({id:MspContent.uuid(),title:'',year:t.year,month:t.month,day:t.day,active:true});draftEdited();
+  renderList();
+  document.querySelector('#list .cd-row:last-child .cd-title')?.focus();
+}
+function removeItem(i){
+  if(items[i].title.trim()&&!confirm('删除第 '+(i+1)+' 条倒计时？确认后仍需保存。'))return;
+  items.splice(i,1);draftEdited();
+  renderList();
+}
+function buildPayload(){
+  return {enabled:document.getElementById('chkEnabled').checked,items:items.map(it=>({
+    id:it.id,title:it.title,year:it.year,month:it.month,day:it.day,active:it.active
+  }))};
+}
+async function loadConfig(){
+  const load=MspAPI.beginLoad('countdown'), generation=editor.generation;
+  try{
+    const j=await MspAPI.requestJSON('/countdown_config');
+    MspAPI.expectFields(j,{enabled:'boolean',items:'array'});
+    if(!load.current()||generation!==editor.generation)return;
+    const loaded=editor.loaded(j);
+    document.getElementById('chkEnabled').checked=loaded.enabled;
+    items=loaded.items;
+    renderList();syncDraft();
+    log('配置已加载','ok');
+  }catch(e){
+    if(!load.current())return;
+    log('加载失败：'+e,'bad');
+  }
+}
+function saveConfig(){return editor.save().finally(syncDraft);}
+async function showOnEpd(){
+  if(!await saveConfig())return;
+  if(editor.dirty){log('保存期间又有修改，请确认后重新推送。','bad');return;}
+  log('正在显示到墨水屏…');
+  try{
+    const r=await fetch('/countdown_show',epdFetchOpts({method:'POST'}));
+    const j=await epdReadJSON(r,{requireOk:true});
+    const ok=j.ok===true;
+    log(ok?'已触发显示。':('显示失败'+(j.msg?': '+j.msg:'')),ok?'ok':'bad');
+  }catch(e){log('请求失败：'+e,'bad')}
+}
+MspAPI.guardActions(['showOnEpd']);
+loadConfig();
+</script>
+
+<script src="feature_help.js"></script>
+</body>
+</html>

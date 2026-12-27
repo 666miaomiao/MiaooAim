@@ -1,0 +1,88 @@
+{
+  "changes": [
+    {
+      "before": {
+        "id": 61,
+        "adapter": 0,
+        "operation": 0,
+        "result": 0,
+        "spi_hash": 2534473675,
+        "control_hash": 3064948896,
+        "spi_calls": 37,
+        "gpio_calls": 22,
+        "rtos_ms": 3696,
+        "rom_us": 6000,
+        "refreshes": 1,
+        "complete": 1,
+        "width": 648,
+        "height": 480,
+        "busy_idle": 1,
+        "caps": 1,
+        "profile": "mono-v1",
+        "color_type": "bw"
+      },
+      "after": {
+        "id": 61,
+        "adapter": 0,
+        "operation": 0,
+        "result": 0,
+        "spi_hash": 674598203,
+        "control_hash": 1133504512,
+        "spi_calls": 111,
+        "gpio_calls": 66,
+        "rtos_ms": 11088,
+        "rom_us": 18000,
+        "refreshes": 3,
+        "complete": 1,
+        "width": 648,
+        "height": 480,
+        "busy_idle": 1,
+        "caps": 1,
+        "profile": "mono-v1",
+        "color_type": "bw"
+      }
+    },
+    {
+      "before": {
+        "id": 61,
+        "adapter": 0,
+        "operation": 1,
+        "result": 0,
+        "spi_hash": 2534473675,
+        "control_hash": 3064948896,
+        "spi_calls": 37,
+        "gpio_calls": 22,
+        "rtos_ms": 3696,
+        "rom_us": 6000,
+        "refreshes": 1,
+        "complete": 1,
+        "width": 648,
+        "height": 480,
+        "busy_idle": 1,
+        "caps": 1,
+        "profile": "mono-v1",
+        "color_type": "bw"
+      },
+      "after": {
+        "id": 61,
+        "adapter": 0,
+        "operation": 1,
+        "result": 0,
+        "spi_hash": 674598203,
+        "control_hash": 1133504512,
+        "spi_calls": 111,
+        "gpio_calls": 66,
+        "rtos_ms": 11088,
+        "rom_us": 18000,
+        "refreshes": 3,
+        "complete": 1,
+        "width": 648,
+        "height": 480,
+        "busy_idle": 1,
+        "caps": 1,
+        "profile": "mono-v1",
+        "color_type": "bw"
+      }
+    }
+  ]
+}

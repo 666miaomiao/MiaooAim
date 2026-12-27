@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>时钟表盘</title>
+<script src="/ui.js"></script>
+<link rel="stylesheet" href="/ui.css">
+
+<style>
+*{box-sizing:border-box;transition:background-color .35s,border-color .35s,color .3s,box-shadow .35s}
+body{margin:0;min-height:100vh}
+.wrap{max-width:760px;margin:0 auto;padding:20px 16px}
+.hdr{display:flex;gap:12px;align-items:center;justify-content:space-between;margin-bottom:18px;flex-wrap:wrap}
+.title{font-weight:800;letter-spacing:.2px;font-size:20px}
+.sub{color:var(--t2);font-size:13px;line-height:1.5}
+.card{position:relative;background:var(--cd);border:1px solid var(--cb);border-radius:18px;overflow:hidden;box-shadow:var(--cs);margin-bottom:16px}
+.card .hd{padding:16px 16px 10px;background:linear-gradient(180deg,var(--ch),transparent)}
+.card .bd{padding:16px}
+.kv{display:grid;grid-template-columns:110px 1fr;gap:8px 12px;font-size:13px;margin-bottom:12px}
+.k{color:var(--t2)}
+.v{font-weight:700}
+.ok{color:var(--ok)}
+.bad{color:var(--er)}
+.warn{color:var(--wn)}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.form-row{margin-bottom:12px}
+.form-row label{display:block;font-size:12px;color:var(--t2);margin-bottom:4px}
+.btn{cursor:pointer;border:0;border-radius:12px;padding:10px 14px;font-weight:700;font-size:13px;color:var(--bt);background:linear-gradient(135deg,var(--ac),var(--a2));box-shadow:0 6px 20px var(--ag);transition:filter .2s,transform .15s}
+.btn:hover{filter:brightness(1.06);transform:translateY(-1px)}
+.btn.ghost{background:var(--sf);color:var(--tx);border:1px solid var(--cb);box-shadow:none}
+.btn.ghost:hover{background:var(--hv);border-color:var(--ac)}
+.btn.sm{padding:6px 10px;font-size:12px;border-radius:8px}
+.btn:disabled{opacity:.55;cursor:not-allowed;transform:none;filter:none}
+.log{margin-top:10px;font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:12px;background:var(--sf);border:1px solid var(--sb);border-radius:12px;padding:10px;min-height:48px;white-space:pre-wrap}
+select,input[type=text],input[type=password],input[type=number],textarea{padding:10px 12px;background:var(--sf);border:1px solid var(--sb);color:var(--tx);border-radius:12px;font-size:14px;width:100%;max-width:380px;font-family:inherit}
+textarea{max-width:100%}
+select:focus,input:focus,textarea:focus{outline:none;border-color:var(--ac);box-shadow:0 0 0 3px var(--ag)}
+.toggle{position:relative;display:inline-block;width:44px;height:24px;vertical-align:middle}
+.toggle input{opacity:0;width:0;height:0;position:absolute}
+.toggle .sl{position:absolute;cursor:pointer;inset:0;background:var(--tg);border-radius:24px;transition:.3s}
+.toggle .sl:before{content:"";position:absolute;height:18px;width:18px;left:3px;bottom:3px;background:var(--cd);border-radius:50%;transition:.3s;box-shadow:0 1px 3px rgba(0,0,0,.15)}
+.toggle input:checked+.sl{background:var(--ac)}
+.toggle input:checked+.sl:before{transform:translateX(20px)}
+.epd-credit{margin-top:20px;padding-top:14px;border-top:1px solid var(--cb);font-size:12px;color:var(--t2);text-align:center;line-height:1.6}
+.epd-credit strong{color:var(--tx);font-weight:700}
+.epd-credit a{color:var(--ac);font-weight:600;text-decoration:none}
+.epd-credit a:hover{text-decoration:underline}
+@media(max-width:520px){.wrap{padding:16px 12px}
+.kv{grid-template-columns:92px 1fr}}
+</style>
+<link rel="stylesheet" href="/ui-shell.css">
+<link rel="stylesheet" href="/ui-mobile.css">
+</head>
+<body class="msp-ui page-shell page-panel page-clock feature-compact">
+<div class="wrap">
+  <div class="hdr"><div class="title">时钟表盘</div></div>
+  <!-- Navigation -->
+  <nav class="nav ui-nav" aria-label="页面导航"></nav>
+
+  <main class="feature-workspace">
+  <div class="card"><div class="hd"><div class="title" style="font-size:16px">显示设置</div><div class="sub">调整时钟偏好和天气摘要。显示时钟前，请先保存修改。</div></div><div class="bd">
+    <div class="form-row"><label class="help-label"><span>时钟默认偏好</span><button type="button" class="info-dot" aria-label="查看时钟默认偏好说明" aria-controls="featureHelpPopover" aria-expanded="false" data-help="用于保存时钟功能偏好，不会在切换开关时立刻改动屏幕；需要立即切换时请点击“立即显示时钟”。"></button></label><label style="display:flex;align-items:center;gap:10px;cursor:pointer;margin-top:4px"><span class="toggle"><input type="checkbox" id="ckEnabled" aria-label="时钟默认偏好"><span class="sl"></span></span><span id="ckLabel" style="font-size:13px">偏好关闭</span></label></div>
+    <div class="form-row"><label class="help-label"><span>显示天气摘要</span><button type="button" class="info-dot" aria-label="查看时钟天气摘要说明" aria-controls="featureHelpPopover" aria-expanded="false" data-help="在时钟页面增加天气摘要。需要先在天气页启用并成功获取数据；没有可用数据时，时钟仍可正常显示。"></button></label><label style="display:flex;align-items:center;gap:10px;cursor:pointer;margin-top:4px"><span class="toggle"><input type="checkbox" id="ckWeather" aria-label="显示天气摘要"><span class="sl"></span></span><span style="font-size:13px;color:var(--t2)">在时间下方显示天气信息（需先配置天气）</span></label></div>
+    <div class="row"><button class="btn" onclick="saveClock()">保存设置</button><button class="btn ghost sm" onclick="showClock(true)">立即显示时钟</button><button class="btn ghost sm" onclick="reloadClock()">重新读取</button></div><div class="log" id="ckLog" role="status">加载中…</div>
+  </div></div>
+  </main>
+  <footer class="epd-credit" role="contentinfo">由 <strong>喵喵</strong> 设计并开发 · 智能墨水屏终端 · <a href="https://gitee.com/gxp666111/miaomiao" target="_blank" rel="noopener noreferrer">源码仓库</a></footer>
+</div>
+<script>
+
+
+function ckLog(s,cls){const el=document.getElementById('ckLog');el.className='log'+(cls?' '+cls:'');el.textContent=s;}
+const clockEl=id=>document.getElementById(id);
+let savedClock=null,clockWriting=false;
+function clockForm(){
+  return {enabled:clockEl('ckEnabled').checked,style:savedClock?.style??0,show_weather:clockEl('ckWeather').checked};
+}
+function clockDirty(){
+  const next=clockForm();
+  return !savedClock||next.enabled!==savedClock.enabled||next.show_weather!==savedClock.show_weather;
+}
+function clockEdited(){
+  const dirty=clockDirty();
+  window.MspUI?.setDirty?.('clock',dirty);
+  clockEl('ckLabel').textContent=clockEl('ckEnabled').checked?'偏好开启':'偏好关闭';
+  ckLog(dirty?'设置已修改，请保存后再显示。':'已恢复为设备中的设置。');
+}
+function reloadClock(){
+  if(clockWriting)return ckLog('正在保存，完成后再读取。');
+  if(savedClock&&clockDirty()&&!confirm('重新读取将放弃未保存的时钟设置，继续吗？'))return;
+  return loadClock();
+}
+async function loadClock(){
+  const load=MspAPI.beginLoad('loadClock');
+  try{
+    const j=await MspAPI.requestJSON('/clock_config');
+    MspAPI.expectFields(j,{enabled:'boolean',show_weather:'boolean'});
+    if(!load.current())return;
+    savedClock={enabled:j.enabled,show_weather:j.show_weather,style:Number.isInteger(j.style)?j.style:0};
+    clockEl('ckEnabled').checked=j.enabled;
+    clockEl('ckLabel').textContent=j.enabled?'偏好开启':'偏好关闭';
+    clockEl('ckWeather').checked=j.show_weather;
+    window.MspUI?.setDirty?.('clock',false);
+    ckLog('设置已加载。');
+  }catch(e){if(load.current())ckLog('加载失败：'+e.message,'bad');}
+}
+async function saveClock(){
+  if(!savedClock)return ckLog('请先重新读取设备设置。','bad');
+  const cfg=clockForm();
+  MspAPI.beginLoad('loadClock');
+  ckLog('保存中…');clockWriting=true;
+  try{
+    const j=await MspAPI.requestJSON('/clock_config',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(cfg)});
+    if(!j.ok)return ckLog('保存失败，请重试。','bad');
+    savedClock=cfg;
+    window.MspUI?.setDirty?.('clock',clockDirty());
+    ckLog(clockDirty()?'已保存提交时的设置，后续修改尚未保存。':'设置已保存。当前显示为时钟时会自动刷新。','ok');
+  }catch(e){ckLog('保存失败：'+e.message,'bad');}
+  finally{clockWriting=false;}
+}
+async function showClock(fromButton=false){
+  if(clockWriting)return ckLog('正在保存，完成后再显示。');
+  if(fromButton&&savedClock&&clockDirty()&&!confirm('这些修改尚未保存，仍按设备已保存的设置显示时钟吗？'))return;
+  ckLog('正在刷新时钟，请等待屏幕完成…');
+  try{
+    const r=await fetch('/clock_show',epdFetchOpts({method:'POST'}));
+    const j=await epdReadJSON(r);
+    if(j.ok&&j.mode_saved===false)ckLog('时钟已显示，但恢复偏好保存失败，重启可能恢复旧页面。','bad');
+    else if(j.ok)ckLog('时钟已显示在墨水屏上！','ok');
+    else ckLog('显示失败（可能时间尚未同步或屏幕刷新超时）','bad');
+  }catch(e){ckLog('显示失败：'+e.message,'bad');}
+}
+for(const id of ['ckEnabled','ckWeather'])clockEl(id).addEventListener('change',clockEdited);
+MspAPI.guardActions(['saveClock','showClock']);
+loadClock();
+</script>
+
+<script src="feature_help.js"></script>
+</body>
+</html>
