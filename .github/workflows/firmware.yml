@@ -28,8 +28,9 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: Verify generated files
+      - name: Verify version and generated files
         run: |
+          python3 -B src/tools/version_manager.py check
           python3 -B src/tools/generate_panel_catalog.py --check
           python3 -B src/tools/generate_canvas_icons.py --check
       - name: Exercise panel drivers with simulated hardware
@@ -42,10 +43,11 @@ jobs:
         run: |
           python3 -B src/test/spiffs/run_tests.py
           python3 -B src/test/device_usage/run.py
-          python3 -B src/test/tools/test_fetch_open_fonts.py
+          python3 -B -m unittest discover -s src/test/tools -p 'test_*.py'
 
   esp32s3:
     name: ESP32-S3 · ESP-IDF 5.5.4
+    needs: host
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
@@ -60,4 +62,23 @@ jobs:
               python -m pip install -r src/tools/requirements-fonts.txt
               idf.py build
               python -B src/tools/generate_http_assets.py --check
+              python -B src/tools/package_usb.py --build build --out output/usb
+              # The atomic staging directory is root-only inside Docker.
+              chmod 755 output/usb
+              chmod 644 output/usb/*.bin output/usb/SHA256SUMS
             '
+      - name: Check the USB image and read the version
+        id: usb
+        run: |
+          (cd output/usb && sha256sum --check --strict SHA256SUMS)
+          python3 -B -c 'from src.tools.version_manager import read_manifest; print("version=" + read_manifest(".")["version"])' >> "$GITHUB_OUTPUT"
+      - name: Keep the main branch build as a CI artifact
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: MiaooAim-All-v${{ steps.usb.outputs.version }}-ci-${{ github.sha }}
+          path: |
+            output/usb/MiaooAim-All-v*-full-16MiB.bin
+            output/usb/SHA256SUMS
+          if-no-files-found: error
+          retention-days: 14

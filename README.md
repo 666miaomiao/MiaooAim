@@ -16,7 +16,9 @@ MiaooAim turns an ESP32-S3 and an e-paper display into a desktop photo frame, cl
 
 ## Choose your firmware
 
-The `main` branch builds **v2.4.5 for development**. The latest published firmware is **v2.4.4**.
+<!-- miaooaim:version -->
+`main` builds **v2.4.5 for development** (USB build `202040501`). The latest published firmware is **v2.4.4**.
+<!-- /miaooaim:version -->
 
 | Hardware | v2.4.4 USB image | Build | Updates |
 | --- | --- | --- | --- |

@@ -1,6 +1,6 @@
 # MiaooAim 文档
 
-[项目首页](../README.md) · [v2.4.4 正式固件](https://github.com/666miaomiao/MiaooAim/releases/tag/v2.4.4) · [v2.4.4 源码 ZIP](https://github.com/666miaomiao/MiaooAim/archive/refs/tags/v2.4.4.zip) · [v2.4.5 预发布源码导览](../src/README.md)
+[项目首页](../README.md) · [v2.4.4 正式固件](https://github.com/666miaomiao/MiaooAim/releases/tag/v2.4.4) · [v2.4.4 源码 ZIP](https://github.com/666miaomiao/MiaooAim/archive/refs/tags/v2.4.4.zip) · [开发版源码导览](../src/README.md)
 
 ## 直接上手
 

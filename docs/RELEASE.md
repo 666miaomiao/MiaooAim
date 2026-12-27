@@ -9,7 +9,27 @@
 | 源码 | 版本 | 首次配置日志 |
 | --- | --- | --- |
 | [v2.4.4 标签](https://github.com/666miaomiao/MiaooAim/tree/v2.4.4) | 正式版 | `version=2.4.4 build=202040401` |
-| [main 分支](https://github.com/666miaomiao/MiaooAim/tree/main) | 预发布，仅供开发测试 | `version=2.4.5 build=202040501` |
+| [main 分支](https://github.com/666miaomiao/MiaooAim/tree/main) | 开发版 | 在仓库根目录运行 <code>python -B src/tools/version_manager.py show</code>，核对 version 和 community |
+
+## 开发版检查和打包
+
+开发分支使用根目录 [version.json](../version.json) 记录开发版本、已发行版本和更新内容。版本以数字三段式填写，构建号由工程生成。标签中的测试后缀不改变设备版本或升级资格。旧标签请按该标签自带的编译说明操作。
+
+维护者只需编辑一次版本清单，再运行以下命令。第一条仅更新受标记的说明区段。第二条会在文档与清单不一致时失败。
+
+~~~sh
+python -B src/tools/version_manager.py sync
+python -B src/tools/version_manager.py check
+python -B src/tools/version_manager.py notes
+~~~
+
+激活 ESP-IDF 环境并完成编译后，运行以下命令，输出到一个新目录。
+
+~~~sh
+python -B src/tools/package_usb.py --build build --out output/usb
+~~~
+
+工具生成一份 16 MiB 融合版全量镜像与 SHA256SUMS。GitHub Actions 只在 main 的构建成功后保存开发制品 14 天，正式固件从 [Releases](https://github.com/666miaomiao/MiaooAim/releases) 获取。开发制品只适用于 USB 测试，全量写入前请先备份。
 
 ## 第一次编译
 

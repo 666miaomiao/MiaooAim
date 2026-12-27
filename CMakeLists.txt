@@ -1,8 +1,8 @@
-cmake_minimum_required(VERSION 3.16)
+cmake_minimum_required(VERSION 3.19)
 
 # 在仓库根目录运行 idf.py build，生成融合版固件。
 # 启动代码在 src/main/app_main.c，设备网页在 src/web/。
-# PROJECT_VER 决定固件版本，详细步骤见 docs/RELEASE.md。
+# version.json 的 version 决定固件版本，详细步骤见 docs/RELEASE.md。
 # 构建输出 build/epaper_uploader.bin 是应用分段，不能当作整包写到 0x0。
 set(msp_edition_file "${CMAKE_CURRENT_LIST_DIR}/src/config/edition.txt")
 file(READ "${msp_edition_file}" MSP_EDITION)
@@ -10,9 +10,12 @@ string(STRIP "${MSP_EDITION}" MSP_EDITION)
 if(NOT MSP_EDITION STREQUAL "all")
     message(FATAL_ERROR "Use the matching community branch for this panel catalog")
 endif()
-set(PROJECT_VER "2.4.5")
+set(msp_version_file "${CMAKE_CURRENT_LIST_DIR}/version.json")
+set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${msp_version_file}")
+file(READ "${msp_version_file}" msp_manifest)
+string(JSON PROJECT_VER GET "${msp_manifest}" version)
 if(NOT PROJECT_VER MATCHES "^([1-9][0-9]?)[.](0|[1-9][0-9]?)[.](0|[1-9][0-9]?)$")
-    message(FATAL_ERROR "Use major.minor.patch, each numeric component in 0..99")
+    message(FATAL_ERROR "version.json requires major.minor.patch (major 1..99, minor/patch 0..99, no leading zeros)")
 endif()
 math(EXPR MSP_BUILD_NUMBER "200000001+${CMAKE_MATCH_1}*1000000+${CMAKE_MATCH_2}*10000+${CMAKE_MATCH_3}*100")
 

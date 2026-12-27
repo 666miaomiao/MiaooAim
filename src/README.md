@@ -1,10 +1,10 @@
-# MiaooAim 融合版源码 · v2.4.5 预发布
+# MiaooAim 融合版源码
 
 第一次读代码，从 [app_main.c](main/app_main.c) 开始。想改手机上的界面，打开 [web](web/README.md)。想接一块新屏，先看[面板配置](config/README.md)。
 
 首次使用建议[下载 v2.4.4 正式固件](https://github.com/666miaomiao/MiaooAim/releases/tag/v2.4.4)或[获取 v2.4.4 源码](https://github.com/666miaomiao/MiaooAim/archive/refs/tags/v2.4.4.zip)。
 
-开发测试可用 [main 预发布源码 ZIP](https://github.com/666miaomiao/MiaooAim/archive/refs/heads/main.zip)。在仓库根目录编译得到 v2.4.5 预发布融合版，构建号 `202040501`，仅通过 USB 更新。
+开发测试可用 [main 预发布源码 ZIP](https://github.com/666miaomiao/MiaooAim/archive/refs/heads/main.zip)。在仓库根目录编译得到融合版，仅通过 USB 更新。版本与构建号见[首页](../README.zh-CN.md)。
 
 ## 第一次打开这个工程
 
