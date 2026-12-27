@@ -36,7 +36,7 @@
 
 | 设置项 | 填什么 |
 | --- | --- |
-| 写入地址 | `0x0`，仅用于上表中的全量 BIN |
+| 写入地址 | `0x0`，仅用于上表中的全量 BIN 或[自行合并并校验的完整镜像](RELEASE.md#合并完整固件)。不要在这里选 `epaper_uploader.bin` |
 | Flash Size | `16MB` |
 | SPI Mode / SPI Speed | `DIO` / `80 MHz` |
 | DoNotChgBin | 勾选 |

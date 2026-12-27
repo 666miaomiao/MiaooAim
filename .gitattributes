@@ -1,5 +1,7 @@
 # 文档、配置和测试脚本在不同系统上使用相同的换行格式。
 *.md text eol=lf
+*.bat text eol=crlf
+*.cmd text eol=crlf
 CMakeLists.txt text eol=lf
 sdkconfig.defaults text eol=lf
 src/config/dependencies.lock text eol=lf

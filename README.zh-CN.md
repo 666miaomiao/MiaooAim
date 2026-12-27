@@ -1,6 +1,6 @@
 # 喵哎 MiaooAim · 桌面墨水屏
 
-**[English](README.md)** · [下载固件](https://github.com/666miaomiao/MiaooAim/releases/tag/v2.4.4) · [项目官网](https://miaooaim.me/) · **[嘉立创 PCB 工程](https://oshwhub.com/team_voosogmo/project_fxbcjhaa#1)**
+**[English](README.md)** · [下载固件](https://github.com/666miaomiao/MiaooAim/releases/tag/v2.4.4) · **[新手编译教程](docs/RELEASE.md)** · [项目官网](https://miaooaim.me/) · **[嘉立创 PCB 工程](https://oshwhub.com/team_voosogmo/project_fxbcjhaa#1)**
 
 [![Release](https://img.shields.io/badge/firmware-v2.4.4-207d57)](https://github.com/666miaomiao/MiaooAim/releases/tag/v2.4.4)
 [![Firmware](https://github.com/666miaomiao/MiaooAim/actions/workflows/firmware.yml/badge.svg?branch=main)](https://github.com/666miaomiao/MiaooAim/actions/workflows/firmware.yml)
@@ -63,16 +63,39 @@ PCB 与原理图预览由喵哎 E-ink / 喵哎/MiaooAim 提供，按 [CC BY-NC-S
 
 ## 编译融合版
 
-打开 ESP-IDF 5.5.4 终端，按下面的命令编译正式版。首次构建会联网下载组件和字体。
+**第一次用 ESP-IDF？** 先看[从安装到编译的完整教程](docs/RELEASE.md)。只在电脑上编译不需要连接开发板。公开源码编译的是 USB 更新的融合版。想使用官方 OTA，请直接[下载官方固件](docs/download.md#选一个文件)。
 
-```sh
-git clone --branch v2.4.4 --depth 1 https://github.com/666miaomiao/MiaooAim.git
-cd MiaooAim
+### 方法一 · 编译正式版
+
+1. [安装 ESP-IDF 5.5.4](docs/RELEASE.md#准备环境)，从开始菜单打开 **ESP-IDF PowerShell**。
+2. [下载 v2.4.4 源码 ZIP](https://github.com/666miaomiao/MiaooAim/archive/refs/tags/v2.4.4.zip)，全部解压。找到同时有 `CMakeLists.txt` 和 `src` 的文件夹。
+3. 把下面第一行换成该文件夹的实际路径。逐行复制到刚才的窗口，每行按一次回车。首次编译需要联网。
+
+```powershell
+Set-Location "D:\msp"
 python -m pip install -r src/tools/requirements-fonts.txt
 idf.py build
 ```
 
-参与开发时，请克隆默认分支并在仓库根目录编译。生成的 `build/epaper_uploader.bin` 只是应用分段，不能从 `0x0` 写入。仓库公开融合版源码，官方 OTA 客户端和私有服务端不在公开范围内。
+看到 `Project build complete` 就编译成功了。下次在同一目录执行 `idf.py build` 即可。
+
+### 方法二 · 双击脚本编译开发版
+
+安装同一版本的 ESP-IDF 后，[下载 main 开发版源码 ZIP](https://github.com/666miaomiao/MiaooAim/archive/refs/heads/main.zip)，完整解压到另一个文件夹，再按目的双击一个脚本。**v2.4.4 正式版源码里没有这些脚本。**
+
+| 双击哪个文件 | 你会得到什么 |
+| --- | --- |
+| `一键检查环境.bat` | 工具版本和缺失依赖提示 |
+| `一键编译固件.bat` | `build` 目录中的编译结果 |
+| `一键生成完整BIN.bat` | 先编译，再把 16 MiB 整包和校验清单放到 `output\usb\日期时间\` |
+
+脚本不会写设备。只想生成完整 BIN 时，直接运行第三个就行。[脚本说明](docs/RELEASE.md#一键脚本) · [常见报错](docs/RELEASE.md#常见编译问题)
+
+> **注意**　`build/epaper_uploader.bin` 只是应用分段，不能从 `0x0` 写入。要安装到空白板，请选[直接用 IDF 烧录](docs/RELEASE.md#写入空白测试板)或[生成完整 BIN](docs/RELEASE.md#合并完整固件)。已有设备请先[备份](docs/download.md#已有设备怎么更新)。
+
+## 源码导览
+
+仓库公开融合版源码，官方 OTA 客户端和私有服务端不在公开范围内。
 
 | 方向 | 入口 |
 | --- | --- |

@@ -7,7 +7,8 @@
 - **设备已经能开机**　[连上手机](download.md#连接手机) → [选择型号](download.md#选择屏幕型号) → [显示第一张照片](download.md#显示第一张照片)
 - **自己组装了空白板**　[选固件并安装](download.md#给空白板安装固件) → [配置设备](download.md#连接手机)
 - **已经在用，准备更新**　[查看构建号与备份范围](download.md#已有设备怎么更新)
-- **想自己编译**　[安装 ESP-IDF](RELEASE.md#准备环境) → [下载源码](RELEASE.md#获取工程) → [照着三行命令编译](RELEASE.md#第一次编译)
+- **想编译正式版**　[安装 ESP-IDF](RELEASE.md#准备环境) → [下载 v2.4.4 源码](RELEASE.md#获取工程) → [照着三行命令编译](RELEASE.md#第一次编译)
+- **想在 Windows 双击生成整包**　[安装 ESP-IDF](RELEASE.md#准备环境) → [下载 main 开发版源码](https://github.com/666miaomiao/MiaooAim/archive/refs/heads/main.zip) → [选择一键脚本](RELEASE.md#一键脚本)
 - **已经编译好了**　[烧录到空白板](RELEASE.md#写入空白测试板) · [合并完整 BIN](RELEASE.md#合并完整固件) · [试着改网页](RELEASE.md#第一次修改网页) · [运行测试](../src/test/README.md)
 
 ## 日常使用

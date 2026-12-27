@@ -1,6 +1,6 @@
 # MiaooAim · 喵哎
 
-**[简体中文](README.zh-CN.md)** · [Firmware](https://github.com/666miaomiao/MiaooAim/releases/tag/v2.4.4) · [Project website](https://miaooaim.me/) · **[PCB designs on OSHWHub](https://oshwhub.com/team_voosogmo/project_fxbcjhaa#1)**
+**[简体中文](README.zh-CN.md)** · [Firmware](https://github.com/666miaomiao/MiaooAim/releases/tag/v2.4.4) · **[Build guide](#build-from-source)** · [Project website](https://miaooaim.me/) · **[PCB designs on OSHWHub](https://oshwhub.com/team_voosogmo/project_fxbcjhaa#1)**
 
 [![Release](https://img.shields.io/badge/firmware-v2.4.4-207d57)](https://github.com/666miaomiao/MiaooAim/releases/tag/v2.4.4)
 [![Firmware](https://github.com/666miaomiao/MiaooAim/actions/workflows/firmware.yml/badge.svg?branch=main)](https://github.com/666miaomiao/MiaooAim/actions/workflows/firmware.yml)
@@ -63,7 +63,26 @@ PCB and schematic previews © 喵哎 E-ink / 喵哎/MiaooAim. Reproduced unchang
 
 ## Build from source
 
-Start in an activated ESP-IDF 5.5.4 terminal. These commands build the stable community firmware. The first build downloads components and fonts.
+**Building from source produces the USB-only community edition.** For official OTA updates on a supported 4.2″ device, use the [official firmware](#choose-your-firmware). You can compile without a board or a USB cable.
+
+### First build on Windows
+
+1. [Install ESP-IDF 5.5.4](https://docs.espressif.com/projects/esp-idf/en/v5.5.4/esp32s3/get-started/windows-setup.html). From the Start menu, open **ESP-IDF PowerShell**. Run `idf.py --version` and check for `ESP-IDF v5.5.4`.
+2. Extract the [stable v2.4.4 source ZIP](https://github.com/666miaomiao/MiaooAim/archive/refs/tags/v2.4.4.zip). Find the folder that contains **both** `CMakeLists.txt` and `src`. If you see only BIN files and checksums, download the source ZIP instead.
+3. Replace `D:\msp` below with that folder. Run one line at a time. The first build needs internet access for components and fonts. The project already targets ESP32-S3.
+
+```powershell
+Set-Location "D:\msp"
+python -m pip install -r src/tools/requirements-fonts.txt
+idf.py build
+```
+
+Look for `Project build complete`. After editing the source, run `idf.py build` again. If the build fails, look for the first error above the final Ninja message. For missing `PIL` or `fontTools`, repeat the pip command in the same ESP-IDF terminal.
+
+<details>
+<summary>Prefer Git, macOS or Linux?</summary>
+
+In an ESP-IDF 5.5.4 terminal, run these commands instead of extracting the ZIP. For development, omit `--branch v2.4.4 --depth 1` to clone `main`.
 
 ```sh
 git clone --branch v2.4.4 --depth 1 https://github.com/666miaomiao/MiaooAim.git
@@ -72,7 +91,44 @@ python -m pip install -r src/tools/requirements-fonts.txt
 idf.py build
 ```
 
-For development, clone the default branch without `--branch v2.4.4 --depth 1`. Run the build from the repository root. The generated `build/epaper_uploader.bin` is an application partition and cannot be flashed at `0x0`. The official OTA client and private backend are outside this repository.
+</details>
+
+### Windows shortcuts on main
+
+The [development source ZIP](https://github.com/666miaomiao/MiaooAim/archive/refs/heads/main.zip) includes three shortcuts. The v2.4.4 tag predates them. Open the extracted project root in ESP-IDF PowerShell and choose one command.
+
+| Goal | Command | Result |
+| --- | --- | --- |
+| Check the environment | `.\一键检查环境.bat` | Reports missing tools without installing anything |
+| Compile only | `.\一键编译固件.bat` | Creates the firmware components in `build/` |
+| Create a complete USB image | `.\一键生成完整BIN.bat` | Builds first, then writes a full BIN and `SHA256SUMS` to a new folder under `output/usb/` |
+
+The build and packaging scripts use ESP-IDF’s Python to install missing font dependencies in a project-local cache under `output/`. They leave the installed environment unchanged. None of the scripts opens a serial port or writes to your board.
+
+### Install your build
+
+**Back up existing devices first.** The file `build/epaper_uploader.bin` contains only the application. Never write it at `0x0`.
+
+**Flash a blank test board with ESP-IDF.** Connect a 16 MiB ESP32-S3 with a USB data cable and replace `COM3` with the port shown in Windows Device Manager. Run this from the project root. Press `Ctrl+]` to exit the monitor.
+
+```powershell
+idf.py -p COM3 build flash monitor
+```
+
+**Or create one file for a USB flashing tool.** If you already used the packaging script, use its full BIN. Otherwise, after a successful build, run the following commands in ESP-IDF PowerShell.
+
+```powershell
+idf.py merge-bin --fill-flash-size 16MB -o MiaooAim-All-local-16MiB.bin
+(Get-Item .\build\MiaooAim-All-local-16MiB.bin).Length
+```
+
+The expected size is **16,777,216 bytes**. Flash only the full image at `0x0`. This erases all user data.
+
+[Step-by-step guide in Chinese](docs/RELEASE.md#第一次编译) · [Troubleshooting](docs/RELEASE.md#常见编译问题) · [Connect to the device](#display-a-photo)
+
+## Explore the source
+
+The official OTA client and private backend are outside this repository.
 
 | Area | Start here |
 | --- | --- |
