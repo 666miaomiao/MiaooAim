@@ -1,10 +1,26 @@
-# MiaooAim 融合版源码 · v2.4.4
+# MiaooAim 融合版源码 · v2.4.5 预发布
 
-这里是设备端源码。只想给设备烧录，请直接[下载固件](https://github.com/666miaomiao/MiaooAim/releases/tag/v2.4.4)。二次开发请[下载完整工程](https://github.com/666miaomiao/MiaooAim/archive/refs/tags/v2.4.4.zip)，保留根目录的构建文件。
+第一次读代码，从 [app_main.c](main/app_main.c) 开始。想改手机上的界面，打开 [web](web/README.md)。想接一块新屏，先看[面板配置](config/README.md)。
 
-**[主程序](main/app_main.c) · [屏幕驱动](main/epd/drivers/) · [设备网页](web/) · [面板配置](config/panels.json) · [编译步骤](../docs/RELEASE.md)**
+首次使用建议[下载 v2.4.4 正式固件](https://github.com/666miaomiao/MiaooAim/releases/tag/v2.4.4)或[获取 v2.4.4 源码](https://github.com/666miaomiao/MiaooAim/archive/refs/tags/v2.4.4.zip)。
+
+开发测试可用 [main 预发布源码 ZIP](https://github.com/666miaomiao/MiaooAim/archive/refs/heads/main.zip)。在仓库根目录编译得到 v2.4.5 预发布融合版，构建号 `202040501`，仅通过 USB 更新。
+
+## 第一次打开这个工程
+
+第一次使用 ESP-IDF，先[装好环境](../docs/RELEASE.md#准备环境)，再[照着三行命令编译](../docs/RELEASE.md#第一次编译)。想试着改代码，可以先[改一下上传页的标题](../docs/RELEASE.md#第一次修改网页)。
+
+一张图片从上传到显示，会经过下面几个地方。
+
+1. [上传页](web/index.html)接收用户选图和裁剪操作，[图片处理](web/image_processor.js)生成预览与上传内容。
+2. [图库接口](main/http_gallery.c)处理保存和显示请求，[图库存储](main/gallery_store.c)管理文件。
+3. [图像转换](main/image_convert.c)与[显示服务](main/display_service.c)负责准备画面、安排刷新，再交给[屏幕驱动](main/epd_stub.c)。
+
+排查“图库里有图，屏幕没变化”时，先区分文件是否已保存和显示请求是否成功，再追踪对应的处理步骤。
 
 ## 项目结构
+
+读代码可以先看 [main 里的启动流程](main/README.md)、[web 里的页面清单](web/README.md)和 [config 里的型号定义](config/README.md)。
 
 | 目录 | 里面有什么 | 常用文件 |
 | --- | --- | --- |
@@ -27,6 +43,8 @@
 
 ## 从哪里编译
 
-在上一级[仓库根目录](../)运行 `idf.py build`。根目录的 [CMakeLists.txt](../CMakeLists.txt) 负责加载 `src/main`。[sdkconfig.defaults](../sdkconfig.defaults) 保存默认配置，[partitions.csv](../partitions.csv) 定义闪存分区，[dependencies.lock](../dependencies.lock) 固定托管组件版本。
+[从安装环境开始](../docs/RELEASE.md) · [合成 16 MiB 整包](../docs/RELEASE.md#合并完整固件) · [常见编译问题](../docs/RELEASE.md#常见编译问题)
+
+在上一级[仓库根目录](../)运行 `idf.py build`。根目录的 [CMakeLists.txt](../CMakeLists.txt) 负责加载 `src/main`。[sdkconfig.defaults](../sdkconfig.defaults) 保存默认配置，[partitions.csv](../partitions.csv) 定义闪存分区，[组件版本](config/dependencies.lock) 固定托管组件版本。
 
 [返回项目首页](../README.md) · [开发文档](../docs/README.md) · [驱动开发](../docs/epd-maintenance.md) · [反馈问题](https://github.com/666miaomiao/MiaooAim/issues)

@@ -26,7 +26,7 @@
 
 以下摘要仅用于核对当时的应用文件。当前全量镜像见[下载与校验](download.md)。
 
-行序 v2 的 EPD 主机套件、公开检查与 ESP-IDF v5.5.4 构建均通过。app 大小 3034048 字节，3 MiB 分区剩余 111680 字节。本轮未刷机。产物 `build/epaper_uploader.bin` 的 SHA256：
+**旧版分区记录（当前每槽 4.5 MiB）**　行序 v2 的 EPD 主机套件、公开检查与 ESP-IDF v5.5.4 构建均通过。app 大小 3034048 字节，3 MiB 分区剩余 111680 字节。本轮未刷机。产物 `build/epaper_uploader.bin` 的 SHA256：
 
 ```text
 BB61E2B783FBF69E1D590CFDDEDDD928CB2B4E227DFB02471A728B633696EF56

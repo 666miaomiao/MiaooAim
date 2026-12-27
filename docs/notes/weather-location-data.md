@@ -1,6 +1,6 @@
 # 天气设置的地区辅助目录
 
-本目录用于让用户按省、市、县区选择搜索范围，再查询天气服务商返回的具体地点。它不包含经纬度或和风 Location ID，不代表某个行政区域一定有天气服务，也不把行政区划名称自动转换为已经确认的天气位置。
+用户可按省、市、区县选择搜索范围。除行政名称外，部分地区还有区域参考坐标。当天气源查不到名称或查询失败时，网页可列出同名地区的参考位置，用户确认后才使用。它不代表手机当前位置，也不是和风天气 Location ID。
 
 ## 来源与许可
 
@@ -12,6 +12,8 @@
 - 原始 JSON、许可和 README 均按字节保留于 `src/vendor/weather-regions/`；`manifest.json` 记录固定提交、取得日期、原始大小与 SHA-256。生成器离线校验这三个输入，无需天气凭据或网络。
 
 没有嵌入和风 LocationList，也没有调用 GeoAPI 批量建立地区索引。和风的[城市搜索](https://dev.qweather.com/docs/api/geoapi/city-lookup/)是受参数限制的地点搜索，`adm` 用于上级区域过滤；它不是完整下级行政区划枚举接口。
+
+区域参考坐标来自 [chinese_province_city_area_mapper](https://github.com/DQinYuan/chinese_province_city_area_mapper/tree/9bdfd6e8694b44ca3de0730bd9122c6df5916133)。生成器校验 `src/vendor/weather-regions/centres/manifest.json` 中登记的数据和 MIT 许可文件，以代码与名称同时匹配，坐标按 0.01 度精度编码。没有匹配的节点不提供参考点。
 
 ## 实际覆盖
 
@@ -31,12 +33,11 @@
 ```powershell
 python -B src/tools/generate_weather_regions.py
 python -B src/tools/generate_weather_regions.py --check
-python -B -m unittest discover -s src/test/tools -p test_weather_regions.py -v
 ```
 
 生成目标为 `src/web/weather_regions.json`，不需要 Node/npm 或运行时网络。生成器限制输出不超过 **200 KiB**，拒绝重复代码、错误父级、非预期字段和额外深层节点，并校验许可和数据摘要。不要直接编辑生成文件；更新时先明确新的上游版本与数据覆盖，再更新原始文件、manifest 和验收边界。
 
-当前输出 **189,863 字节**，SHA-256 为 `c7393fcd8cbc1e4c3a2c8ec688a7139d4b9512d9a5a8f81a300ecc0f460aa283`。原始 `pca-code.json` 为 **136,996 字节**，SHA-256 为 `83b7536f853ad16beb4d37b92890a3fd7bb9d33d4f37e7c8885fb948749a9bc4`。
+当前输出 **201,127 字节**，SHA-256 为 `54adb6f040bb593ec1394cb2ff29351fabf9f991193c938b2d2b59550fdac670`。原始 `pca-code.json` 为 **136,996 字节**，SHA-256 为 `83b7536f853ad16beb4d37b92890a3fd7bb9d33d4f37e7c8885fb948749a9bc4`。
 
 前端结构：
 
@@ -48,6 +49,8 @@ python -B -m unittest discover -s src/test/tools -p test_weather_regions.py -v
   "license": "WTFPL",
   "data_date": "2023-06-30",
   "upstream_updates": false,
+  "centres": "按城市和末级条目顺序压缩的区域参考坐标",
+  "centres_source": "参考坐标数据的固定版本",
   "coverage": {"complete_township_or_village_list": false},
   "provinces": [{
     "code": "省代码", "name": "省名称",
@@ -59,4 +62,4 @@ python -B -m unittest discover -s src/test/tools -p test_weather_regions.py -v
 }
 ```
 
-五项离线测试验证可重现输出、200 KiB 大小界限、全部原始父子关系保留、明确的覆盖例外，以及输入/许可损坏与遗漏时拒绝生成。测试不证明真实天气查询、最新行政区划或真实固件容量；Web 资源嵌入、接口和具体天气位置确认由天气设置主流程另外验证。
+历史内部测试验证可重现输出、200 KiB 大小界限、全部原始父子关系保留、明确的覆盖例外，以及输入/许可损坏与遗漏时拒绝生成。测试不证明真实天气查询、最新行政区划或真实固件容量；Web 资源嵌入、接口和具体天气位置确认由天气设置主流程另外验证。

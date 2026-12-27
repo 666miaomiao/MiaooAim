@@ -757,15 +757,15 @@ Bundled vendor executables, test-fixture code and hardware were not run.
 
 Source/host/browser checks only; the user retains firmware build/flash control.
 
-Reproducible checks:
+After [building the firmware](RELEASE.md), run the public checks from the repository root in Linux or WSL with Node.js available.
 
-```powershell
+```sh
 node src/test/editor/ac073_color_test.cjs
 node src/test/editor/ac073_blue_boost_test.cjs
-.\tools\prepare_web_tests.ps1
-node src/test/editor/profile_test.cjs
-wsl.exe -d Ubuntu --exec sh src/test/image_quant/run.sh
+sh src/test/image_quant/run.sh
 ```
+
+See the [image tests](../src/test/README.md#图片处理) for the profile probe and generated fixtures.
 
 Driver tests include the complete initialization table, all seven wire codes,
 legacy raw imports, row boundaries, consecutive frames, clear, long BUSY,

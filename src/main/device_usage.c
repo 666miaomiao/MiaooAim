@@ -8,6 +8,7 @@
 #include "wifi_manager.h"
 #include "esp_crt_bundle.h"
 #include "esp_http_client.h"
+#include "esp_log.h"
 #include "esp_timer.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
@@ -23,7 +24,7 @@
 #define CHECK_US (60ULL * 1000000ULL)
 
 static atomic_bool in_flight;
-static atomic_uint last_day, next_attempt_s;
+static atomic_uint last_day, next_attempt_s, save_retry_s;
 
 static unsigned today(void)
 {
@@ -73,23 +74,60 @@ static bool report_once(void)
     return ok;
 }
 
+static bool save_day(unsigned day)
+{
+    if (nvs_config_lock() != ESP_OK) return false;
+    bool ok = nvs_record_save(USAGE_NS, "day_v1", &day, sizeof(day)) == ESP_OK;
+    nvs_config_unlock();
+    return ok;
+}
+
+static unsigned uptime_seconds(void)
+{
+    return (unsigned)(esp_timer_get_time() / 1000000);
+}
+
+static bool save_due(unsigned now)
+{
+    unsigned retry = atomic_load(&save_retry_s);
+    return retry && now >= retry;
+}
+
+static bool report_due(unsigned day, unsigned now)
+{
+    return day && day != atomic_load(&last_day) && now >= atomic_load(&next_attempt_s)
+           && wifi_manager_sta_connected();
+}
+
 static void worker(void *arg)
 {
+    unsigned now = uptime_seconds();
     unsigned day = today();
+    bool send = report_due(day, now);
+    bool save = save_due(now);
+    if (send) atomic_store(&next_attempt_s, now + RETRY_SECONDS);
+    if (save) atomic_store(&save_retry_s, now + RETRY_SECONDS);
     uint32_t hold = 0;
-    if (day && day != atomic_load(&last_day) &&
-        wifi_manager_sta_connected())
+    if (send || save)
         hold = power_mgr_operation_begin(15000);
     if (hold) {
-        if (report_once()) {
+        bool acknowledged = send && report_once();
+        if (acknowledged) {
+            /* Acknowledged in RAM even if NVS is unavailable. A new day
+             * supersedes any older pending save, without a network backoff. */
             atomic_store(&last_day, day);
-            /* The day marker suppresses duplicates after success. Don't let
-             * the retry delay suppress a short session after midnight. */
             atomic_store(&next_attempt_s, 0);
-            if (nvs_config_lock() == ESP_OK) {
-                (void)nvs_record_save(USAGE_NS, "day_v1", &day, sizeof(day));
-                nvs_config_unlock();
+        }
+        if (acknowledged || save) {
+            unsigned marker = atomic_load(&last_day);
+            bool saved = save_day(marker);
+            /* Retry a transient failure once before the device can sleep.
+             * Longer outages only trigger a local write every 30 minutes. */
+            if (!saved && acknowledged) {
+                saved = save_day(marker);
+                if (!saved) ESP_LOGW(USAGE_NS, "Day marker not saved, will retry locally");
             }
+            atomic_store(&save_retry_s, saved ? 0 : uptime_seconds() + RETRY_SECONDS);
         }
         power_mgr_operation_end(hold);
     }
@@ -99,18 +137,18 @@ static void worker(void *arg)
 
 static void schedule_usage(void *arg)
 {
-    if (!wifi_manager_sta_connected()) return;
-    unsigned day = today();
-    unsigned seconds = (unsigned)(esp_timer_get_time() / 1000000);
-    if (!day || day == atomic_load(&last_day) || seconds < atomic_load(&next_attempt_s) ||
-        atomic_exchange(&in_flight, true)) return;
-    atomic_store(&next_attempt_s, seconds + RETRY_SECONDS);
-    if (xTaskCreate(worker, "device_usage", 12288, NULL, 1, NULL) != pdPASS)
+    unsigned now = uptime_seconds();
+    if (!save_due(now) && !report_due(today(), now)) return;
+    if (atomic_exchange(&in_flight, true)) return;
+    if (xTaskCreate(worker, "device_usage", 12288, NULL, 1, NULL) != pdPASS) {
+        if (save_due(now)) atomic_store(&save_retry_s, now + RETRY_SECONDS);
+        if (report_due(today(), now)) atomic_store(&next_attempt_s, now + RETRY_SECONDS);
         atomic_store(&in_flight, false);
+    }
 }
 
-/* Called once after successful full boot. Never starts Wi-Fi, never runs
- * on the timer-wake path and does not affect display or boot confirmation. */
+/* Full boot only. Quick refresh skips this module. A pending NVS retry
+ * can run offline and never starts Wi-Fi. */
 void device_usage_start(void)
 {
     unsigned saved = 0;

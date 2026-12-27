@@ -125,24 +125,17 @@ All listed checks passed on the delivered source state (2026-10-24):
 | Calendar / weather | 6 calendar tests and weather dispatcher/configuration persistence tests passed |
 | Device HTTP | Production handlers and 105 real-cJSON configuration cases passed |
 
-Reproduction entry points (no hardware access):
+Run the [public host and browser checks](../src/test/README.md) first. For the native image tests, build the firmware once to generate fonts and acquire image decoders. Then run these commands in Linux or WSL from the repository root.
 
-```text
-cmake -S src/test/epd -B <host-build>/epd -G Ninja
-cmake --build <host-build>/epd --parallel 2
-ctest --test-dir <host-build>/epd --output-on-failure
-cmake -S src/test/fb_render -B <host-build>/fb -G Ninja
-cmake --build <host-build>/fb --parallel 2
-ctest --test-dir <host-build>/fb --output-on-failure
-cmake -S src/test/epd_native -B <host-build>/native -G Ninja
-cmake --build <host-build>/native --parallel 2
-ctest --test-dir <host-build>/native --output-on-failure
+```sh
+cmake -S src/test/fb_render -B output/fb_render -G Ninja
+cmake --build output/fb_render --parallel 2
+ctest --test-dir output/fb_render --output-on-failure
+cmake -S src/test/epd_native -B output/epd_native -G Ninja
+cmake --build output/epd_native --parallel 2
+ctest --test-dir output/epd_native --output-on-failure
 sh src/test/image_quant/run.sh
-node src/test/editor/profile_test.cjs
 ```
-
-Use Linux/WSL for C host tests, native PowerShell for `.ps1` scripts, and Node 24
-with Playwright for browser tests.
 The existing build directories were reused: `output/ed057tc1/{epd,fb,native}`.
 ID58 native reference artifacts are `ac057tc1-expected.bin/.ppm/.png` in `native`.
 Browser report/screenshots are under `output/web-tests/ac057tc1/`.
@@ -439,8 +432,8 @@ Real-cJSON HTTP checks cover 120 fixtures including new success, bad-input,
 storage-read/write and busy cases. Browser checks cover explicit save versus
 selection-only, pending/current state, baseline rollback, old-API fallback,
 wrong-panel omission, plain-text errors and three themes at 1440/390 widths.
-Reproduction: existing EPD suite, `src/test/http_receive/run_tests.py --sanitize`,
-`node src/test/web/ac057_driver_regression.cjs`, and the existing ID58 workspace suite.
+For the public driver tests, follow the [host test instructions](../src/test/README.md).
+The HTTP and browser counts above refer to the original internal run.
 No firmware build, serial/device operation or production deployment was performed.
 
 Final A/B-source validation passed: three EPD ASan/UBSan build variants (24.54s),

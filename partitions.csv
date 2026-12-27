@@ -1,6 +1,8 @@
 # Name,     Type, SubType, Offset,    Size,      Flags
-# dual-ota-4m5-v1, 16 MiB. USB migration is required when changing layouts.
-# OTA writes only the inactive app slot. The two apps share NVS and both filesystems.
+# 16 MiB 闪存布局 dual-ota-4m5-v1。两个应用槽各占 4.5 MiB，共用 NVS 和文件区。
+# fontfs 存放字库。spiffs 为图库和画布等用户文件预留 3.875 MiB。
+# ota_0 和 ota_1 是应用槽名称，不代表当前固件支持在线升级。
+# 官方固件支持在线升级，融合版使用 USB 更新。切换分区布局前请先备份。
 nvs,        data, nvs,     0x9000,    0xC000,
 otadata,    data, ota,     0x15000,   0x2000,
 phy_init,   data, phy,     0x17000,   0x1000,

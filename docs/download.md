@@ -1,22 +1,125 @@
-# MiaooAim 固件下载 · 2.4.4
+# 第一次使用 MiaooAim · 从开机到显示照片
 
-配套 4.2 寸设备推荐使用 **官方固件**。其他尺寸或二次开发请选择 **融合版**。
+[项目首页](../README.md) · [下载固件](https://github.com/666miaomiao/MiaooAim/releases/tag/v2.4.4) · [使用手册](使用说明书.md) · [用 ESP-IDF 编译融合版](RELEASE.md)
 
-| 固件 | 适用范围 | 更新方式 | 构建号 |
-| --- | --- | --- | --- |
-| [官方固件 · 2.4.4](https://github.com/666miaomiao/MiaooAim/releases/download/v2.4.4/MiaooAim-4.2-v2.4.4-full-16MiB.bin) | 配套 4.2 寸设备，支持 9 款面板 | 官方 OTA | `102040400` |
-| [融合版 · 2.4.4](https://github.com/666miaomiao/MiaooAim/releases/download/v2.4.4/MiaooAim-All-v2.4.4-full-16MiB.bin) | 58 款面板，含 4.2 寸、4.26 寸和其他尺寸 | USB | `202040401` |
+先给设备通电。**屏幕暂时空白也能先试着连接手机**，没有看到热点也可能只是设备在休眠。
 
-> **全量 BIN 适合新板初装。** 从 `0x0` 写入会覆盖配网、配置、图库和画布。已有设备请先备份，官方固件用户可在「设备配置 → 备份与版本」检查更新。
+| 手里的设备是什么状态 | 下一步 |
+| --- | --- |
+| 手机能找到 `MiaooAim_` 开头的 Wi-Fi | [连接手机](#连接手机)，跳过烧录 |
+| 之前已经连过家中 Wi-Fi | 按左键或右键唤醒，手机连同一个路由器，打开设备当前 IP。接着[显示照片](#显示第一张照片) |
+| 自己购买的空白开发板，确认还没装固件 | 准备电脑和能传数据的 USB 线，从下一节开始 |
+| 设备已有照片，想更新版本 | [先确认版本和备份](#已有设备怎么更新)，不要直接烧录 |
 
-在 [GitHub Release v2.4.4](https://github.com/666miaomiao/MiaooAim/releases/tag/v2.4.4) 的 `Assets` 中选择与面板匹配的一份 BIN，也可下载[两款固件合集](https://github.com/666miaomiao/MiaooAim/releases/download/v2.4.4/MiaooAim-v2.4.4-USB-full.zip)并解压。`Source code` 压缩包仅用于[自行编译](RELEASE.md)。
+## 给空白板安装固件
 
-## 写入开发板
+把固件写入开发板，叫作**烧录**。使用现成的固件就够了，不需要安装编程环境。这里以 Windows 和配套 ESP32-S3 N16R8 为例。先确认开发板有 **16 MiB 闪存**，8 MiB 的板子不能用这两份整包。
 
-1. 确认使用 ESP32-S3 和 16 MiB 闪存，推荐 N16R8。完整 BIN 为 16,777,216 字节。请对照 [SHA256SUMS](https://github.com/666miaomiao/MiaooAim/releases/download/v2.4.4/SHA256SUMS) 核对文件名和 SHA-256 摘要。若不一致，请勿烧录。
-2. 用 USB 数据线连接空白开发板。打开 [Flash Download Tool](https://www.espressif.com/zh-hans/support/download/other-tools)，选择 `ESP32-S3` 和 `SPIDownload`，只勾选一份完整 BIN。起始地址填 `0x0`，设置 DIO、80 MHz、16MB。
-3. 确认串口，点击 `START`。完成后复位，按[使用说明书](使用说明书.md)连接设备并[选择屏幕](panel-guide.md)。
+### 选一个文件
 
-**已有设备请先备份。** 旧分区布局无法直接通过 OTA 迁移。更换布局或切换固件系列时，请先导出配置、备份图库并另存画布素材，再通过 USB 写入目标固件。不要向设备网页上传全量 BIN。
+| 我用的屏幕 | 下载哪一份 | 认准文件名 |
+| --- | --- | --- |
+| 配套 4.2 寸，列在[官方支持清单](panel-guide.md)内 | [官方固件 v2.4.4](https://github.com/666miaomiao/MiaooAim/releases/download/v2.4.4/MiaooAim-4.2-v2.4.4-full-16MiB.bin) | `MiaooAim-4.2-v2.4.4-full-16MiB.bin` |
+| 其他支持的型号，含 4.26 寸 | [融合版 v2.4.4](https://github.com/666miaomiao/MiaooAim/releases/download/v2.4.4/MiaooAim-All-v2.4.4-full-16MiB.bin) | `MiaooAim-All-v2.4.4-full-16MiB.bin` |
 
-[项目首页](../README.md) · [设备统计说明](project/SECURITY.md#设备统计) · [反馈问题](https://github.com/666miaomiao/MiaooAim/issues)
+在 [GitHub Release v2.4.4](https://github.com/666miaomiao/MiaooAim/releases/tag/v2.4.4) 的 `Assets` 中下载一份匹配的 BIN，也可[下载两款固件合集](https://github.com/666miaomiao/MiaooAim/releases/download/v2.4.4/MiaooAim-v2.4.4-USB-full.zip)后解压或[用命令行下载](#命令行下载与校验)。`Source code` 压缩包仅用于[自行编译](RELEASE.md)。
+
+检查文件属性里的「大小」，应为 **16,777,216 字节**。两个文件大小相同，请再核对文件名和 [SHA-256 校验值](https://github.com/666miaomiao/MiaooAim/releases/download/v2.4.4/SHA256SUMS)。校验不一致就停止写入。
+
+### 写入开发板
+
+> 全量写入会清空设备上的配置、图片和画布。已有设备请先看[备份与更新](#已有设备怎么更新)。
+
+1. 连接电脑，打开 Windows 设备管理器，记下插入开发板后新出现的串口，例如 `COM3`。关闭占用它的串口助手。
+2. 打开乐鑫的 [Flash Download Tool](https://www.espressif.com/zh-hans/support/download/other-tools)，芯片选择 `ESP32-S3`。进入 `SPIDownload` 后只勾选一行，选择刚下载的 BIN。
+3. 对照下面的设置，选择自己的串口，点 `START`。写入期间保持供电。工具显示 `FINISH` 后复位或重新上电。
+
+| 设置项 | 填什么 |
+| --- | --- |
+| 写入地址 | `0x0`，仅用于上表中的全量 BIN |
+| Flash Size | `16MB` |
+| SPI Mode / SPI Speed | `DIO` / `80 MHz` |
+| DoNotChgBin | 勾选 |
+| BAUD | `460800`，连接不稳定时试 `115200` |
+
+**下一步看手机。** 设备启动后应能找到它的 Wi-Fi 热点。正常的空白文件区会自动初始化，无需手动格式化。
+
+## 连接手机
+
+1. 打开手机的 Wi-Fi 设置，连接 `MiaooAim_XXXXXX`。末尾六位因设备而异。初始密码是 `12345678`。
+2. 手机提示“此网络无法上网”时选择保持连接。浏览器地址栏输入 **[http://192.168.4.1/](http://192.168.4.1/)**。
+3. 能看到「上传」和「设备配置」就说明连通了。没有打开首页时，也可以直达[设备配置](http://192.168.4.1/config)。
+
+这一步不需要外网。上面的地址只在直连设备热点时使用。
+
+## 选择屏幕型号
+
+打开「设备配置 → 屏幕型号」。对照安装的固件，找到相应入口。
+
+| 官方固件 | 融合版 |
+| --- | --- |
+| 在「4.2 寸屏幕」里直接选择 | 在「屏幕选择」里勾选「更多屏幕」，再按排线号或 ID 查找 |
+| [![官方固件选屏界面](images/setup-msp42.png)](images/setup-msp42.png) | [![融合版选屏界面](images/setup-all.png)](images/setup-all.png) |
+
+上图来自两个版本的配置页，使用模拟数据。截图选中了四色屏，请按自己手里的屏幕选择。
+
+| 排线或控制器 | 墨色 | 选项 |
+| --- | --- | --- |
+| HINK-E042A48-A1，SSD1619 | 黑白红 | ID 0 |
+| 威峰 WFH0420CZ35，UC8176 | 黑白 | ID 26 |
+| JD79668 | 黑白红黄 | ID 37 |
+
+这三款都是 400 × 300。型号对不上时，查[完整面板表](supported-panels.md)，不要只按尺寸猜。首次选择请保留该型号的默认电平。
+
+修改型号后点「保存并重启」。如果手机断开了热点，重新连接后再打开网页。可以在「更多设置 → 清晰度诊断」检查边框和色块，这会替换屏幕当前画面。
+
+## 显示第一张照片
+
+1. 进入「上传」，点「选择图片」，选一张 JPEG、PNG 或 BMP。选好后会进入「图片工作区」。
+2. 在「构图 → 画面适配」中选「完整显示」，先保留整张照片。想去掉白边时再选「铺满裁剪」并拖动取景。
+3. 确认预览，等到「预览就绪」再点右上角的 **「上传并显示」**。刷新时屏幕可能闪动，请等它完成。
+
+[![图片工作区示例，右上角是上传并显示](images/web-upload.png)](images/web-upload.png)
+
+看到「图片已保存，屏幕已刷新」，并且实屏出现了这张照片，第一次操作就完成了。以后要再看这张照片，进入「上传 → 画廊」点「显示」即可。
+
+## 让设备连上家里的网络
+
+想自动校时或看天气时，进入「设备配置 → 连接 WiFi → 扫描附近 WiFi」，选择 2.4 GHz 网络，输入密码并点「连接」。
+
+记下页面显示的**设备 IP**。手机切回同一路由器后，用这个 IP 打开设备网页。在「设备配置 → 访问密码」设置管理账号和密码，它们与设备热点密码分开。网页会把管理凭据保存在当前浏览器中，请使用自己的手机或电脑。
+
+## 已有设备怎么更新
+
+打开「设备配置 → 备份与版本」。当前两款正式固件都是 v2.4.4，可根据「当前版本」后的构建号分辨。
+
+| 构建号 | 使用的固件 | 更新方式 |
+| --- | --- | --- |
+| `102040400` | 官方 4.2 寸固件 | 在设备网页点「检查更新」在线升级（OTA）。已是当前版时无需重装 |
+| `202040401` | 融合版 | 通过 USB 更新。[自行编译的融合版](RELEASE.md)也用 USB，选择 4.2 寸屏幕后更新方式不变 |
+
+**重装前分开备份。** 在版本信息上方点「导出配置」保存 JSON，再点「备份图库」保存图片 ZIP。请保留原始 ZIP 供恢复使用。画布内容、Wi-Fi、访问密码、天气 API 密钥和屏幕设置需另行保留。配置文件可能包含位置、留言和日程，请勿公开。见[备份与恢复说明](使用说明书.md#整理与备份图库)。
+
+如果构建号不同，先核对固件来源和分区。不要把 16 MiB 全量 BIN 上传到在线升级页面。
+
+## 命令行下载与校验
+
+已安装 GitHub CLI 时，在 PowerShell 中运行以下命令。第一行将两份完整 BIN 和校验清单保存到 `MiaooAim-Firmware` 目录。请对照后两条命令的输出，逐一核对文件名和摘要。
+
+```powershell
+gh release download v2.4.4 --repo 666miaomiao/MiaooAim --pattern "*.bin" --pattern SHA256SUMS --dir MiaooAim-Firmware
+Get-FileHash -Algorithm SHA256 -Path .\MiaooAim-Firmware\*.bin
+Get-Content -LiteralPath .\MiaooAim-Firmware\SHA256SUMS
+```
+
+## 遇到问题
+
+| 你看到的情况 | 先做这一步 |
+| --- | --- |
+| 插着电，网页刚才能开，现在打不开 | 设备可能已休眠，按左键或右键唤醒。中键不能唤醒深睡设备 |
+| 手机连上热点又自动切走 | 选择保持连接，再用浏览器打开 `http://192.168.4.1/` |
+| 已保存图片，实屏没变化 | 在「上传 → 画廊」找刚才的图片，核对型号后点「显示」。无需再传一次 |
+| 页面提示「上传结果未确认」 | 先刷新画廊，确认图片是否已经保存 |
+| 屏幕仍然空白或提示超时 | 查看「设备配置 → 当前状态 → 设备诊断」，记录面板 ID 和失败阶段，见[刷新超时排查](uc-display-timeout-check.md) |
+
+[更多常见问题](SUPPORT.md) · [设置天气和时钟](使用说明书.md#时钟与日历) · [反馈问题](https://github.com/666miaomiao/MiaooAim/issues) · [设备统计与隐私](project/SECURITY.md)

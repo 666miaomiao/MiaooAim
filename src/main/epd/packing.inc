@@ -353,7 +353,7 @@ epd_fail:
 }
 
 
-static uint8_t e6_gdeh037e01_pack_pair(uint8_t bw, uint8_t red,
+static inline uint8_t e6_gdeh037e01_pack_pair(uint8_t bw, uint8_t red,
                                        uint8_t yellow, uint8_t blue,
                                        uint8_t green, int bit)
 {
@@ -363,7 +363,7 @@ static uint8_t e6_gdeh037e01_pack_pair(uint8_t bw, uint8_t red,
 }
 
 
-static uint8_t e6_gdeh037e01_pack_pair_at(const uint8_t *bw,
+static inline uint8_t e6_gdeh037e01_pack_pair_at(const uint8_t *bw,
                                           const uint8_t *red,
                                           const uint8_t *yellow,
                                           const uint8_t *blue,

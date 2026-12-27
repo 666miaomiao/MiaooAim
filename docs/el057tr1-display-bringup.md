@@ -116,13 +116,8 @@ Browser checks cover desktop/mobile, three themes, native three-color PNG,
 download/upload agreement and mode switching. Server checks cover heartbeat
 identity and shared PNG conversion. These checks do not confirm physical output.
 
-Reproduce software checks with:
-
-```powershell
-.\test\epd\run.ps1
-.\tools\prepare_web_tests.ps1
-node src/test/editor/profile_test.cjs
-```
+Run the [public driver and editor checks](../src/test/README.md).
+The editor profile probe generates the JSON input needed by the profile test.
 
 The user retains firmware compilation and flashing. After updating, select
 ID56, save/restart, and test the built-in pattern or a native 600x448 BWR PNG.
@@ -160,8 +155,8 @@ bit with their source cells in both black and red, preserving the original
 strokes without glyph resampling. Raw rendering of the previous fallback paths
 for IDs 0, 10 and 54 remained byte-identical to the captured baseline.
 
-Run `./test/calendar/run.ps1` from the project root. Rendered PPMs are written
-under ignored `output/calendar-57/host/`. The native-font comparison uses the
+In the original internal run, rendered PPMs were saved in
+`output/calendar-57/host/`. The native-font comparison uses the
 unchanged shared 600x448 layout (ID22) as the left reference and the new ID56
 layout as the right side. It is software framebuffer output, not an optical
 simulation or a photograph of the screen.

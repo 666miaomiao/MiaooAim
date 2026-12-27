@@ -12,6 +12,8 @@ import urllib.parse
 import urllib.request
 from pathlib import Path
 
+DEFAULT_OUT_DIR = Path(__file__).resolve().parent / "fonts" / "noto"
+
 OFL_NOTICE = """SIL Open Font License 1.1
 
 The generated firmware bitmap fonts are derived from open fonts.
@@ -173,6 +175,8 @@ def copy_local_fallback(name: str, dst: Path, min_size: int,
     for source_dir in source_dirs:
         src = source_dir / name
         if src.exists() and src.stat().st_size >= min_size:
+            if dst.exists() and src.samefile(dst):
+                return True
             dst.parent.mkdir(parents=True, exist_ok=True)
             print(f"Using cached open font {src} -> {dst.name}")
             shutil.copy2(src, dst)
@@ -189,7 +193,8 @@ def copy_local_fallback(name: str, dst: Path, min_size: int,
 
 def main() -> int:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--out-dir", default="tools/fonts/noto")
+    parser.add_argument("--out-dir", type=Path, default=DEFAULT_OUT_DIR,
+                        help="Font cache directory (default: %(default)s)")
     parser.add_argument("--source-dir", action="append", default=[],
                         help="Optional directory containing already downloaded open font files")
     parser.add_argument("--timeout", type=int,
@@ -197,7 +202,7 @@ def main() -> int:
                         help="Per network read timeout in seconds")
     args = parser.parse_args()
 
-    out_dir = Path(args.out_dir)
+    out_dir = args.out_dir.absolute()
     source_dirs = configured_source_dirs(args.source_dir)
     try:
         for name, meta in FILES.items():
@@ -211,13 +216,13 @@ def main() -> int:
                     raise
     except Exception as exc:
         print(f"open font download failed: {exc}", file=sys.stderr)
-        print("You can retry later, or copy the open font cache into tools/fonts/noto.", file=sys.stderr)
+        print(f"You can retry later, or copy the open font cache into {out_dir}", file=sys.stderr)
         print("Expected files: LXGW975YuanSC-400W.ttf and NotoSansMono-Regular.ttf.", file=sys.stderr)
         print("Alternative: set MIAOO_FONT_SOURCE_DIR to a directory containing those files.", file=sys.stderr)
         return 1
 
     marker = out_dir / ".fonts-ready"
-    marker.write_text("Open fonts downloaded. Sources are listed in tools/fetch_open_fonts.py\n",
+    marker.write_text("Open fonts ready. Sources are listed in fetch_open_fonts.py\n",
                       encoding="utf-8")
     print(f"Open fonts ready: {out_dir}")
     return 0

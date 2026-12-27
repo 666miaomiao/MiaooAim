@@ -12,7 +12,7 @@
 | `espressif/mdns` 1.11.3 | 局域网 mDNS 发现 | 通过 `src/main/idf_component.yml` 声明，由 ESP-IDF Component Manager 获取 |
 | `esp_http_server`、`esp_wifi`、`esp_timer`、`nvs_flash`、`esp_https_ota` 等 | 固件运行时基础组件 | ESP-IDF 随附组件 |
 
-本版本的托管依赖见[锁文件](../../dependencies.lock)，源文件和附带声明以上游相应版本为准。
+本版本的托管依赖见[锁文件](../../src/config/dependencies.lock)，源文件和附带声明以上游相应版本为准。
 
 | 组件 | 构建版本 | 用途 |
 | --- | --- | --- |
@@ -56,7 +56,7 @@
 
 | 路径 | 用途 | 说明 |
 |------|------|------|
-| `docs/images/` | README 展示图、硬件示意图、Web 截图 | 随公开仓库用于文档展示 |
+| `docs/images/` | README 展示图、硬件示意图、Web 截图 | 随公开仓库用于文档展示。实拍画面按内容标注，不能凭画面判断面板型号或算法 |
 | `docs/hardware/` | 硬件兼容提要和接线示意 | 用于复刻说明，具体 PCB/外壳以嘉立创开源硬件工程为准 |
 | 本地编译 | 本分支保留融合版源码和构建脚本 | 见[USB 安装说明](../RELEASE.md)与[字库说明](../fonts.md) |
 

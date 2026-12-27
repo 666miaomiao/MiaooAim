@@ -1,15 +1,17 @@
 # 图片量化与上传回归
 
-从仓库根目录执行 `sh src/test/image_quant/run.sh`。请先按[编译步骤](../../../docs/RELEASE.md)获取托管组件。以下英文记录中的相对路径以 `src/` 为起点。
+按[编译步骤](../../../docs/RELEASE.md)完成一次构建，确保仓库根目录的 `managed_components/` 已有 libpng、zlib 和 esp_new_jpeg。然后在同一份工程的根目录按[运行说明](#run)执行主机测试。只跑这个脚本无需 Node.js、浏览器或开发板。
 
-[完整测试入口](../README.md) · [面板选择](../../../docs/panel-guide.md) · [四色图片模式](../../../docs/notes/jd-four-color-images.md)
+[完整测试入口](../README.md) · [面板选择](../../../docs/panel-guide.md) · [四色图片模式记录](../../../docs/notes/jd-four-color-images.md)
+
+早期工作区预览服务和 JD75 专项回归脚本未随当前公开源码提供。现有[网页模拟用例](../README.md#设备网页)和[图片处理测试](../README.md#图片处理)各自覆盖的范围见测试入口。
 
 主机模拟只能检查图像数据。实际的灰阶、闪烁、残影和色偏需要在对应面板上观察。
 
 ## Host test implementation
 
-These tests include the entire current `main/image_convert.c` in the test
-translation unit and link the real `main/lodepng.c`. ESP allocation, logging,
+These tests include the entire current `src/main/image_convert.c` in the test
+translation unit and link the real `src/main/lodepng.c` and `src/main/image_png_decode.c`. ESP allocation, logging,
 timer, and panel selection are stubbed. JPEG ROM decoding is unavailable on
 the host; its production output callbacks and band flushing are tested with
 decoded MCU blocks. No quantizer implementation is copied into the tests.
@@ -35,22 +37,19 @@ profile and PNG heuristics; E6 retains its palette and separate FS/nearest paths
 
 ## Run
 
-From the repository root in Windows PowerShell, with GCC, CMake and Ninja
-installed in WSL Ubuntu:
+在 Linux 或 WSL 中按[主机环境说明](../README.md#驱动与存储)准备 GCC、CMake 和 Ninja。以下两种运行方式任选其一。在 Windows PowerShell 中，若 WSL 发行版名为 `Ubuntu`，可从仓库根目录执行以下命令。
 
 ```powershell
-wsl -d Ubuntu --exec sh test/image_quant/run.sh
+wsl -d Ubuntu --exec sh src/test/image_quant/run.sh
 ```
 
-Or from Linux/WSL in the repository:
+在 Linux 或 WSL 终端中，从仓库根目录运行以下命令。
 
 ```sh
-sh test/image_quant/run.sh
+sh src/test/image_quant/run.sh
 ```
 
-The runner uses a temporary host build and enables AddressSanitizer and UBSan.
-Assertions stay enabled even in a Release CMake build. This does not build
-firmware or use the ESP-IDF build tree.
+脚本在临时目录依次构建 `IMAGE_QUANT_OFFICIAL=OFF` 和 `ON` 两种主机测试，启用 AddressSanitizer 和 UBSan，Release 构建也保留断言。两次 CTest 都应通过。若第一组通过、第二组提示 `Resolve the pinned IDF components`，请先检查当前工程的 `managed_components/`。脚本本身不会编译固件。
 
 ## Coverage
 

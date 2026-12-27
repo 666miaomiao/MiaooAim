@@ -3,6 +3,7 @@
 **[简体中文](README.zh-CN.md)** · [Firmware](https://github.com/666miaomiao/MiaooAim/releases/tag/v2.4.4) · [Project website](https://miaooaim.me/) · [Hardware files](https://oshwhub.com/team_voosogmo/project_fxbcjhaa)
 
 [![Release](https://img.shields.io/badge/firmware-v2.4.4-207d57)](https://github.com/666miaomiao/MiaooAim/releases/tag/v2.4.4)
+[![Firmware](https://github.com/666miaomiao/MiaooAim/actions/workflows/firmware.yml/badge.svg?branch=main)](https://github.com/666miaomiao/MiaooAim/actions/workflows/firmware.yml)
 [![ESP-IDF](https://img.shields.io/badge/ESP--IDF-v5.5.4-d34836)](docs/RELEASE.md)
 [![PolyForm Noncommercial](https://img.shields.io/badge/license-PolyForm%20Noncommercial-545a77)](LICENSE)
 
@@ -15,7 +16,7 @@ MiaooAim turns an ESP32-S3 and an e-paper display into a desktop photo frame, cl
 
 ## Choose your firmware
 
-This tag contains the **v2.4.4 community firmware** source.
+The `main` branch builds **v2.4.5 for development**. The latest published firmware is **v2.4.4**.
 
 | Hardware | v2.4.4 USB image | Build | Updates |
 | --- | --- | --- | --- |

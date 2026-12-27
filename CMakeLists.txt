@@ -1,13 +1,16 @@
 cmake_minimum_required(VERSION 3.16)
 
-# This branch builds the community firmware. The edition travels with source archives.
+# 在仓库根目录运行 idf.py build，生成融合版固件。
+# 启动代码在 src/main/app_main.c，设备网页在 src/web/。
+# PROJECT_VER 决定固件版本，详细步骤见 docs/RELEASE.md。
+# 构建输出 build/epaper_uploader.bin 是应用分段，不能当作整包写到 0x0。
 set(msp_edition_file "${CMAKE_CURRENT_LIST_DIR}/src/config/edition.txt")
 file(READ "${msp_edition_file}" MSP_EDITION)
 string(STRIP "${MSP_EDITION}" MSP_EDITION)
 if(NOT MSP_EDITION STREQUAL "all")
     message(FATAL_ERROR "Use the matching community branch for this panel catalog")
 endif()
-set(PROJECT_VER "2.4.4")
+set(PROJECT_VER "2.4.5")
 if(NOT PROJECT_VER MATCHES "^([1-9][0-9]?)[.](0|[1-9][0-9]?)[.](0|[1-9][0-9]?)$")
     message(FATAL_ERROR "Use major.minor.patch, each numeric component in 0..99")
 endif()
@@ -23,6 +26,7 @@ endif()
 set(EXTRA_COMPONENT_DIRS "${CMAKE_CURRENT_LIST_DIR}/src/main")
 include($ENV{IDF_PATH}/tools/cmake/project.cmake)
 message(STATUS "MiaooAim community panels=${MSP_EDITION} update=USB version=${PROJECT_VER} build=${MSP_BUILD_NUMBER}")
+idf_build_set_property(DEPENDENCIES_LOCK "src/config/dependencies.lock")
 project(epaper_uploader)
 idf_build_get_property(msp_app_version PROJECT_VER)
 if(CONFIG_APP_EXCLUDE_PROJECT_VER_VAR OR NOT msp_app_version STREQUAL PROJECT_VER)

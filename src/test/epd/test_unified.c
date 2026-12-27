@@ -24,7 +24,7 @@ int main(void)
             assert(epd_stage_panel_rotation(p, idle, 180) == ESP_OK);
             epd_load_panel_from_nvs();
             assert(epd_rotation() == 180 && epd_pending_rotation() == 180);
-            assert(epd_get_panel() == (id == 39 ? 38 : id));
+            assert(epd_get_panel() == (epd_panel_t)(id == 39 ? 38 : id));
         } else {
             assert(epd_stage_panel_rotation(p, idle, 180) == ESP_ERR_INVALID_ARG);
             assert(epd_stage_panel_rotation(p, idle, 0) == ESP_ERR_INVALID_ARG);

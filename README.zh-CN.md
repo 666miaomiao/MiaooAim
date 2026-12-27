@@ -3,6 +3,7 @@
 **[English](README.md)** · [下载固件](https://github.com/666miaomiao/MiaooAim/releases/tag/v2.4.4) · [项目官网](https://miaooaim.me/) · [嘉立创硬件工程](https://oshwhub.com/team_voosogmo/project_fxbcjhaa)
 
 [![Release](https://img.shields.io/badge/firmware-v2.4.4-207d57)](https://github.com/666miaomiao/MiaooAim/releases/tag/v2.4.4)
+[![Firmware](https://github.com/666miaomiao/MiaooAim/actions/workflows/firmware.yml/badge.svg?branch=main)](https://github.com/666miaomiao/MiaooAim/actions/workflows/firmware.yml)
 [![ESP-IDF](https://img.shields.io/badge/ESP--IDF-v5.5.4-d34836)](docs/RELEASE.md)
 [![PolyForm Noncommercial](https://img.shields.io/badge/license-PolyForm%20Noncommercial-545a77)](LICENSE)
 
@@ -15,7 +16,7 @@
 
 ## 先选固件
 
-这里是 **v2.4.4 融合版**源码，对应构建号 `202040401`。
+`main` 是 **v2.4.5 开发版**，自编译构建号为 `202040501`。当前正式版是 **v2.4.4**。
 
 | 设备 | 下载 2.4.4 全量 BIN | 构建号 | 后续更新 |
 | --- | --- | --- | --- |

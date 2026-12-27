@@ -10,7 +10,7 @@
 
 使用 [768×552 固定校准图](../src/test/web/fixtures/huawei-a1-202511-calibration.png)。上方为纯黑、白、红、黄；中间为 16 级灰阶和暖色阶；下方肤色、蓝绿属于四色屏无法完整表示的参考颜色。
 
-该 PNG 是原始 RGB 输入，不是已量化的屏幕帧。生成脚本为 `src/test/web/huawei_color_calibration_chart.js`，主机浏览器检查为 `src/test/web/huawei_color_calibration_regression.js`；检查会确认四个纯色块输出合法墨色、灰阶不混入红黄，且参考预览不会进入上传帧。
+该 PNG 是原始 RGB 输入。原始校准使用内部浏览器脚本核对四个纯色块、灰阶和上传帧。可直接用上面的校准图在设备网页预览，然后按[图片处理测试](../src/test/README.md#图片处理)检查数据路径。
 
 ## 实屏步骤
 

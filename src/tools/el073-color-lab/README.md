@@ -1,7 +1,7 @@
 # EL073TF1 本地开源算法对比
 
 这是 P0/P1 评测工具，不是客户固件的新默认算法。只处理本地图片，不连接设备、不开串口、不调用生图 API、不部署服务。
-原图和结果写入被 Git 忽略的 `output/`。不要将包含用户图片的输出目录作为公开测试素材提交。
+下方示例会将原图和结果写入被 Git 忽略的 `src/output/`。不要将包含用户图片的输出目录作为公开测试素材提交。
 
 ## 依赖与运行边界
 
@@ -14,21 +14,22 @@
 - OpenDisplay 发布归档漏带许可证正文，已从同一固定源提交补存 LICENSE 和 THIRD_PARTY_NOTICES。
 - epdoptimize 声明了未固定版本的 GitHub RgbQuant 依赖；当前分发 JS 已内联该代码，源码映射包含 Leon Sorokin 的 MIT 标记。
   本次只执行固定色板路径，不执行图像提取调色板。生产分发前仍须补齐捆绑依赖的完整声明和许可核验，不能把本目录当成已完成的分发审计。
-- 不修改正式 `web/`、`main/` 或服务器依赖。Sharp 复用项目现有安装；浏览器测试复用已有 Playwright。
+- 评测工具不会修改 `src/web/`、`src/main/` 或服务器依赖。图像处理需要 `sharp`，浏览器测试还需 Playwright 和 Chromium。安装命令见[测试环境说明](../../test/README.md#设备网页)。
 
 ## 运行
 
-在项目根目录运行，Node.js 需支持 `fetch`、Worker 和 WebAssembly：
+在仓库根目录打开 PowerShell，准备支持 `fetch`、Worker 和 WebAssembly 的 Node.js 及 `tar`。第一次准备依赖需要联网。下面第一行进入 `src/`，后面的命令都在这里运行，先用自动生成的测试图验证流程。
 
 ```powershell
+Set-Location -LiteralPath src
 node tools/el073-color-lab/prepare.cjs
 node --test tools/el073-color-lab/core.test.cjs
-node tools/el073-color-lab/run.cjs --input <本地原图路径> --out output/el073-color-lab/my-run
+node tools/el073-color-lab/run.cjs --out output/el073-color-lab/my-run
 node tools/el073-color-lab/verify.cjs output/el073-color-lab/my-run
 node tools/el073-color-lab/browser.test.cjs output/el073-color-lab/my-run/index.html
 ```
 
-`--input` 可省略，只跑生成的测试图；`--out` 必须是新目录，拒绝覆盖旧报告。
+若要额外测试自己的照片，在 `run.cjs` 的命令末尾加上 `--input "本地图片的完整路径"`。`--out` 必须是新目录，重复运行时请同步修改后两条命令中的报告路径。
 `--iterations 3` 是默认值，范围 1 到 10。同一候选每轮输出必须一致。
 可用 `--shipped-package <旧测试包目录>` 记录并核验旧应用 BIN 的摘要。
 若 Playwright 不在当前 Node 搜索路径中，设置 `NODE_PATH` 指向现有运行时的 `node_modules`，不需要安装到固件工程。
@@ -68,6 +69,6 @@ node tools/el073-color-lab/browser.test.cjs output/el073-color-lab/my-run/index.
 `verify.cjs` 从保存的 PNG 重新解码，验证尺寸、六种合法墨色、索引摘要、参考色映射及快照摘要。
 现阶段未修改固件行为，因此不因运行评测工具而重复构建或打包固件。
 
-后续已按用户要求在正式上传页加入同图算法与效果预设选择，不再要求用户预先导入本报告的候选 PNG。见 [上传页接入说明](../../../docs/notes/el073tf1-upload-algorithms.md)。没有实屏色板和足够场景证据前，不自动替换当前默认算法。
+后续已在正式上传页加入同图算法与效果预设选择，无需预先导入本报告的候选 PNG。见[上传页接入记录](../../../docs/notes/el073tf1-upload-algorithms.md)。早期的 EL073TF1 整页回归脚本未随当前公开源码提供。本页的 `browser.test.cjs` 只验证算法适配器和评测报告，不能据此确认整个上传工作区通过回归。没有实屏色板和足够场景证据前，不自动替换当前默认算法。
 
 `bundle-browser.cjs` 是单独的生产资源生成工具：读取上述固定归档与补齐的许可证，先校验摘要，再生成 `web/opendisplay_dither.js`；`--check` 仅验证字节一致。评测脚本本身仍不改生产代码或构建固件。

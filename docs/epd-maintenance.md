@@ -7,7 +7,7 @@
 | 要核对的内容 | 从哪里查 | 容易混淆的地方 |
 | --- | --- | --- |
 | 哪些屏可以选择 | `src/config/edition.txt` 和 `src/config/panels.json` | 公开源码统一为 `all`，可选 58 款。兼容 ID 39 归一到 38，不单独列出 |
-| 空白板的默认型号 | `idf.py menuconfig` 里的 `MiaooAim screen defaults` | 首次启动后以保存的 NVS 选择为准 |
+| 空白板的默认型号 | `idf.py menuconfig` → `MiaooAim screen defaults` → `Default screen model` | 默认 ID 0。设备已保存有效配置时，优先使用 NVS 中的型号 |
 | 当前使用哪个型号 | `GET /panel_config` 的 `active_panel` 和 `busy_idle` | `panel` 与 `pending_panel` 反映已保存的目标。切换后等重启，再对照运行值 |
 | 哪些照片效果可用 | `GET /status` 返回的 `panel`、`panel_width`、`panel_height` 和 `image_profile` | 基础配置描述墨色。照片灰阶、L04 兼容性等还要看运行时能力 |
 | 更新方式 | 融合版使用 USB 更新 | 选择 4.2 寸面板不会切换为官方固件 |
@@ -45,7 +45,7 @@
 - `src/main/Kconfig.projbuild` 默认屏幕选项和 `src/web/config.html` 的网页选屏选项。
 - `src/web/image_processor.js`、`src/web/ui.js` 的能力表，主机测试所用的 `src/config/panel_profiles.json`，以及[支持矩阵](supported-panels.md)。
 
-若改动了网页生成块，下一步还需运行 `python -B src/tools/generate_http_assets.py` 更新内嵌资源。
+若改动了网页生成块，在仓库根目录运行 `idf.py build` 即可重新打包网页。构建目录中的压缩数组由 CMake 生成，无需提交。
 
 网页、menuconfig 和支持矩阵统一按尺寸数值从小到大排列，同尺寸按固定 ID 保持稳定顺序。网页下拉框沿用尺寸段分组：1.3–3.7 寸、3.98 寸、4.2–4.3 寸、5.65–7.5 寸、9.7–10.2 寸；组内仍按尺寸排序，5.7 寸和 7.3 寸归入 5.65–7.5 寸。适配状态见[屏幕支持矩阵](supported-panels.md)。旧 ID 39 继续归一到 38，网页不重复显示兼容项。
 
@@ -58,10 +58,10 @@
 1. 在对应驱动系列添加独立实现，保持公共 `epd_*` API 不变。已有共享传输不能直接表达新编码时，在打包模块新增独立入口，不改变旧模式。
    新增系列私有文件时，由兼容入口显式包含；不要作为独立 C 文件编译。绑定回调的声明由登记表生成，其他跨模块私有 helper 声明集中放在内部头文件。
 2. 在登记表增加一条记录：使用未占用的新固定 ID；保留全部已有枚举、ID、别名与归一关系。如果 ID 超出现有枚举范围，同步调整 `panel_count`。完整填写逻辑尺寸、原生颜色/profile、默认 BUSY、能力、回调关联、验证状态和资料来源。需要预留的 ID 空洞继续保留。
-3. 执行 `python src/tools/generate_panel_catalog.py`，检查所有生成差异。不要手改 `generated/`、网页选项块或 Kconfig 生成块。
+3. 从仓库根目录执行 `python -B src/tools/generate_panel_catalog.py`，检查所有生成差异。不要手改 `generated/`、网页选项块或 Kconfig 生成块。
 4. 执行下述检查，并为新屏增加编码／边界／失败路径测试。新增型号时有意识地扩展兼容记录；不要覆盖已有记录来掩盖驱动改变。
 
-生成工具只用 Python 标准库，不联网、不读取设备，也不需要 WSL。生成结果随源码保存。ESP-IDF 配置阶段仅执行 `--check`；过期时明确提示生成命令，不自动改写源码。
+面板目录生成器只用 Python 标准库，不联网、不读取设备，也不需要 WSL。面板表及各文件中的选项块随源码保存。ESP-IDF 配置阶段对面板表和画布图标执行 `--check`，过期时会提示生成命令，不自动改写源码。
 
 ## 刷新与恢复验证
 
@@ -72,11 +72,14 @@
 
 ## 检查命令
 
-在仓库根目录运行。第一组只读，第二组会编译主机测试并运行浏览器模拟。Windows 请先按[测试环境](../src/test/README.md)准备 WSL、Node 和 Chromium。
+在仓库根目录运行以下命令。面板表可直接检查。网页检查会读取本次编译生成的压缩数组，请先按[编译教程](RELEASE.md)准备 ESP-IDF 环境并完成构建。已用同一份源码完成构建时，可跳过中间一行。
 
 ```powershell
 python -B src/tools/generate_panel_catalog.py --check
+idf.py build
 python -B src/tools/generate_http_assets.py --check
 ```
 
-[驱动测试说明](../src/test/epd/README.md)列出测试变体和覆盖边界。[拆分时的兼容性记录](notes/epd-reorganization-validation.md)保留当时的快照范围，新增型号仍需补充独立用例和实屏照片。提交时分开列出主机测试、固件编译、实机启动及具体屏幕的验证结果。
+使用自定义构建目录时，按[生成文件检查](../src/test/README.md#从仓库根目录检查)指定对应的 `--out`。再根据改动运行[驱动与存储测试](../src/test/README.md#驱动与存储)和[设备网页模拟](../src/test/README.md#设备网页)。[驱动测试说明](../src/test/epd/README.md)列出测试变体和覆盖范围。
+
+[拆分时的兼容性记录](notes/epd-reorganization-validation.md)保留当时的型号数量和验证范围。新增型号仍需补充独立用例和实屏照片。提交时分开列出主机测试、固件编译、实机启动及具体屏幕的验证结果。

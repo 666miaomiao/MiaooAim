@@ -563,7 +563,7 @@ static esp_err_t panel_write_e6_37_6c(const uint8_t *bw, const uint8_t *red,
 static uint8_t e6_gdeh037e01_pixel_code(uint8_t bw, uint8_t red,
                                         uint8_t yellow, uint8_t blue,
                                         uint8_t green, int bit);
-static uint8_t e6_gdeh037e01_pack_pair(uint8_t bw, uint8_t red,
+static inline uint8_t e6_gdeh037e01_pack_pair(uint8_t bw, uint8_t red,
                                        uint8_t yellow, uint8_t blue,
                                        uint8_t green, int bit);
 static uint8_t e6_gdeh037e01_pixel_code_at(const uint8_t *bw,
@@ -575,7 +575,7 @@ static uint8_t e6_gdeh037e01_pixel_code_at(const uint8_t *bw,
                                            uint8_t bw_fill, uint8_t red_fill,
                                            uint8_t yellow_fill, uint8_t blue_fill,
                                            uint8_t green_fill);
-static uint8_t e6_gdeh037e01_pack_pair_at(const uint8_t *bw,
+static inline uint8_t e6_gdeh037e01_pack_pair_at(const uint8_t *bw,
                                           const uint8_t *red,
                                           const uint8_t *yellow,
                                           const uint8_t *blue,

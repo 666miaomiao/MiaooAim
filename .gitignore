@@ -1,4 +1,7 @@
-# Build output
+# 本机编译产物与 ESP-IDF 个人设置
+/build-*/
+/compile_commands.json
+/sdkconfig.*.old
 build/
 /build-next/
 sdkconfig
@@ -6,7 +9,7 @@ sdkconfig.old
 
 # ESP-IDF managed components (auto-downloaded)
 managed_components/
-# Root dependencies.lock is source-controlled to pin decoder and zlib versions.
+# 依赖版本随 src/config/dependencies.lock 一起提交，下载的组件无需提交。
 
 # IDE / Editor
 .vscode/*
@@ -44,7 +47,12 @@ Thumbs.db
 __pycache__/
 *.pyc
 
-# Temporary / Debug
+# 设备备份、崩溃转储与临时日志可能含私人数据
+MSP-gallery-*.zip
+epd_config_*.json
+MSP-diagnostics*.txt
+device-private-*.bin
+coredump*.bin
 *.log
 .tmp/
 

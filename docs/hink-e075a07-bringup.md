@@ -52,6 +52,6 @@
 - 网页本地模拟：桌面 1440px、手机 390px、三个主题检查通过；原生合成色块和实线像素未变化，预览、导出及上传 PNG 一致。已查看电脑和手机截图。未向真实设备发送请求。
 - 880×528 三色日历专项通过，检查合法墨色、红色存在及文字区域边界；Kconfig ID 33 默认选择、嵌入资源与 HTTP 路由容量检查通过。
 
-可在 `src/test/epd` 运行 CMake / CTest，使用 `src/tools/prepare_web_tests.ps1` 准备网页测试，随后运行 `node src/test/editor/profile_test.cjs`、`node src/test/web/wf0750t8_regression.cjs --hink` 和 `python src/test/http_receive/run_tests.py --sanitize`。
+按[公开测试说明](../src/test/README.md)运行驱动和图片处理用例。历史的专用网页和 HTTP 回归使用了内部测试环境。
 
 该轮验证针对软件。样屏后续反馈见页首，实际清晰度、颜色、方向、BUSY 和供电兼容性仍需结合正常屏幕验收。

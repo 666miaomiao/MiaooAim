@@ -1,6 +1,6 @@
 # EL073TF1 上传页算法选择
 
-> 本文保留面板适配记录。部分历史测试脚本只用于内部验证，社区版可执行的测试见[测试说明](../../src/test/README.md)。
+> 本文保留当时的技术记录。历史验证环境与当前公开版可能不同，可运行的检查见[测试说明](../../src/test/README.md)。
 
 ## 如何找到算法选项
 
@@ -45,7 +45,7 @@ OpenDisplay 只在浏览器 Worker 中按需加载，不在 ESP32 或页面主�
 - `node src/test/editor/el073_color_test.cjs`：16 项，包括默认 C/JS 指纹、四算法差异、预设、原生颜色、透明背景、面板隔离和失败处理。
 - `node src/test/editor/processor_test.cjs`：19 项。
 - `node src/test/editor/profile_test.cjs output/host-tests/image-profiles.json`：27 项。
-- `node src/test/web/el073tf1_regression.cjs --legacy`：桌面和手机三主题、同图切换、浏览器 Worker 与 Node 像素一致、撤销重做、参数恢复、导出/上传一致、快速切换及失败阻断；旧工作区 128 项回归通过。
+- 旧版浏览器内部回归记录。桌面和手机三主题、同图切换、浏览器 Worker 与 Node 像素一致、撤销重做、参数恢复、导出/上传一致、快速切换及失败阻断；旧工作区 128 项回归通过。
 
 以上记录属于当次源码和浏览器验证。实际设备的加载时间与实屏颜色需要另外验证。
 该测试使用早期单应用布局，见[历史单应用版说明](../RELEASE.md)。当前固件的 USB 初装与分区迁移见[双槽升级说明](../RELEASE.md)。

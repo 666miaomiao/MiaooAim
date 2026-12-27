@@ -27,9 +27,9 @@
 
 辅助目录取自有明确许可的社区固定版本，数据基准为 **2023-06-30**，包含 31 个省级项、342 个二级项、3,056 个末级项。末级中有 2,974 个县级、82 个上游直接列出的乡级例外；不包含完整村级库，也不含港澳台全量目录。最新或目录外地点通过直接搜索查询服务商；直接搜索不限制中国。
 
-目录本身不包含天气坐标或 Location ID，不把行政名称视为已确认天气位置。原始来源、WTFPL v2 许可、固定提交及 SHA-256 见[地区数据说明](weather-location-data.md)。没有批量抓取 GeoAPI 建立索引，也没有把许可不明的和风 LocationList 嵌入固件。
+当前地区目录含部分地区的参考坐标，不包含天气服务商的 Location ID。无法直接查询时可选择「区域参考坐标」，请先核对上级地区。来源与许可见[地区数据说明](weather-location-data.md)。
 
-生成资源 `src/web/weather_regions.json` 为 **189,863 字节（约 185.4 KiB）**，静态嵌入固件后由浏览器解析。HTTP 注册当前为 **100 条**，容量为 104，包含新增的 `/weather_regions.json` 和 `POST /weather_locations`；资源与路由检查已同步。
+网页从 `/weather_regions.json` 读取地区辅助数据，通过 `POST /weather_locations` 搜索天气服务商支持的地点。文件大小和校验值以[生成记录](weather-location-data.md#生成及校验)为准，HTTP 注册容量按路由表长度确定。
 
 ## 保存、网络与兼容
 

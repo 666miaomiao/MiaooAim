@@ -142,13 +142,9 @@ Passed with the final sources:
   three themes: BWY palette, current preview/export/upload byte equality,
   output-mode switching and no browser exceptions. Shared profile tests: 30.
 
-Reproduction entry points: `src/test/epd/CMakeLists.txt`,
-`src/test/fb_render/CMakeLists.txt`, `src/test/image_quant/run.sh`,
-`src/test/calendar/run.ps1`, `src/test/weather/config_http_test.py`,
-`src/test/weather/integration_test.py`, and
-`node src/test/web/el057tr1_regression.cjs --bwy` after
-`src/tools/prepare_web_tests.ps1`. Browser evidence is under
-`output/web-tests/ed057tc1/`.
+For the current public build, see the [driver and image test guide](../src/test/README.md).
+Historical calendar, weather and browser tests used additional internal fixtures.
+Their reports are not part of the downloadable source.
 
 ESP-IDF compilation, application-size verification and actual panel behavior
 remain pending. The user retains compilation/flashing/device-test control.

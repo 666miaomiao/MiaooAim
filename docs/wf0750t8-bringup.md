@@ -29,7 +29,7 @@
 
 三色补充验证（2026-10-24）：3 个带 ASan/UBSan 的 EPD 主机变体通过；包含原 ID 59 的既有字节序列检查、ID 60 逐像素独立编码对照、纯黑/白/红与红黑重叠、跨行边界、黑白缓存兼容、35 秒刷新、连续休眠/唤醒、100Hz tick 复位、SPI/GPIO/BUSY/OOM/抢占失败。诊断内存自动覆盖 51 个有效面板的 102 条 PSRAM/回退路径。33 项图片 profile、124 个配置 JSON 样本、黑白及三色日历专项通过；新三色网页桌面/手机三主题验证通过，红色/细线原生像素、下载和上传 PNG 一致。Kconfig、资源与路由检查通过。
 
-复现三色网页检查：`node src/test/web/wf0750t8_regression.cjs --bwr`。其余主机入口同下方黑白验证记录。ESP-IDF 构建、烧录、串口与最终红色效果继续由用户验证。
+该次三色网页检查使用内部测试环境。公开工程可按[公开测试说明](../src/test/README.md)运行驱动和图片回归，颜色及残影需在对应实屏上另行确认。
 
 ## 依据与候选范围
 
@@ -70,6 +70,6 @@
 - 日历：ID 59 专项及全部登记面板字体渲染回归通过，检查输出尺寸、合法墨色、宜忌文字和布局边界。全屏渲染首轮进程异常退出，独立重跑该项通过；不将首次退出当作通过结果。
 - Kconfig 解析及 ID 59 编译默认选择通过；嵌入资源和 98 条 HTTP 路由容量检查通过。
 
-可在 `src/test/epd` 运行 CMake / CTest，使用 `src/tools/prepare_web_tests.ps1` 准备网页测试，随后运行 `node src/test/editor/profile_test.cjs`、`node src/test/web/wf0750t8_regression.cjs` 和 `python src/test/http_receive/run_tests.py --sanitize`。
+按[公开测试说明](../src/test/README.md)运行驱动测试及图片处理测试，先生成面板配置样例，再运行图片处理用例。历史 HTTP 和特定机型网页用例仅在原测试环境运行。
 
 尚未验证：最终 ESP-IDF 构建、真实面板型号/颜色/分辨率、电路与 VCOM/波形兼容性、实际清晰度与休眠后再次刷新。当前是可供用户编译验证的候选适配，不是已完成实屏认证的型号。

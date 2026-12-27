@@ -1,0 +1,63 @@
+name: Firmware
+
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - '**/*.md'
+      - 'docs/images/**'
+  pull_request:
+    paths-ignore:
+      - '**/*.md'
+      - 'docs/images/**'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: firmware-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  host:
+    name: Host tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Verify generated files
+        run: |
+          python3 -B src/tools/generate_panel_catalog.py --check
+          python3 -B src/tools/generate_canvas_icons.py --check
+      - name: Exercise panel drivers with simulated hardware
+        run: |
+          cmake -S src/test/epd -B build/host -G Ninja -DCMAKE_EXE_LINKER_FLAGS=-no-pie
+          cmake --build build/host --parallel 2
+          ctest --test-dir build/host --output-on-failure
+          python3 -B src/test/epd/run_panel_stage.py
+      - name: Test first boot and offline recovery
+        run: |
+          python3 -B src/test/spiffs/run_tests.py
+          python3 -B src/test/device_usage/run.py
+          python3 -B src/test/tools/test_fetch_open_fonts.py
+
+  esp32s3:
+    name: ESP32-S3 · ESP-IDF 5.5.4
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Compile the community firmware and verify embedded web files
+        run: |
+          docker run --rm -v "$GITHUB_WORKSPACE:/project" -w /project \
+            espressif/idf:v5.5.4 bash -ec '
+              git config --global --add safe.directory /project
+              python -m pip install -r src/tools/requirements-fonts.txt
+              idf.py build
+              python -B src/tools/generate_http_assets.py --check
+            '

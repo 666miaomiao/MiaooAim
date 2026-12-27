@@ -132,8 +132,8 @@ IDs keep their original algorithms. Wire codes and refresh sequencing do not cha
 
 Checks include `src/test/editor/el073_color_test.cjs`, the image-conversion host
 suite, the editor's existing legacy-profile tests,
-and the browser EL073TF1 regression with mixed colors. The new JS test is in
-`src/tools/run_host_tests.ps1`. Tests need no private customer image or paid API.
+and the original browser EL073TF1 regression with mixed colors. For the
+available scripts and prerequisites, see [public tests](../src/test/README.md).
 
 For a local reference image and an 800x480 native-ink diagnostic chart:
 
